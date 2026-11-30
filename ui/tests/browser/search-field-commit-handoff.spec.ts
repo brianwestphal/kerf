@@ -86,3 +86,34 @@ test('typing at full speed across app-committed chips keeps every key and the ca
   await page.keyboard.type('x', { delay: 0 });
   await expect.poll(async () => (await state(page)).query).toBe('xpumps');
 });
+
+test('ArrowRight recovers a caret inside the trailing SearchField token', async ({
+  page,
+}) => {
+  await mountFixture(page);
+  const editor = page.getByRole('searchbox', { name: 'Search' });
+  await editor.pressSequentially('tag:client ');
+  const editToken = editor.getByRole('button', { name: 'Edit tag:client' });
+  await expect(editToken).toBeVisible();
+  await expect(editor).toBeFocused();
+
+  await editToken.evaluate((button) => {
+    const selection = document.getSelection()!;
+    selection.collapse(button.firstChild!, 2);
+    if (
+      selection.anchorNode !== button.firstChild ||
+      selection.anchorOffset !== 2
+    )
+      throw new Error('Could not place the caret inside the token');
+  });
+
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('suffix');
+  await expect
+    .poll(() => state(page))
+    .toEqual({
+      tokens: ['tag:client'],
+      query: 'suffix',
+    });
+  await expect(editToken).toHaveText('tag:client');
+});

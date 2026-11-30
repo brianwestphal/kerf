@@ -42,6 +42,7 @@ wireSearchFields(root, {
     });
   },
   keyboard: {
+    moveCaretPastToken: true,
     onRemoveToken: ({ value }) => {
       tokens.value = tokens.value.filter((token) => token.value !== value);
     },

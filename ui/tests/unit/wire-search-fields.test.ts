@@ -2411,6 +2411,46 @@ describe('wireSearchFields — opt-in chip keyboard', () => {
     handle();
   });
 
+  it('recovers a caret inside the chip only for plain ArrowRight', () => {
+    const { root, editor, chip } = tokenedField();
+    const onRemoveToken = vi.fn();
+    const handle = wireSearchFields(root, { keyboard: { onRemoveToken } });
+    const label = chip.querySelector('button')!.firstChild as Text;
+    focusAt(editor, label, 2);
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+        [modifier]: true,
+      });
+      editor.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+
+    for (const key of ['Backspace', 'Delete']) {
+      const event = keydown(key);
+      editor.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(onRemoveToken).not.toHaveBeenCalled();
+
+    const selection = document.getSelection()!;
+    selection.getRangeAt(0).setEnd(label, 4);
+    const rangedArrow = keydown('ArrowRight');
+    editor.dispatchEvent(rangedArrow);
+    expect(rangedArrow.defaultPrevented).toBe(false);
+
+    focusAt(editor, label, 2);
+    const plainArrow = keydown('ArrowRight');
+    editor.dispatchEvent(plainArrow);
+    expect(plainArrow.defaultPrevented).toBe(true);
+    expect(selection.anchorNode).toBe(editor);
+    expect(selection.anchorOffset).toBe(2);
+    handle();
+  });
+
   it('respects per-behavior opt-out within keyboard', () => {
     const { root, editor, tail, lead } = tokenedField();
     const handle = wireSearchFields(root, {

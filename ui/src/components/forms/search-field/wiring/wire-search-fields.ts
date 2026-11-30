@@ -295,13 +295,19 @@ function caretSideNode(
   return block ? meaningfulSibling(block, direction) : null;
 }
 
-/** The atomic token chip adjacent to a collapsed caret on `direction`, if any. */
+/** Find the token beside a collapsed caret, optionally recovering from inside a chip. */
 function adjacentToken(
   editor: HTMLElement,
   direction: 'backward' | 'forward',
+  includeContainingToken = false,
 ): HTMLElement | undefined {
   const range = collapsedCaret(editor);
   if (!range) return;
+  if (includeContainingToken) {
+    const block = topBlock(editor, range.startContainer);
+    if (block instanceof HTMLElement && block.matches(TOKEN_SELECTOR))
+      return block;
+  }
   const node = caretSideNode(editor, range, direction);
   if (!node) return;
   const base = node instanceof Element ? node : node.parentElement;
@@ -1153,7 +1159,12 @@ export function wireSearchFields(
           moveCaretPastToken &&
           keyboardEvent.key === 'ArrowRight'
         ) {
-          const chip = adjacentToken(editor, 'forward');
+          const unmodified =
+            !keyboardEvent.altKey &&
+            !keyboardEvent.ctrlKey &&
+            !keyboardEvent.metaKey &&
+            !keyboardEvent.shiftKey;
+          const chip = adjacentToken(editor, 'forward', unmodified);
           if (chip) {
             keyboardEvent.preventDefault();
             placeCaretAfterToken(editor, chip);
