@@ -566,6 +566,11 @@ An icon-only PopupMenu inside a single icon ToolbarControlGroup fills the
 group's control slot so the glyph stays centered and the 40px trigger hit
 target survives in enabled and disabled states; text and mixed triggers size
 to their content.
+`emphasis="primary"` gives a labeled PopupMenu trigger a filled brand action
+in its own layout or a ToolbarControlGroup. A wrapping footer toolbar can
+place it in the trailing zone with `placement="top-end"`, preserving the
+ordinary keyboard and focus-return behavior. See
+[`ui/docs/popup-menu-primary-trigger.md`](../../ui/docs/popup-menu-primary-trigger.md).
 AnchoredSurface is shipped for app-owned interactive help or arbitrary popup
 content near an element or pointer. It provides Kerf UI surface tokens and
 delegates viewport placement, top-layer/modal hosting, focus, and dismissal to

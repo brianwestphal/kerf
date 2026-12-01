@@ -104,8 +104,8 @@ type PopupMenuTriggerName =
       icon?: never;
     };
 
-/** How loudly a PopupMenu's button trigger asks: borderless or outlined. */
-export type PopupMenuEmphasis = 'plain' | 'secondary';
+/** A borderless, outlined, or filled brand button trigger. */
+export type PopupMenuEmphasis = 'plain' | 'secondary' | 'primary';
 
 /** A PopupMenu button trigger's height: the default control or compact. */
 export type PopupMenuSize =
@@ -149,10 +149,10 @@ export type PopupMenuProps = PopupMenuTrigger & {
   caret?: boolean;
   disabled?: boolean;
   /**
-   * The button trigger's emphasis outside a toolbar: `plain` (default), a
-   * quiet borderless trigger, or `secondary`, outlined to sit beside
-   * secondary `Button`s, as an Add menu does in a form's row of actions. A
-   * `ToolbarControlGroup` styles its own triggers, so it ignores this.
+   * The button trigger's emphasis: `plain` (default) is borderless,
+   * `secondary` is outlined outside toolbar groups, and `primary` uses
+   * the filled brand treatment, including in a `ToolbarControlGroup`.
+   * Use `text` for a visible action label and add `icon` as needed.
    */
   emphasis?: PopupMenuEmphasis;
   /**
@@ -585,7 +585,12 @@ export function renderPopupMenu(
             : 'content'
       }
       data-placement={placement}
-      data-emphasis={emphasis === 'secondary' ? emphasis : undefined}
+      data-emphasis={
+        emphasis === 'secondary' ||
+        (emphasis === 'primary' && !context && triggerContent === undefined)
+          ? emphasis
+          : undefined
+      }
       data-size={size === 'compact' ? size : undefined}
       style={
         anchor

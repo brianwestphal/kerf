@@ -18,6 +18,7 @@ import {
   Copy,
   Ellipsis,
   Gavel,
+  MessageSquare,
   Plus,
   ThumbsDown,
   ThumbsUp,
@@ -295,6 +296,44 @@ export function PopupMenuDemo() {
             ]}
           />
         </PopupSurface>
+      </CatalogExample>
+      <CatalogExample
+        label="Primary Toolbar Menu"
+        viewport={{ width: 'full', surface: 'default' }}
+      >
+        <Toolbar
+          label="Feedback Actions"
+          position="footer"
+          responsive="wrap"
+          leading={<ToolbarText text="Project Feedback" size="large" />}
+          trailing={
+            <ToolbarControlGroup
+              appearance="borderless"
+              content="mixed"
+              single
+              nestedDropdown
+            >
+              <PopupMenu
+                text="Share Feedback"
+                emphasis="primary"
+                icon={<LucideIcon icon={MessageSquare} name="message-square" />}
+                placement="top-end"
+                items={[
+                  { label: 'Report a Problem', action: 'log-more' },
+                  { label: 'Suggest an Improvement', action: 'log-more' },
+                ]}
+              />
+            </ToolbarControlGroup>
+          }
+        />
+      </CatalogExample>
+      <CatalogExample label="Disabled Primary Trigger" align="text-trigger">
+        <PopupMenu
+          text="Feedback Unavailable"
+          emphasis="primary"
+          disabled
+          items={[{ label: 'Report a Problem', action: 'log-more' }]}
+        />
       </CatalogExample>
     </CatalogExampleStack>
   );

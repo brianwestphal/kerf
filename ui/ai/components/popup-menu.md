@@ -9,6 +9,7 @@
 A typed action menu with nested choices, selected state, and optional pointer-anchored context opening, drawn by Kerf as a native menu in the top layer.
 
 - Offer a short list of commands behind one trigger, such as a toolbar sort or More menu.
+- Use emphasis=primary and visible text for a filled brand action in a toolbar's trailing zone.
 - Group related commands under headings and dividers in one popup.
 - Nest decisions under a parent command, show checked or trailing choice state, or open a context menu at pointer coordinates.
 - Make a status Badge the trigger of a menu (a ticket status with a nested phase submenu): pass triggerContent with the Badge and label for the name, instead of wrapping the Badge in an application button.
@@ -40,6 +41,7 @@ Exact prop names and types: [`@kerfjs/ui/popup-menu`](../public-api-signatures-v
 - icon trigger
 - text trigger
 - icon and text trigger
+- primary brand trigger in a toolbar or on its own
 - headings and dividers
 - item icons
 - disabled items

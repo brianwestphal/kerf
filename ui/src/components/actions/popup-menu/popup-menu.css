@@ -61,6 +61,66 @@
 .kui-popup-menu[data-emphasis="secondary"] > .kui-popup-menu__trigger {
   border-color: var(--kui-color-neutral-border-loud);
 }
+.kui-popup-menu[data-emphasis="primary"] > .kui-popup-menu__trigger {
+  --_kui-popup-menu-brand-fill: var(--kui-color-brand-fill-loud);
+
+  color: var(--kui-color-brand-on-loud);
+  background-color: var(--_kui-popup-menu-brand-fill);
+}
+@media (hover: hover) {
+  .kui-popup-menu[data-emphasis="primary"]
+    > .kui-popup-menu__trigger:not(:disabled):hover {
+    background-color: color-mix(
+      in oklab,
+      var(--_kui-popup-menu-brand-fill),
+      light-dark(#000, #fff) 8%
+    );
+  }
+}
+.kui-popup-menu[data-emphasis="primary"]
+  > .kui-popup-menu__trigger:not(:disabled):is(
+    :active,
+    [aria-expanded="true"]
+  ) {
+  background-color: color-mix(
+    in oklab,
+    var(--_kui-popup-menu-brand-fill),
+    light-dark(#000, #fff) 14%
+  );
+}
+.kui-popup-menu[data-emphasis="primary"] > .kui-popup-menu__trigger:disabled {
+  border-color: var(--kui-color-brand-border-quiet);
+  color: var(--kui-color-brand-on-fill);
+  background-color: var(--kui-color-brand-fill-quiet);
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  .kui-popup-menu[data-emphasis="primary"] > .kui-popup-menu__trigger {
+    border-color: ButtonText;
+    color: ButtonText;
+    background-color: ButtonFace;
+    forced-color-adjust: none;
+  }
+  .kui-popup-menu[data-emphasis="primary"]
+    > .kui-popup-menu__trigger:not(:disabled):is(
+      :hover,
+      :active,
+      [aria-expanded="true"]
+    ) {
+    border-color: Highlight;
+    color: HighlightText;
+    background-color: Highlight;
+  }
+  .kui-popup-menu[data-emphasis="primary"]
+    > .kui-popup-menu__trigger:focus-visible {
+    outline-color: Highlight;
+  }
+  .kui-popup-menu[data-emphasis="primary"] > .kui-popup-menu__trigger:disabled {
+    border-color: GrayText;
+    color: GrayText;
+    background-color: ButtonFace;
+  }
+}
 /* size="compact": a compact Button's height and type. */
 .kui-popup-menu[data-size="compact"] {
   --_kui-popup-menu-trigger-height: round(calc(1rem + 1.2em), 1px);
@@ -428,12 +488,14 @@
   width: remify(16px);
   height: remify(16px);
 }
-.kui-toolbar-control-group > .kui-popup-menu > .kui-popup-menu__trigger:hover {
+.kui-toolbar-control-group
+  > .kui-popup-menu:where(:not([data-emphasis="primary"]))
+  > .kui-popup-menu__trigger:hover {
   border-color: var(--kui-toolbar-control-border);
   background-color: var(--kui-toolbar-control-hover-background);
 }
 .kui-toolbar-control-group[data-single="true"]
-  > .kui-popup-menu
+  > .kui-popup-menu:where(:not([data-emphasis="primary"]))
   > .kui-popup-menu__trigger:hover {
   border-color: transparent;
   background: transparent;

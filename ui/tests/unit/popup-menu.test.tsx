@@ -239,6 +239,37 @@ describe('PopupMenu markup', () => {
     expect(explicit.hasAttribute('data-size')).toBe(false);
   });
 
+  it('applies primary emphasis only to the standard button trigger', () => {
+    const items = [{ label: 'Report a Problem' }];
+    const primary = render(
+      asHtml(PopupMenu({ text: 'Share Feedback', emphasis: 'primary', items })),
+    );
+    const context = render(
+      asHtml(
+        PopupMenu({
+          context: true,
+          label: 'Feedback',
+          emphasis: 'primary',
+          items,
+        }),
+      ),
+    );
+    const content = render(
+      asHtml(
+        PopupMenu({
+          label: 'Current Status',
+          triggerContent: <span>Open</span>,
+          emphasis: 'primary',
+          items,
+        }),
+      ),
+    );
+    expect(primary.dataset.emphasis).toBe('primary');
+    expect(primary.querySelector('button')?.textContent).toBe('Share Feedback');
+    expect(context.hasAttribute('data-emphasis')).toBe(false);
+    expect(content.hasAttribute('data-emphasis')).toBe(false);
+  });
+
   it('renders visible trigger text, groups, dividers, item icons, and item metadata', () => {
     const menu = render(
       asHtml(

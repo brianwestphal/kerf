@@ -749,7 +749,7 @@
 .kui-toolbar-control-group[data-single="true"]:has(
     > :is(
       button:not(:disabled, [aria-disabled="true"]),
-      .kui-popup-menu,
+      .kui-popup-menu:where(:not([data-emphasis="primary"])),
       .kui-select,
       .kui-toolbar-action-link
     )
@@ -801,7 +801,7 @@
   ):has(
     > :is(
       button:not(:disabled, [aria-disabled="true"]),
-      .kui-popup-menu,
+      .kui-popup-menu:where(:not([data-emphasis="primary"])),
       .kui-select,
       .kui-toolbar-action-link
     )

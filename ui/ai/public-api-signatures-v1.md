@@ -704,8 +704,8 @@ type PopupMenuTriggerName = {
     triggerContent: KerfUiContent;
     icon?: never;
 };
-/** How loudly a PopupMenu's button trigger asks: borderless or outlined. */
-type PopupMenuEmphasis = 'plain' | 'secondary';
+/** A borderless, outlined, or filled brand button trigger. */
+type PopupMenuEmphasis = 'plain' | 'secondary' | 'primary';
 /** A PopupMenu button trigger's height: the default control or compact. */
 type PopupMenuSize = 'default' | 'compact' | /** @deprecated Use default. */ 'standard';
 /** A context PopupMenu's viewport anchor point. */
@@ -745,10 +745,10 @@ type PopupMenuProps = PopupMenuTrigger & {
     caret?: boolean;
     disabled?: boolean;
     /**
-     * The button trigger's emphasis outside a toolbar: `plain` (default), a
-     * quiet borderless trigger, or `secondary`, outlined to sit beside
-     * secondary `Button`s, as an Add menu does in a form's row of actions. A
-     * `ToolbarControlGroup` styles its own triggers, so it ignores this.
+     * The button trigger's emphasis: `plain` (default) is borderless,
+     * `secondary` is outlined outside toolbar groups, and `primary` uses
+     * the filled brand treatment, including in a `ToolbarControlGroup`.
+     * Use `text` for a visible action label and add `icon` as needed.
      */
     emphasis?: PopupMenuEmphasis;
     /**

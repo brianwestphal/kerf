@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Primary PopupMenu triggers (KF-Z0FC7Z).** `PopupMenu` accepts `emphasis="primary"` for a filled brand action, including a labeled menu in the trailing zone of a wrapping toolbar.
+
 - **Centered toolbar actions (KF-P3KMDC).** `ToolbarControlGroup` accepts `placement="center"` to center the controls on each line, including wrapped lines in a full-width group.
 
 - **Checkbox list rows (KF-EDZSAG).** `CheckboxGroup` accepts `appearance="list-row"` for full-width settings choices with a leading native checkbox and a keyboard focus ring around the row.
