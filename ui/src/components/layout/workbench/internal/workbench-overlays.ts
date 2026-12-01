@@ -258,6 +258,7 @@ export function wireWorkbenchOverlays(
   // The Workbench's measured width, for numeric thresholds; cleared with the
   // presentation cache, and when the Workbench element changes.
   let measuredWidth: { workbench: HTMLElement; width: number } | undefined;
+  let hasNumericOverlay = false;
   const workbenchWidth = (workbench: HTMLElement): number => {
     if (measuredWidth?.workbench === workbench) return measuredWidth.width;
     const width = workbench.getBoundingClientRect().width;
@@ -267,6 +268,7 @@ export function wireWorkbenchOverlays(
   const sync = (): void => {
     const workbench = findWorkbench();
     let width: number | undefined;
+    let numericOverlay = false;
     for (const panel of panels) {
       const element = panelElement(panel);
       if (!element) {
@@ -282,12 +284,13 @@ export function wireWorkbenchOverlays(
       // numeric threshold the same measured Workbench width drives the CSS
       // presentation hook and the collapsed-state transition below.
       const at = Number(element.dataset.responsiveOverlayAt);
-      const customActive =
-        element.dataset.responsiveOverlayAt !== undefined &&
+      const numeric =
         Number.isFinite(at) &&
         at > 0 &&
-        element.dataset.presentation === 'inline' &&
-        (width ??= workbenchWidth(workbench!)) <= at;
+        element.dataset.presentation === 'inline';
+      numericOverlay ||= numeric;
+      const customActive =
+        numeric && (width ??= workbenchWidth(workbench!)) <= at;
       if (customActive) {
         if (element.dataset.responsiveOverlayActive !== 'true') {
           element.dataset.responsiveOverlayActive = 'true';
@@ -335,6 +338,7 @@ export function wireWorkbenchOverlays(
         if (panel.overlay.peek() !== overlay) panel.overlay.value = overlay;
       }
     }
+    hasNumericOverlay = numericOverlay;
     if (!workbench) return;
     // A direct root attribute limits style invalidation to overlay changes.
     // Descendant :has() selectors on the Workbench caused every ordinary
@@ -379,8 +383,12 @@ export function wireWorkbenchOverlays(
       ? new globalThis.ResizeObserver(() => {
           outOfFlow = new WeakMap();
           measuredWidth = undefined;
-          // Changing overlay presentation can resize the observed Workbench.
-          // Keep those writes outside ResizeObserver delivery.
+          if (!hasNumericOverlay) {
+            sync();
+            return;
+          }
+          // Numeric thresholds write presentation markers that can resize the
+          // Workbench again. Named breakpoints are laid out by CSS already.
           resizeFrame ??= view.requestAnimationFrame(() => {
             resizeFrame = undefined;
             sync();

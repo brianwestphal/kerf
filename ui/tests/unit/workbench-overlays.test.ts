@@ -403,6 +403,20 @@ const escape = (target: Element = document.body) => {
 };
 
 describe('wireWorkbench transient overlays', () => {
+  it('keeps the named CSS breakpoint resize path synchronous', () => {
+    const app = studio();
+    app.wire();
+    const request = vi.spyOn(window, 'requestAnimationFrame');
+
+    notifyResize(true);
+    expect(app.left.value).toBe(true);
+    expect(request).not.toHaveBeenCalled();
+
+    notifyResize(false);
+    expect(app.left.value).toBe(false);
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it('coalesces resize writes and cancels the pending frame on disposal', () => {
     const app = studio({ at: 1024 });
     const dispose = app.wire();
