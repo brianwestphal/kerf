@@ -38,6 +38,8 @@ test('returning Workbench rails inline preserves content and emits no page error
   const path = page.getByRole('textbox', { name: 'Repository Path' });
   const openComparison = page.getByRole('button', { name: 'Open Comparison' });
   const showFiles = page.getByRole('button', { name: 'Show Files' });
+  const hideFiles = page.getByRole('button', { name: 'Hide Files' });
+  const helpTag = page.locator('.kui-help-tag:popover-open');
   const alert = page.getByRole('alert');
   await path.fill('missing-repository');
   await openComparison.click();
@@ -62,11 +64,18 @@ test('returning Workbench rails inline preserves content and emits no page error
     await page.keyboard.press('Escape');
     await expect(path).toBeHidden();
     await expect(showFiles).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    if (!(await showFiles.evaluate((el) => el === document.activeElement)))
+      await showFiles.focus();
+    await expect(helpTag).toHaveText('Show Files');
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(path).toBeVisible();
     await expect(path).toHaveValue('missing-repository');
     await expect(alert).toHaveText('Repository not found');
     await expect(files).not.toHaveAttribute('data-responsive-overlay-active');
+    await expect(hideFiles).toBeVisible();
+    await expect(helpTag).toHaveCount(0);
     await page.evaluate(
       () =>
         new Promise<void>((done) => {
@@ -77,8 +86,6 @@ test('returning Workbench rails inline preserves content and emits no page error
     );
     expect(errors).toEqual([]);
   }
-  await page.mouse.move(600, 200);
-  await page.keyboard.press('Escape');
   const bounds = await files.boundingBox();
   if (!bounds) throw new Error('Missing restored Files rail');
   await page.screenshot({
@@ -87,5 +94,10 @@ test('returning Workbench rails inline preserves content and emits no page error
       `workbench-rail-restored-${testInfo.project.name}.png`,
     ),
   });
+  await path.focus();
+  await page.keyboard.press('Shift+Tab');
+  if (!(await hideFiles.evaluate((el) => el === document.activeElement)))
+    await hideFiles.focus();
+  await expect(helpTag).toHaveText('Hide Files');
   expect(errors).toEqual([]);
 });

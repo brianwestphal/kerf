@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Workbench help tags close when a rail returns inline (KF-WHPWK9).** Removing the focused restore control dismisses its help tag, and the inline control still shows its own hint on keyboard focus.
+
 - **Workbench rails return inline without a WebKit resize error (KF-9G8WRX).** The overlay wiring applies resize-driven presentation changes for numeric breakpoints in the next animation frame, keeping the rail contents and keyboard focus behavior intact.
 
 - **Middle truncation keeps its cut visible in narrow captions (KF-XYM9JP).** Text and TabBarItem reserve room for the leading ellipsis and shorten the kept suffix when needed, avoiding an unmarked join between the two halves.

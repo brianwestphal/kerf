@@ -307,7 +307,7 @@ export function installHelpTags(
     // Without the Popover API (a test DOM), the fixed tag still shows, just
     // outside the top layer.
     if (popoverSupported(current)) current.showPopover();
-    const stop = followAnchor(
+    const stopFollowing = followAnchor(
       anchor,
       current,
       () =>
@@ -317,7 +317,27 @@ export function installHelpTags(
           padding: HELP_TAG_VIEWPORT_MARGIN,
         }),
     );
-    shown = { host, stop };
+    // Removing a focused control does not consistently dispatch focusout.
+    // Watch only while a tag is shown and let same-turn DOM moves settle.
+    const removal = new view.MutationObserver(() => {
+      if (
+        anchor.ownerDocument === doc &&
+        anchor.isConnected &&
+        anchorOf(host) === anchor
+      )
+        return;
+      if (hovered === host) hovered = null;
+      if (focused === host) focused = null;
+      hide(host);
+    });
+    removal.observe(doc, { childList: true, subtree: true });
+    shown = {
+      host,
+      stop() {
+        removal.disconnect();
+        stopFollowing();
+      },
+    };
   };
 
   /** The tagged host whose trigger (not its popup) is on the path. */

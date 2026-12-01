@@ -193,7 +193,8 @@ tag.
   keyboard focus (`:focus-visible`). A pointer press that focuses the control
   and touch input never show it.
 - **Hiding.** It hides when the pointer and keyboard focus have both left the
-  control, on a press, on Escape, and whenever a popup opens. It does not come
+  control, when its trigger is removed or replaced, on a press, on Escape, and
+  whenever a popup opens. It does not come
   back when the popup closes and focus returns to the trigger, or while the
   pointer stays on a pressed button; it returns after the pointer moves onto
   something else or focus leaves and comes back.

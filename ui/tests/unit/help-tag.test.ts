@@ -729,6 +729,26 @@ describe('icon-only toolbar button help tags', () => {
     expect(buttonTags()).toHaveLength(1);
   });
 
+  it('keeps a moved anchor and clears its tag when the anchor is removed', async () => {
+    const { group, control } = toolbarControl({ label: 'Show Files' });
+    pointerOver(control);
+    focusIn(control);
+    expect(tagElement()?.textContent).toBe('Show Files');
+
+    group.remove();
+    document.body.append(group);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(tagElement()?.textContent).toBe('Show Files');
+
+    control.remove();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(tagElement()).toBeNull();
+
+    const replacement = toolbarControl({ label: 'Hide Files' });
+    focusIn(replacement.control);
+    expect(tagElement()?.textContent).toBe('Hide Files');
+  });
+
   it('shows at once on keyboard focus, never on a click focus', () => {
     const { control } = toolbarControl();
     keyboardFocus = false;
