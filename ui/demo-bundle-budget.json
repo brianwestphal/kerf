@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 474500,
-  "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 474413,
+  "totalJavaScriptGzip": 474600,
+  "measuredLargestJavaScriptGzip": 164545,
+  "measuredTotalJavaScriptGzip": 474563,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7811,6 +7811,22 @@
         "measuredTotalJavaScriptGzip": 474413,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 474500
+      }
+    },
+    {
+      "at": "2026-12-01T04:53:37.333Z",
+      "reason": "KF-P3KMDC adds the centered five-action catalog specimen",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 474413,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 474500
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 474563,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 474600
       }
     }
   ]

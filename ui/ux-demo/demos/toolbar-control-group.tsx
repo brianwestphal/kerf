@@ -68,6 +68,36 @@ export function ToolbarControlGroupDemo() {
       label="ToolbarControlGroup Demo"
       rootAttributes={{ 'data-demo': 'toolbar-control-group' }}
     >
+      <CatalogExample label="Centered Actions" viewport={{ width: 'sidebar' }}>
+        <ToolbarControlGroup
+          label="File Actions"
+          sizing="fill"
+          placement="center"
+          overflow="wrap"
+          shape="rounded"
+        >
+          <ToolbarButton
+            ariaLabel="Pin"
+            icon={<LucideIcon icon={Pin} name="pin" />}
+          />
+          <ToolbarButton
+            ariaLabel="Star"
+            icon={<LucideIcon icon={Star} name="star" />}
+          />
+          <ToolbarButton
+            ariaLabel="Share"
+            icon={<LucideIcon icon={Share2} name="share-2" />}
+          />
+          <ToolbarButton
+            ariaLabel="Compare"
+            icon={<LucideIcon icon={GitCompare} name="git-compare" />}
+          />
+          <ToolbarButton
+            ariaLabel="Settings"
+            icon={<LucideIcon icon={Settings} name="settings" />}
+          />
+        </ToolbarControlGroup>
+      </CatalogExample>
       <CatalogExample
         label="Icon Tile Tones"
         note="A contained single group with a direct decorative icon can use a quiet semantic tileTone. Interactive groups retain their control chrome."

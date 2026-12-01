@@ -22,11 +22,11 @@
     "eslint-plugin-kerfjs": "5.0.0"
   },
   "artifactDigests": {
-    "selectionCatalog": "995404bc75cf526faa2c9a82bedee450ade34bdc1f85d303ae6a39f10e43a120",
+    "selectionCatalog": "3372dae81ccc932e9a7fa5d65ea0babe7d292c4e69741c1dc94ac284f3c5156d",
     "behaviorCatalog": "5dcdf15fdfd5d1c2813ffce95522b739104668dd6b0ed9d88ceef655a635a443",
     "diagnosticRegistry": "4f4032fe687ebc9af935217387d14717f56d56f59dabc5c9703dcc157c7fcb95",
     "qualityContract": "826cab70c896a6fd685ff5d5cc0707400d88a7632991de261dfb6237710ce5dc",
-    "guidanceContext": "2edb0ce1e7c48d463215f6314d2c668309399989b5d6e3076ceb368b042c05fc"
+    "guidanceContext": "9ec49358f64c6081f9118eed30557facfb88539d529745c36c49fb7b80b5cf6d"
   },
   "browserContexts": [
     {

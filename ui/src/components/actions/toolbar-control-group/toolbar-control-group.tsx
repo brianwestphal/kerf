@@ -47,7 +47,7 @@ export type ToolbarControlGroupVisibility =
   | 'yield-to-expanded-sibling'
   | 'yield-to-priority-row';
 export type ToolbarControlGroupSizing = 'content' | 'grow' | 'fill';
-export type ToolbarControlGroupPlacement = 'start' | 'end';
+export type ToolbarControlGroupPlacement = 'start' | 'center' | 'end';
 
 export interface ToolbarActionLinkProps {
   href: string;
@@ -329,7 +329,7 @@ export interface ToolbarControlGroupProps {
   showBelow?: CssLength;
   /** Intrinsic (default), grow from a basis, or occupy a full wrapping row. */
   sizing?: ToolbarControlGroupSizing;
-  /** Place this group at the end of its flex row in a wrapping Toolbar zone. */
+  /** `center` centers controls on each line. `end` places the group at the end of its flex row in a wrapping Toolbar zone. */
   placement?: ToolbarControlGroupPlacement;
   /** CSS length used as the minimum width and flex basis for `sizing="grow"`; defaults to 19rem. */
   growBasis?: string;

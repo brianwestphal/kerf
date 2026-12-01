@@ -221,6 +221,9 @@
   height: auto;
   flex-wrap: wrap;
 }
+.kui-toolbar-control-group[data-placement="center"] {
+  justify-content: safe center;
+}
 :is(.kui-toolbar__leading, .kui-toolbar__center, .kui-toolbar__trailing)
   > .kui-toolbar-control-group[data-overflow="wrap"] {
   margin-block-start: 0;

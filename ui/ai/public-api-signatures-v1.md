@@ -381,7 +381,7 @@ type ToolbarControlGroupExpandedOverflow = 'clip' | 'visible';
 type ToolbarControlGroupMenuInset = 'none' | 'compact' | 'default' | /** @deprecated Use default. */ 'standard' | /** @deprecated Use none. */ 'list-zero';
 type ToolbarControlGroupVisibility = 'always' | 'compact-only' | 'hide-collapsed-tiny' | 'yield-to-expanded-sibling' | 'yield-to-priority-row';
 type ToolbarControlGroupSizing = 'content' | 'grow' | 'fill';
-type ToolbarControlGroupPlacement = 'start' | 'end';
+type ToolbarControlGroupPlacement = 'start' | 'center' | 'end';
 interface ToolbarActionLinkProps {
     href: string;
     label: string;
@@ -532,7 +532,7 @@ interface ToolbarControlGroupProps {
     showBelow?: CssLength;
     /** Intrinsic (default), grow from a basis, or occupy a full wrapping row. */
     sizing?: ToolbarControlGroupSizing;
-    /** Place this group at the end of its flex row in a wrapping Toolbar zone. */
+    /** `center` centers controls on each line. `end` places the group at the end of its flex row in a wrapping Toolbar zone. */
     placement?: ToolbarControlGroupPlacement;
     /** CSS length used as the minimum width and flex basis for `sizing="grow"`; defaults to 19rem. */
     growBasis?: string;
