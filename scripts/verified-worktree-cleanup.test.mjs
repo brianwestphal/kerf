@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -18,7 +18,7 @@ const native = '01M00000000000000000000000';
 const connection = 'synthetic-connection';
 
 function git(cwd, ...args) {
-  const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  const result = command('git', args, cwd);
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.trim();
 }
@@ -29,6 +29,11 @@ function fixture(t) {
   const store = join(root, 'store');
   const remote = join(root, 'remote.git');
   const worktree = join(root, 'kerf-kf-test');
+  t.after(() => {
+    if (existsSync(worktree))
+      git(project, 'worktree', 'remove', '--force', worktree);
+    rmSync(root, { recursive: true, force: true });
+  });
   mkdirSync(project);
   mkdirSync(store);
   git(project, 'init', '-b', 'main');
@@ -48,12 +53,6 @@ function fixture(t) {
   git(project, 'cherry-pick', source);
   git(project, 'push', 'origin', 'main');
   const shipping = git(project, 'rev-parse', 'HEAD');
-  t.after(() => {
-    if (existsSync(worktree))
-      git(project, 'worktree', 'remove', '--force', worktree);
-    rmSync(root, { recursive: true, force: true });
-  });
-
   let status = 'completed';
   let claimed = false;
   let ciConclusion = 'success';
@@ -141,12 +140,35 @@ test('removes only a clean, closed, patch-mapped worktree with exact green CI', 
     f.source,
   );
   assert.notEqual(
-    spawnSync('git', ['rev-parse', '--verify', 'refs/heads/kf-test'], {
-      cwd: f.project,
-    }).status,
+    command('git', ['rev-parse', '--verify', 'refs/heads/kf-test'], f.project)
+      .status,
     0,
   );
   assert.equal(cleanup(f.options, { run: f.run }).state, 'already_removed');
+});
+
+test('keeps fixture Git commands out of the calling hook repository', (t) => {
+  const caller = mkdtempSync(join(tmpdir(), 'kerf-cleanup-caller-'));
+  const callerGitDir = join(caller, '.git');
+  const previousGitDir = process.env.GIT_DIR;
+  t.after(() => {
+    if (previousGitDir === undefined) delete process.env.GIT_DIR;
+    else process.env.GIT_DIR = previousGitDir;
+    rmSync(caller, { recursive: true, force: true });
+  });
+  git(caller, 'init', '-b', 'main');
+  const configPath = join(callerGitDir, 'config');
+  const originalConfig = readFileSync(configPath, 'utf8');
+  process.env.GIT_DIR = callerGitDir;
+
+  const f = fixture(t);
+  assert.equal(cleanup(f.options, { run: f.run }).state, 'removed');
+  assert.equal(readFileSync(configPath, 'utf8'), originalConfig);
+  assert.notEqual(
+    command('git', ['rev-parse', '--verify', 'HEAD'], caller).status,
+    0,
+  );
+  assert.equal(existsSync(join(callerGitDir, 'index')), false);
 });
 
 test('refuses dirty, claimed, live, or unverified ticket worktrees', (t) => {
