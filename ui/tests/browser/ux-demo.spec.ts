@@ -7884,9 +7884,10 @@ test('matches shared menu, content-item, and toolbar geometry', async ({
     'Avatar Selection',
     'Collapsible Search',
     'Wrapping Zone Sizing',
+    'Centered Actions',
   ]);
   const groups = demo.locator('[data-component="toolbar-control-group"]');
-  const expectedGroupCount = 35;
+  const expectedGroupCount = 36;
   await expect(groups).toHaveCount(expectedGroupCount);
   const standardGroups = demo.locator(
     '[data-component="toolbar-control-group"]:not([data-size="compact"])',
