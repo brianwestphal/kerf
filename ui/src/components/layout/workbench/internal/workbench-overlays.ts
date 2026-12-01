@@ -373,12 +373,18 @@ export function wireWorkbenchOverlays(
   // panel across the breakpoint. It may render after wire-up or be replaced,
   // and the app may change a presentation, so both are observed too.
   let observed: HTMLElement | null = null;
+  let resizeFrame: number | undefined;
   const resizeObserver =
     typeof globalThis.ResizeObserver === 'function'
       ? new globalThis.ResizeObserver(() => {
           outOfFlow = new WeakMap();
           measuredWidth = undefined;
-          sync();
+          // Changing overlay presentation can resize the observed Workbench.
+          // Keep those writes outside ResizeObserver delivery.
+          resizeFrame ??= view.requestAnimationFrame(() => {
+            resizeFrame = undefined;
+            sync();
+          });
         })
       : undefined;
   /** Observe the current Workbench; whether it changed. */
@@ -442,6 +448,7 @@ export function wireWorkbenchOverlays(
   disposers.push(() => {
     mutationObserver.disconnect();
     resizeObserver?.disconnect();
+    if (resizeFrame !== undefined) view.cancelAnimationFrame(resizeFrame);
     remProbe.remove();
   });
   track();

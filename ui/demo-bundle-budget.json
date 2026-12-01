@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 474700,
-  "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 474659,
+  "totalJavaScriptGzip": 474800,
+  "measuredLargestJavaScriptGzip": 164546,
+  "measuredTotalJavaScriptGzip": 474706,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7843,6 +7843,22 @@
         "measuredTotalJavaScriptGzip": 474659,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 474700
+      }
+    },
+    {
+      "at": "2026-12-01T05:22:03.968Z",
+      "reason": "KF-9G8WRX defers Workbench overlay layout writes outside resize delivery",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 474659,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 474700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 474706,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 474800
       }
     }
   ]

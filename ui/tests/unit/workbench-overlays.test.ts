@@ -36,10 +36,23 @@ class FakeResizeObserver {
   }
 }
 
-/** Resize the fake container across the `narrow` breakpoint. */
-function resize(toNarrow: boolean) {
+function notifyResize(toNarrow: boolean) {
   narrow = toNarrow;
   for (const observer of observers) observer.fire();
+}
+
+/** Deliver a fake resize and advance its scheduled layout frame. */
+function resize(toNarrow: boolean) {
+  const callbacks: FrameRequestCallback[] = [];
+  const request = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((callback) => callbacks.push(callback));
+  try {
+    notifyResize(toNarrow);
+  } finally {
+    request.mockRestore();
+  }
+  for (const callback of callbacks) callback(0);
 }
 
 const flush = () => new Promise((resolve) => globalThis.setTimeout(resolve, 0));
@@ -390,6 +403,34 @@ const escape = (target: Element = document.body) => {
 };
 
 describe('wireWorkbench transient overlays', () => {
+  it('coalesces resize writes and cancels the pending frame on disposal', () => {
+    const app = studio({ at: 1024 });
+    const dispose = app.wire();
+    const callbacks: FrameRequestCallback[] = [];
+    const request = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((callback) => callbacks.push(callback));
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+
+    workbenchWidth = 1000;
+    notifyResize(true);
+    workbenchWidth = 1010;
+    notifyResize(true);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(app.left.value).toBe(false);
+    callbacks[0]!(0);
+    expect(app.left.value).toBe(true);
+
+    workbenchWidth = 1200;
+    notifyResize(false);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(app.left.value).toBe(true);
+    dispose();
+    expect(cancel).toHaveBeenCalledWith(2);
+    expect(app.left.value).toBe(false);
+    expect(app.leftRail().dataset.responsiveOverlayActive).toBeUndefined();
+  });
+
   it('uses an app pixel threshold for presentation and inline-state crossings', async () => {
     const app = studio({ at: 1024 });
     const workbench = () =>
