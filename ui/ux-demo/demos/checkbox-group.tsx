@@ -31,6 +31,28 @@ export function CheckboxGroupDemo() {
         />
       </CatalogExample>
       <CatalogExample
+        label="List Rows"
+        viewport={{ width: 'sidebar', surface: 'default' }}
+      >
+        <CheckboxGroup
+          label="Notification Preferences"
+          name="notification-channels"
+          appearance="list-row"
+          value={checkboxGroupChannels.value}
+          action="checkbox-group-demo"
+          choices={[
+            { value: 'email', label: 'Email' },
+            {
+              value: 'push',
+              label: 'Push notifications on trusted devices',
+              hint: 'On devices where you are signed in.',
+            },
+            { value: 'digest', label: 'Weekly digest' },
+            { value: 'sms', label: 'Text messages', disabled: true },
+          ]}
+        />
+      </CatalogExample>
+      <CatalogExample
         label="Horizontal and Compact"
         note="Short choices can line up and wrap; an error marks the group invalid until one is checked."
         align="inline-control"

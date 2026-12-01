@@ -22,6 +22,91 @@ const paddingStart = (locator: Locator) =>
     parseFloat(window.getComputedStyle(element).paddingInlineStart),
   );
 
+test('list rows retain native checkbox behavior at normal and narrow widths', async ({
+  page,
+}, testInfo) => {
+  for (const width of [1100, 390]) {
+    const demo = await openDemo(page, 'checkbox-group', width);
+    const example = demo.getByRole('region', { name: 'List Rows' });
+    if (width === 390) {
+      await page.addStyleTag({
+        content:
+          '[aria-label="List Rows"] > [data-catalog-example-viewport] { width: 180px; }',
+      });
+    }
+    const group = example.getByRole('group', {
+      name: 'Notification Preferences',
+    });
+    const email = group.getByRole('checkbox', { name: 'Email', exact: true });
+    const push = group.getByRole('checkbox', {
+      name: 'Push notifications on trusted devices',
+      exact: true,
+    });
+    const digest = group.getByRole('checkbox', { name: 'Weekly digest' });
+    const disabled = group.getByRole('checkbox', { name: 'Text messages' });
+    const rows = group.locator('label');
+    await expect(push).toHaveAttribute(
+      'aria-description',
+      'On devices where you are signed in.',
+    );
+    await expect(disabled).toBeDisabled();
+    await expect(group.getByRole('button')).toHaveCount(0);
+    const frame = await box(group);
+    for (const row of await rows.all()) {
+      expect((await box(row)).width).toBeCloseTo(frame.width, 0);
+      expect((await box(row)).height).toBeGreaterThanOrEqual(44);
+    }
+    if (width === 390) {
+      expect(frame.width).toBeCloseTo(180, 0);
+      expect(
+        (await box(rows.nth(1).locator('.kui-checkbox__label'))).height,
+      ).toBeGreaterThan(24);
+    }
+
+    await expect(email).toBeChecked();
+    await expect(digest).not.toBeChecked();
+    await rows.nth(2).click({ position: { x: frame.width - 12, y: 18 } });
+    await expect(digest).toBeChecked();
+    await group.getByText('On devices where you are signed in.').click();
+    await expect(push).toBeChecked();
+    await email.focus();
+    await page.keyboard.press('Tab');
+    await expect(push).toBeFocused();
+    expect(
+      await rows
+        .nth(1)
+        .evaluate((row) => window.getComputedStyle(row).outlineStyle),
+    ).toBe('solid');
+    await page.keyboard.press('Space');
+    await expect(push).not.toBeChecked();
+    await page.keyboard.press('Tab');
+    await expect(digest).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(disabled).not.toBeFocused();
+
+    // A different specimen drives the same controlled value from outside this group.
+    const vertical = demo.getByRole('group', { name: 'Notification Channels' });
+    await vertical.getByText('Email', { exact: true }).click();
+    await expect(email).not.toBeChecked();
+    expect(
+      await group.evaluate((fieldset) => {
+        const form = document.createElement('form');
+        form.append(fieldset.cloneNode(true));
+        return new FormData(form).getAll('notification-channels');
+      }),
+    ).toEqual(['digest']);
+
+    expect((await box(group)).width).toBeCloseTo(frame.width, 0);
+    await email.focus();
+    await page.keyboard.press('Tab');
+    await expect(push).toBeFocused();
+    await page.mouse.move(0, 0);
+    await group.screenshot({
+      path: testInfo.outputPath(`checkbox-list-rows-${width}.png`),
+    });
+  }
+});
+
 test('a CheckboxGroup toggles each choice, submits every checked value, and clears its error', async ({
   page,
 }) => {
@@ -64,7 +149,7 @@ test('a CheckboxGroup toggles each choice, submits every checked value, and clea
   const sms = group.getByRole('checkbox', { name: 'Text messages' });
   await expect(sms).toBeDisabled();
   expect(
-    await demo
+    await group
       .locator('.kui-checkbox', {
         has: page.getByRole('checkbox', { name: 'Text messages' }),
       })

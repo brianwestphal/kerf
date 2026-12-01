@@ -202,6 +202,7 @@ export {
 export { wireCheckboxes } from './components/forms/checkbox/wiring/wire-checkboxes.js';
 export {
   CheckboxGroup,
+  type CheckboxGroupAppearance,
   type CheckboxGroupChoice,
   type CheckboxGroupName,
   type CheckboxGroupOptions,

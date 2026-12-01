@@ -7795,7 +7795,7 @@ interface CheckboxProps {
  * and error text aligned under the label, a mixed (indeterminate) state, and
  * native form participation.
  */
-declare function Checkbox({ label, checked, indeterminate, name, value, hint, error, size, disabled, required, action, form, id, className, rootAttributes, slot, }: CheckboxProps): kerfjs.SafeHtml;
+declare function Checkbox(props: CheckboxProps): kerfjs.SafeHtml;
 
 export { Checkbox, type CheckboxProps, type CheckboxRootAttributes, type CheckboxSize };
 ```
@@ -7809,6 +7809,7 @@ import * as kerfjs from 'kerfjs';
 type CheckboxGroupSize = 'default' | 'compact';
 /** `vertical` stacks the choices; `horizontal` lines them up and wraps. */
 type CheckboxGroupOrientation = 'vertical' | 'horizontal';
+type CheckboxGroupAppearance = 'default' | 'list-row';
 /** Application `data-*` metadata; the CheckboxGroup's own markers stay protected. */
 type CheckboxGroupRootAttributes = Readonly<Record<`data-${string}`, string | undefined>>;
 interface CheckboxGroupChoice<Value extends string = string> {
@@ -7848,6 +7849,8 @@ interface CheckboxGroupOptions<Value extends string = string> {
     error?: string;
     size?: CheckboxGroupSize;
     orientation?: CheckboxGroupOrientation;
+    /** `list-row` stacks full-width labels with a leading checkbox, regardless of orientation. */
+    appearance?: CheckboxGroupAppearance;
     /** Disable the whole group. */
     disabled?: boolean;
     /** Delegated `data-action` on every checkbox; listen for `change`. */
@@ -7870,9 +7873,9 @@ type CheckboxGroupProps<Value extends string = string> = CheckboxGroupName & Che
  * one control column and one 28px pitch. Every checked value submits under
  * `name`.
  */
-declare function CheckboxGroup<Value extends string>({ label, ariaLabel, labelledBy, name, choices, value, hint, error, size, orientation, disabled, action, form, id, className, rootAttributes, slot, }: CheckboxGroupProps<Value>): kerfjs.SafeHtml;
+declare function CheckboxGroup<Value extends string>({ label, ariaLabel, labelledBy, name, choices, value, hint, error, size, orientation, appearance, disabled, action, form, id, className, rootAttributes, slot, }: CheckboxGroupProps<Value>): kerfjs.SafeHtml;
 
-export { CheckboxGroup, type CheckboxGroupChoice, type CheckboxGroupName, type CheckboxGroupOptions, type CheckboxGroupOrientation, type CheckboxGroupProps, type CheckboxGroupRootAttributes, type CheckboxGroupSize };
+export { CheckboxGroup, type CheckboxGroupAppearance, type CheckboxGroupChoice, type CheckboxGroupName, type CheckboxGroupOptions, type CheckboxGroupOrientation, type CheckboxGroupProps, type CheckboxGroupRootAttributes, type CheckboxGroupSize };
 ```
 
 ## `@kerfjs/ui/radio-group`

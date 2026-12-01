@@ -1,5 +1,5 @@
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
-import { Checkbox } from '../checkbox/checkbox.js';
+import { renderCheckbox } from '../checkbox/checkbox.js';
 
 /** `default` is a 20px box beside 16px text; `compact` 18px and 14px. */
 export type CheckboxGroupSize = 'default' | 'compact';
@@ -7,7 +7,10 @@ export type CheckboxGroupSize = 'default' | 'compact';
 /** `vertical` stacks the choices; `horizontal` lines them up and wraps. */
 export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
 
+export type CheckboxGroupAppearance = 'default' | 'list-row';
+
 const CHECKBOX_GROUP_PROTECTED = new Set([
+  'data-appearance',
   'data-component',
   'data-size',
   'data-orientation',
@@ -49,6 +52,8 @@ export interface CheckboxGroupOptions<Value extends string = string> {
   error?: string;
   size?: CheckboxGroupSize;
   orientation?: CheckboxGroupOrientation;
+  /** `list-row` stacks full-width labels with a leading checkbox, regardless of orientation. */
+  appearance?: CheckboxGroupAppearance;
   /** Disable the whole group. */
   disabled?: boolean;
   /** Delegated `data-action` on every checkbox; listen for `change`. */
@@ -85,6 +90,7 @@ export function CheckboxGroup<Value extends string>({
   error,
   size = 'default',
   orientation = 'vertical',
+  appearance = 'default',
   disabled = false,
   action,
   form,
@@ -102,6 +108,7 @@ export function CheckboxGroup<Value extends string>({
       data-component="checkbox-group"
       data-size={size}
       data-orientation={orientation}
+      data-appearance={appearance === 'list-row' ? appearance : undefined}
       data-invalid={error ? '' : undefined}
       id={id}
       aria-label={ariaLabel}
@@ -115,19 +122,22 @@ export function CheckboxGroup<Value extends string>({
         <legend class="kui-checkbox-group__label">{label}</legend>
       )}
       <div class="kui-checkbox-group__choices">
-        {choices.map((choice) => (
-          <Checkbox
-            label={choice.label}
-            name={name}
-            value={choice.value}
-            checked={checked.has(choice.value)}
-            hint={choice.hint}
-            size={size}
-            disabled={choice.disabled}
-            action={action}
-            form={form}
-          />
-        ))}
+        {choices.map((choice) =>
+          renderCheckbox(
+            {
+              label: choice.label,
+              name,
+              value: choice.value,
+              checked: checked.has(choice.value),
+              hint: choice.hint,
+              size,
+              disabled: choice.disabled,
+              action,
+              form,
+            },
+            appearance === 'list-row',
+          ),
+        )}
       </div>
       {hint === undefined ? null : (
         <span class="kui-checkbox-group__hint" aria-hidden="true">

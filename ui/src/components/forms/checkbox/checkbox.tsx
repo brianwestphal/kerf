@@ -10,6 +10,7 @@ const CHECKBOX_PROTECTED = new Set([
   'data-component',
   'data-size',
   'data-invalid',
+  'data-list-row',
 ]);
 
 /** Application `data-*` metadata; the Checkbox's own markers stay protected. */
@@ -54,25 +55,40 @@ export interface CheckboxProps {
  * and error text aligned under the label, a mixed (indeterminate) state, and
  * native form participation.
  */
-export function Checkbox({
-  label,
-  checked = false,
-  indeterminate = false,
-  name,
-  value,
-  hint,
-  error,
-  size = 'default',
-  disabled = false,
-  required = false,
-  action,
-  form,
-  id,
-  className = '',
-  rootAttributes = {},
-  slot,
-}: CheckboxProps) {
+export function Checkbox(props: CheckboxProps) {
+  return renderCheckbox(props);
+}
+
+/** Shared renderer for the checkbox group’s private row presentation. */
+export function renderCheckbox(
+  {
+    label,
+    checked = false,
+    indeterminate = false,
+    name,
+    value,
+    hint,
+    error,
+    size = 'default',
+    disabled = false,
+    required = false,
+    action,
+    form,
+    id,
+    className = '',
+    rootAttributes = {},
+    slot,
+  }: CheckboxProps,
+  listRow = false,
+) {
   const description = [hint, error].filter(Boolean).join(' ') || undefined;
+  const labelText = <span class="kui-checkbox__label">{label}</span>;
+  const hintText =
+    hint === undefined ? null : (
+      <span class="kui-checkbox__hint" aria-hidden="true">
+        {hint}
+      </span>
+    );
   return (
     <div
       {...filterDataAttributes(rootAttributes, CHECKBOX_PROTECTED)}
@@ -80,6 +96,7 @@ export function Checkbox({
       data-component="checkbox"
       data-size={size}
       data-invalid={error ? '' : undefined}
+      data-list-row={listRow ? '' : undefined}
       slot={slot}
     >
       <label class="kui-checkbox__row">
@@ -104,13 +121,16 @@ export function Checkbox({
             <LucideIcon icon={Minus} name="minus" />
           </span>
         </span>
-        <span class="kui-checkbox__label">{label}</span>
+        {listRow ? (
+          <span class="kui-checkbox__row-copy">
+            {labelText}
+            {hintText}
+          </span>
+        ) : (
+          labelText
+        )}
       </label>
-      {hint === undefined ? null : (
-        <span class="kui-checkbox__hint" aria-hidden="true">
-          {hint}
-        </span>
-      )}
+      {listRow ? null : hintText}
       {error === undefined ? null : (
         <span class="kui-checkbox__error" aria-hidden="true">
           {error}

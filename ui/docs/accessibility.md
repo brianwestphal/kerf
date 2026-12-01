@@ -696,6 +696,8 @@ forced-colors mode paints checked state with `Highlight`.
   sets `aria-invalid` on the group and the danger border on each box, and a
   choice's `hint` is that checkbox's `aria-description`. `disabled` disables
   the fieldset and so, natively, every checkbox in it.
+  With [list rows](checkbox-group-list-rows.md), each native label fills its
+  row and the focused checkbox's ring outlines that label.
 - `Switch` is an `<input type="checkbox" role="switch">`, so assistive
   technology announces on and off; Space toggles it. Its `hint` is its
   `aria-description`. The thumb's slide is skipped when reduced motion is

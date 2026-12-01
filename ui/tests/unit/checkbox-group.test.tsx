@@ -104,6 +104,36 @@ describe('CheckboxGroup', () => {
     ).toBe(false);
   });
 
+  it('uses native, full choice labels with the list-row appearance', () => {
+    const group = render(
+      CheckboxGroup({
+        label: 'Notifications',
+        name: 'channels',
+        choices,
+        value: ['push'],
+        appearance: 'list-row',
+        action: 'notification-changed',
+        form: 'settings',
+      }),
+    );
+    expect(group.dataset.appearance).toBe('list-row');
+    expect(group.querySelectorAll('[data-list-row]')).toHaveLength(3);
+    const input = group.querySelector<HTMLInputElement>('input[value="push"]')!;
+    expect(input).toMatchObject({
+      type: 'checkbox',
+      checked: true,
+      name: 'channels',
+    });
+    expect(input.getAttribute('form')).toBe('settings');
+    expect(input.dataset.action).toBe('notification-changed');
+    expect(
+      input.closest('label')!.querySelector('.kui-checkbox__hint')!.textContent,
+    ).toBe('On this device.');
+    expect(
+      group.querySelector('button, [tabindex], [role="checkbox"]'),
+    ).toBeNull();
+  });
+
   it('carries naming, description, validation, and form attributes', () => {
     const root = render(
       CheckboxGroup({

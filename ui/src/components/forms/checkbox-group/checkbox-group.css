@@ -36,11 +36,16 @@
   flex-direction: column;
   gap: var(--kui-space-xs);
 }
-.kui-checkbox-group[data-orientation="horizontal"]
+.kui-checkbox-group[data-orientation="horizontal"]:not(
+    [data-appearance="list-row"]
+  )
   .kui-checkbox-group__choices {
   flex-direction: row;
   flex-wrap: wrap;
   column-gap: remify(24px);
+}
+.kui-checkbox-group[data-appearance="list-row"] .kui-checkbox-group__choices {
+  gap: var(--kui-space-2xs);
 }
 .kui-checkbox-group__hint,
 .kui-checkbox-group__error {

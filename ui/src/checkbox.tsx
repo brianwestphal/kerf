@@ -1,2 +1,7 @@
 // Public package entry; implementation is grouped by component ownership.
-export * from './components/forms/checkbox/checkbox.js';
+export {
+  Checkbox,
+  type CheckboxProps,
+  type CheckboxRootAttributes,
+  type CheckboxSize,
+} from './components/forms/checkbox/checkbox.js';

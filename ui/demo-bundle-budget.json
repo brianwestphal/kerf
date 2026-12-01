@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 474600,
+  "totalJavaScriptGzip": 474700,
   "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 474563,
+  "measuredTotalJavaScriptGzip": 474659,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7827,6 +7827,22 @@
         "measuredTotalJavaScriptGzip": 474563,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 474600
+      }
+    },
+    {
+      "at": "2026-12-01T04:58:32.026Z",
+      "reason": "KF-EDZSAG adds the native checkbox list-row catalog specimen",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 474563,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 474600
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 474659,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 474700
       }
     }
   ]

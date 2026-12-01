@@ -6429,7 +6429,8 @@
           "border": "none",
           "padding": "self",
           "notes": [
-            "Laid out exactly like a RadioGroup: the label and hint sit on the text column (1px + 8px); each choice's 20px box (18px compact) sits on the group's inline-start edge 8px (7px) before its label; choices stack 8px apart (--kui-space-xs), the same 28px pitch as RadioGroup choices, wrap with a 24px column gap when horizontal, and a choice hint sits directly under its label text."
+            "The default appearance shares RadioGroup spacing: stacked choices have a 28px pitch, horizontal choices wrap with a 24px column gap, and a choice hint sits under its label.",
+            "List rows stretch to the group width, share list row insets and the leading icon column, and grow for long labels and hints."
           ]
         }
       },

@@ -4,13 +4,14 @@
 
 `@kerfjs/ui:checkbox-group` · Kerf UI · component · Controls
 
-A native fieldset of Kerf Checkboxes with the group label above, per-choice hints, and hint and error text below, stacked or wrapping like a RadioGroup.
+A native fieldset of Kerf Checkboxes with the group label above, per-choice hints, and hint and error text below. Stack the choices, wrap them, or present them as full-width list rows.
 
 ## When to use
 
 Choose any number of a few related options that should stay visible under one group label, with native keyboard behavior and form participation.
 
 - A form asks for any of two to about eight related options under one label, each with a readable label and an optional hint, and every checked value submits under one name.
+- Use appearance=list-row for settings choices with a checkbox in the leading column and a full-width label target. Each row occupies its own line and retains native checked, disabled, keyboard, and form behavior.
 
 **Not when:**
 
@@ -39,6 +40,7 @@ Exact prop names and types: [`@kerfjs/ui/checkbox-group`](../public-api-signatur
 **Variants (configure, do not restyle):**
 
 - vertical or horizontal
+- full-width list-row appearance
 - per-choice hint
 - disabled choice
 - whole group disabled
@@ -63,7 +65,8 @@ No wiring helper.
 
 Margin: none · border: none · padding: self (layout role: controls). `self` means the component already owns it — do not add wrapper padding, margin, or borders around it.
 
-- Laid out exactly like a RadioGroup: the label and hint sit on the text column (1px + 8px); each choice's 20px box (18px compact) sits on the group's inline-start edge 8px (7px) before its label; choices stack 8px apart (--kui-space-xs), the same 28px pitch as RadioGroup choices, wrap with a 24px column gap when horizontal, and a choice hint sits directly under its label text.
+- The default appearance shares RadioGroup spacing: stacked choices have a 28px pitch, horizontal choices wrap with a 24px column gap, and a choice hint sits under its label.
+- List rows stretch to the group width, share list row insets and the leading icon column, and grow for long labels and hints.
 
 ## Accessibility
 
