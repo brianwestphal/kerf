@@ -4,7 +4,7 @@ description: Keep a local main-branch integrator reviewing, shipping and complet
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-<!-- hotsheet-skill-version: 27 -->
+<!-- hotsheet-skill-version: 32 -->
 
 Stay in the shipping `main` checkout. In three-role mode, `$hotsheet-dispatcher`
 owns queue review, safe-base selection and exact worker reservations; this session
@@ -95,7 +95,7 @@ Batch changes only the gate, push and CI steps.
    <id> --integrator-session <session> --assignment <id>... --phase-ticket
    <slug>... --gate-arg --smoke`. `scripts/check.sh --smoke` runs only the project's
    declared checks (`scripts/gate-smoke.json`: build, lint and a fast sanity set),
-   never affected suites or browser suites.
+   never affected suites or browser suites. Run it as a background command and wait for its completion notice, never under a foreground tool timeout (a shell tool that stops a 600 s command interrupts the gate, HS2-K3W691), or pre-run `scripts/check.sh` in the background so the push only reuses its receipt.
    - If the smoke gate fails, nothing is pushed. Restore `main`, run `coordination
      batch-abort --batch <id> --reason "<failed check>"` to return every member to
      handoff, then fix or return the responsible handoff.
@@ -145,7 +145,7 @@ steps 3 to 6; `main` moves only by fast-forward to an exact SHA whose CI run pas
    <branch> --integrator-id <id> --integrator-session <session> --assignment <id>...
    --phase-ticket <slug>... --gate-arg --smoke`. It pushes HEAD to the staging
    branch, never to `main`. A rebuilt tip replaces only an old staging tip that
-   `main` does not contain.
+   `main` does not contain. Run it as a background command and wait for its completion notice, never under a foreground tool timeout (a shell tool that stops a 600 s command interrupts the gate, HS2-K3W691), or pre-run `scripts/check.sh` in the background so the push only reuses its receipt.
 3. **Record.** `coordination batch-staged --batch <id> --staged-commit <pushed HEAD>
    --shipping <assignment>=<staged sha>... --smoke-check <check>...` puts every
    member in `ci`. Then run `node scripts/integration-batch.mjs record ...`: each
@@ -162,7 +162,8 @@ steps 3 to 6; `main` moves only by fast-forward to an exact SHA whose CI run pas
    --promote <sha>` and records `coordination batch-promote`. Only then does it record
    each ticket's integration against `main`. Then reclaim and complete every promoted
    ticket and mark each mailbox `done`; `mark --phase done` refuses a staged member
-   until its batch is promoted.
+   until its batch is promoted. Run the promote push as a background command and wait
+   for its completion notice, never under a foreground tool timeout (HS2-K3W691).
 7. **Main moved.** If `main` moved and no longer fast-forwards to the green SHA,
    promotion is refused and `main` is untouched. Never merge or rewrite `main`. Run
    `coordination batch-restage --batch <id> --reason "main moved"` and stage the
@@ -410,6 +411,10 @@ do not promise automatic monitoring when none is connected.
 
 ## Integrate one handoff at a time
 
+Apply the shared workflow rule for refreshed agent guidance (HS2-49PC8Z) before
+integrating a guidance-only commit. Keep its diff and push separate from the
+ticket handoff and respect the active integration strategy.
+
 Require a concise worker self-review of exact scope, full source commit or findings
 note, current claim attempt/deadline, local gate evidence, docs/coverage, unresolved
 findings and follow-ups. For UI work, require real-parent visual evidence and a
@@ -465,8 +470,10 @@ For a code handoff, follow these integration steps:
    when set), record an ETA and the `integrating` phase, and renew the lease during
    long work. Preserve unrelated dirty or staged files in the main checkout. If
    integration would disturb them, resolve the isolation issue before proceeding.
-   Integrate only this ticket's verified commits by fast-forward or cherry-pick,
-   resolving conflicts against the intended scope. Confirm the integrated commit
+   Integrate only this ticket's verified commits by fast-forward, merge or
+   cherry-pick, resolving conflicts against the intended scope. The handoff names
+   its `merge-pending/<SLUG>` remote branch (HS2-8HCBA1): fetch it, and never rebase
+   or force-push it; it is shared history. Confirm the integrated commit
    is reachable from `main` with `git branch --contains <sha>`; if cherry-picking
    changed its SHA, record the new main SHA. Keep the worker branch available until
    that check succeeds.
@@ -474,6 +481,7 @@ For a code handoff, follow these integration steps:
    failures before pushing. Set the ticket to `initial_testing`, then run
    `scripts/push.sh origin main --integrator-id <id> --integrator-session <session>
    --assignment <active-code-handoff-id> --gate-arg --ticket --gate-arg <slug>`.
+   A full or browser gate takes 14 to 35 minutes: run it as a background command and wait for its completion notice, never under a foreground tool timeout (a shell tool that stops a 600 s command interrupts the gate, HS2-K3W691), or pre-run `scripts/check.sh` in the background so the push only reuses its receipt.
    Forward every analyzed T2 stage with another `--gate-arg --t2-stage --gate-arg
    <cwd::command>`, and forward `--gate-arg --full` when the reviewed plan requires
    a full gate. Use `--source-store <path>` when this coordinator's source
@@ -511,7 +519,11 @@ For a code handoff, follow these integration steps:
    before cleanup. It also rechecks idle status, clean tree, source
    preservation, exact-tree gate and green covering CI before removing the
    worktree, its ignored build output and branch. On refusal, record the precise
-   reason and retry the same command after resolving it (HS2-HR3ZX4). A `partial`
+   reason and retry the same command after resolving it (HS2-HR3ZX4). Then delete the
+   ticket's integrated `merge-pending/` branch with `hotsheet-cli coordination
+   --project <main-checkout> merge-pending-prune --apply` (HS2-ZTG8FD). It deletes only
+   branches whose commits are on `main` (or patch-equivalent there) and whose ticket is
+   closed, and reports every branch it keeps with the reason. A `partial`
    result (exit 2) means the worktree was removed but its branch was preserved;
    record `branchReason` and rerun the same command to finish only the branch
    (HS2-EBART6). On a ticket-caused CI failure, return to working,
@@ -521,6 +533,52 @@ If a handoff is missing, a claim conflicts, integration fails, or the main check
 cannot be used safely, leave the ticket Started with a note naming the exact branch,
 SHA, worktree, and blocker. Release your claim whenever you stop. Before ending,
 check `hotsheet-cli ls --claimed` and release every claim you still hold.
+
+## Handoffs from another site (HS2-5P112Z)
+
+When this checkout is the home site of a project with several sites, workers on
+the other sites join this pool through the orchestrator. Their handoffs reach you
+like any other, with one difference: the work was pushed to `origin` from another
+machine.
+
+- Before recording the handoff, this machine fetched the branch the worker's
+  `## Integration handoff` note names into `refs/hotsheet/site-handoffs/<assignment>`.
+  It also checked that the commit is on that branch and inside the assignment's scope.
+- Review and integrate that commit as usual. If the worker pushed more since, fetch
+  the branch from `origin` again.
+- Return a correction through the ticket as usual. The worker picks it up on its
+  own site.
+
+## Provisional work and its base gate (HS2-2SJPCH)
+
+When the project enables `speculation-policy`, the assignment authority may start
+a ticket on a prerequisite that is in `final_testing` with a pushed `CI gate
+commit`. Only the maintainer decides the policy: `speculation-policy --enable
+[--max-depth <n>] [--integration push-per-ticket|parked] [--base-branch <name>]`.
+
+- Record `CI gate commit: <full SHA>` the moment a ticket enters `final_testing`,
+  and start its watch with `hotsheet-cli job watch ci`. Provisional readiness
+  needs the recorded, reachable commit; the watch is the event source for its
+  result.
+- Integration rule. `mark --phase integrating` enforces it. Under
+  `push-per-ticket` a provisional handoff integrates once its own local gates
+  pass, and the covering `main` CI run then gates it together with its base.
+  Under `parked` (branch or review projects) it stays on its branch until the
+  base gate is green. At-risk work never integrates before it is rebased.
+- Green: nothing to do; the record becomes confirmed.
+- Red: the runtime marks each dependent `at_risk` with a note naming the run and
+  lists the failing ticket under `repair_first`. Repair that ticket before other
+  work. Parked dependents are rebased onto the fix and their affected gates
+  rerun; record it with `speculation-rebase --assignment <id> --replaces
+  <red-gate-sha> --gate-commit <fix-sha> --base <new-base-sha>`. Dependents
+  already on `main` are re-verified by the next covering run: record
+  `speculation-rebase` without `--base`, and they confirm when that run is green.
+- Work the fix invalidates is reopened, never discarded: `speculation-reopen
+  --assignment <id> --reason "<why>"` writes the ticket note and returns a closed
+  ticket to Started. Then use `review-return` or a new assignment as usual.
+- Superseded or cancelled: watch the gate again (`job watch ci --rewatch`) or
+  record the commit that replaced it with `speculation-rebase`.
+- Do not complete a ticket whose provisional record is not `confirmed`.
 
 ## Local verification (HS2-RS0FFT)
 

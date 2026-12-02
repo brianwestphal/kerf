@@ -3,7 +3,7 @@ name: hotsheet-worker
 description: Keep a local worker session receiving exact dispatcher or legacy assignments and handing verified work to the main-branch integrator.
 ---
 
-<!-- hotsheet-skill-version: 49 -->
+<!-- hotsheet-skill-version: 55 -->
 
 Work one assigned ticket at a time. In three-role mode, the dispatcher owns queue
 selection and exact reservations; the integrator owns `main`, review, integration,
@@ -110,6 +110,11 @@ setup`, then `status`.
    using the returned assignment id, worker id, and session token. This mailbox
    acknowledgement is not a ticket claim; the CLI verifies the local source's live
    claim. Unsupported provider verification fails explicitly (HS2-3ETJ26).
+   Pass `--worktree <path>` with the ticket worktree you work in (HS2-TRP2MJ); if you
+   create it after accepting, repeat `--phase accepted --worktree <path>` once it
+   exists, and pass it again with a manual `--phase handoff`. An orchestrator then
+   counts only that worktree's uncommitted work as yours when it decides whether your
+   session may be wound down.
 5. When `coordination preflight --help` is supported, prepare the machine-local
    evidence file described in `docs/30-handoff-readiness.md`. Run `coordination
    preflight --id <worker> --session <generation> --assignment <id>
@@ -181,6 +186,10 @@ Never claim the requested ticket yourself.
 
 ## For each assignment
 
+Apply the shared workflow rule for refreshed agent guidance (HS2-49PC8Z) at the
+assignment boundary. Keep a reviewed guidance-only commit separate from your
+ticket handoff and route each commit through the integration owner.
+
 1. **Prepare isolation.** Confirm the assigned ticket slug, active assignment authority,
    integrator, and the
    shared Hot Sheet store, and explicit return route with its exact recipient. Create a
@@ -219,7 +228,10 @@ Never claim the requested ticket yourself.
    work** (HS2-5EGBTH): run `hotsheet-cli edit <slug> --started-phase working`
    before the first edit, and `--started-phase initial_testing` before any lint,
    policy, type or test gate. Go back to `working` when a gate failure sends you back
-   to edit, and set `initial_testing` again before rerunning the gates. Hand off
+   to edit, and set `initial_testing` again before rerunning the gates. Run a long
+   `scripts/check.sh` gate as a background command and wait for its completion
+   notice, never under a foreground tool timeout, which stops it mid-run
+   (HS2-K3W691). Hand off
    from `initial_testing`; the integrator records `integrating`. Claiming a Not
    Started ticket only enters `analyzing`, and a claim never advances the phase. The
    live claim signals active work, so never infer from a ticket's status or phase
@@ -242,12 +254,21 @@ Never claim the requested ticket yourself.
    paths and commit the verified change on the worker branch with the ticket slug in
    the subject. For a findings-only task, put the proposed `## Findings handoff`
    text in the evidence file and do not create an empty commit. Do not
-   merge or push the worker branch or `main` as part of this handoff.
+   merge the worker branch or push `main` as part of this handoff.
+   **Put the verified commit on the remote (HS2-8HCBA1, HS2-M0ANR4).** Review the
+   commits for secrets, customer data and machine-local paths, then push the worker
+   branch to `merge-pending/<SLUG>`, where `<SLUG>` is the assignment's named
+   merge-pending slug (the ticket's own slug unless the dispatcher names a batch
+   integration ticket): `git push origin <branch>:merge-pending/<SLUG>`. Name that
+   branch in the handoff. Never rebase or force-push a pushed `merge-pending/`
+   branch; if a red base gate makes you rebase, push the rebased commit to a new
+   labeled branch such as `merge-pending/<SLUG>-r2` and name both. A completion
+   whose commits are only local is refused (`commit_not_on_remote`, HS2-R8ZH4K).
 4. **Hand off without completing.** On a current runtime, run the read-only preflight,
    inspect verified versus self-attested checks, then use `--publish`; do not add a
    separate note, release or mailbox acknowledgement. A genuine blocker still uses
    the blocked-report path. On an older runtime, add a regular ticket note for code headed `## Integration
-handoff` with the branch name, full commit SHA, worktree location labeled as
+handoff` with the branch name, its `merge-pending/<SLUG>` remote branch, full commit SHA, worktree location labeled as
    machine-local, gate results, unresolved risks, and any follow-up slugs. State that
    the ticket remains Started pending integration. For findings, add a regular note
    headed `## Findings handoff` with the verified result, evidence, limitations, and
@@ -257,6 +278,73 @@ handoff` with the branch name, full commit SHA, worktree location labeled as
    reclaims the ticket and owns integration, push, CI confirmation, completion, and worktree removal for code;
    for findings it verifies the note and completes without code integration or CI. Do not
    mark the ticket Completed or Verified from a worker worktree.
+
+## Resource claims for your work (HS2-7YSKXE)
+
+When the prompt that started you, or your assignment, names resources the work needs
+(for example `vm/macos-vm`), you acquire them yourself. Nobody claims them for you:
+the orchestrator and the scheduler only read who holds what.
+
+1. Acquire each one before the work that uses it, with a duration sized to the work
+   and a bounded wait instead of a retry loop:
+   `hotsheet-cli resource acquire <namespace>/<resource> --duration 45m --wait 5m`
+   (MCP `hotsheet_resource_claim` `action: "acquire"`). An answer of `held_by` or
+   `wait_timeout` means someone else has it: work on something that does not need it,
+   or report the wait; never take it from the holder.
+2. Keep the `renewal_token` from the answer, and give it to the task you start with
+   the resource (for example a test run inside the VM) so the task renews for itself:
+   `hotsheet-cli resource renew --token <token> --duration 30m`. Where the resource
+   checks it, hand the `fencing_token` to the resource too.
+3. Renew before the lease ends only while the work still runs. Never renew for a task
+   that is stuck or gone: let the lease lapse.
+4. Release as soon as you are done with it, before handing off:
+   `hotsheet-cli resource release --token <token>`.
+
+Record only the resource name and timings in notes, never a token.
+
+## Assigned by the project's home site (HS2-5P112Z)
+
+A project can be checked out on several machines (sites). Its home site's
+dispatcher assigns all of the project's work, and its integrator integrates it.
+When the orchestrator started you on another site, your checkout's own pool does
+not assign your ticket. A `site_assigned` message names the ticket the home's
+dispatcher gave you instead. For that ticket:
+
+1. Claim it as your worker id, then work and verify it in a worktree of this
+   checkout as usual. Do not run `coordination worker` for it: the home's pool
+   records your acceptance from your claim.
+2. Push your branch to `origin`.
+3. Add a regular note that starts with `## Integration handoff`. Give it the lines
+   `Branch: <the branch you pushed>` and `Commit: <its full SHA>`.
+4. Only then release your claim. The release is what tells the orchestrator to
+   relay the handoff, so the note must already be there.
+
+The home fetches that branch and checks that the commit is on it and inside your
+scope. Only then does it record your handoff for its integrator. Keep the branch
+until the ticket completes.
+
+## Provisional assignments (HS2-2SJPCH)
+
+An assignment may rest on a prerequisite that is pushed and still waiting on CI.
+`speculation-status` lists it with its speculative base SHA and pending gate, and
+`speculation-explain --ticket <slug>` says `provisional on <slug> CI <run>`.
+
+- Create the worktree from the assignment's exact `base`, then run
+  `speculation-branch --assignment <id> --worktree <path>`. It records the base
+  and pending gate on the branch as `branch.<name>.hotsheet-speculative-base`,
+  `hotsheet-pending-gate` and `hotsheet-speculation-state`. Run it again after a
+  rebase or a gate result.
+- Work, verify and hand off as usual. Name the base gate in the handoff note.
+  Your own local gates are still required; a pending base gate never replaces
+  them.
+- A regular `## Provisional work at risk` note on your ticket means the base gate
+  finished red. Stop adding scope, keep the branch and worktree, and wait for the
+  repair. Then rebase onto the base the integrator names, rerun the affected
+  gates, and ask the integrator to record `speculation-rebase`. Never reset,
+  delete or abandon the branch.
+- If the fix invalidates the work, the integrator reopens it with a
+  `## Provisional work reopened` note. The branch stays; a new assignment starts
+  from the repaired base.
 
 ## Reviewed handoff corrections
 

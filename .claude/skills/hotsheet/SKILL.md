@@ -4,7 +4,7 @@ description: Plan and work through the complete Hot Sheet Up Next queue using pr
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-<!-- hotsheet-skill-version: 72 -->
+<!-- hotsheet-skill-version: 78 -->
 
 Work the project's complete Hot Sheet Up Next queue. An invocation normally drains every
 actionable Up Next ticket; completing one ticket is not a stopping condition.
@@ -43,7 +43,13 @@ policy changes at a safe ticket/integration boundary, never during active work.
    A delegated worker's commits in a git worktree or side branch are not integrated until the
    primary agent merges or cherry-picks them onto the branch this project ships from and
    confirms they are reachable there (`git branch --contains <sha>`); never complete a ticket
-   whose work exists only in a worktree, a side branch, or a sub-agent's report.
+   whose work exists only in a worktree, a local side branch, or a sub-agent's report.
+   Completed work is always on the remote (HS2-8HCBA1): work not yet on the shipping branch
+   completes only from a pushed `merge-pending/<SLUG>` branch (a batch uses its integration
+   ticket's slug), reviewed for secrets, customer data and machine-local paths before the
+   push, integrated later by merge or cherry-pick (never rebase or force-push it), and
+   pruned by its integration ticket with `hotsheet-cli coordination --project <checkout>
+   merge-pending-prune --apply` (HS2-ZTG8FD).
 3. **Work each ticket end to end under an exact claim lease.** Choose one stable,
    session-specific worker id: the value of `HOTSHEET_WORKER_ID` when your environment sets
    it (Hot Sheet then releases that id's claims when your session ends), otherwise your
@@ -93,6 +99,9 @@ policy changes at a safe ticket/integration boundary, never during active work.
    Integrate parallel tickets separately, and commit the finished ticket before
    beginning, resuming, or integrating another.
 
+   At ticket boundaries, apply the shared workflow rule for refreshed agent guidance
+   (HS2-49PC8Z). Keep a reviewed guidance-only commit separate from ticket files.
+
    <!-- hotsheet:push-policy:begin -->
    Push policy: `push-per-batch`. The maintainer authorizes routine fast-forward
    pushes of verified ticket commits to the shipping branch. Hold verified commits
@@ -119,7 +128,8 @@ policy changes at a safe ticket/integration boundary, never during active work.
 docs; scan for placeholders, TODO/FIXME comments, stubs/mock returns, documented-but-
 unimplemented behavior, open questions, and known gaps; immediately create tickets for
 every incomplete item; confirm work done in a git worktree, side branch, or delegated
-agent is integrated into the branch this project ships from (name the commits); include
+agent is integrated into the branch this project ships from, or pushed to its
+`merge-pending/<SLUG>` branch (name the commits and branch); include
 result, verification, and all follow-up slugs in the completing note.
 
 **Preliminary thoughts:** for a ticket that is not trivially simple, add a short `regular`
@@ -152,6 +162,11 @@ generated MCP configs declare it for the `hotsheet-mcp` shim; otherwise pass
 `--actor-role ai --actor-id <worker>` on CLI writes (MCP `actor_role: "ai"`, `actor_id`).
 An AI completion without a confidence score is rejected with `confidence_required` and
 changes nothing; retry the same call with the score.
+An AI completion whose commits are not on the remote is rejected with
+`commit_not_on_remote` (or `commits_not_found` / `commit_remote_unverified`) and changes
+nothing: push the slug-first commits to the shipping branch or `merge-pending/<SLUG>`,
+name them with `--commit <sha>` (MCP `commits`), or pass `--no-commit` (MCP
+`no_commit: true`) for a ticket with no code (HS2-R8ZH4K).
 
 Format AI-authored notes for human scanning. Lead with the outcome or decision, not a
 chronological transcript. For a substantial note, use short Markdown sections such as
@@ -227,7 +242,9 @@ Notes:
   `FEEDBACK NEEDED` note may include one or more uppercase `CHOICE` or `CHOICE:` lines, each
   followed by a Markdown list (blank lines allowed). Write each group's question after the
   colon on the same line (`CHOICE: Which approach should we take?`) or as the last line before
-  a bare `CHOICE:`. Keep each option's first line a short label; put its costs and
+  a bare `CHOICE:`. For several questions, numbered headers also work: each
+  `CHOICE 1: <question>` line followed by its own list starts a separate group
+  (HS2-WX8BE6). Keep each option's first line a short label; put its costs and
   consequences on continuation lines indented under the item (blank lines and nested lists
   allowed), which render as the option's details (HS2-EWF0FT):
 
@@ -267,6 +284,35 @@ Notes:
   outside inline/fenced backtick code; use `--allow-literal-backslash-n` only when prose
   containing literal `\\n` text is intentional.
 
+## Validation profiles (HS2-YYNW9F)
+
+A project can offer named test profiles that an orchestration project may run as
+extra validation steps. They live in the checked-in `.hotsheet2/validation-profiles.json`:
+`schema_version: 1` and `profiles`, each a unique `name`, a `program`, `args` and an
+optional `timeout_seconds` (1 to 3600). A program with a directory part is the checkout's
+own file; a bare name is looked up on `PATH`; it is started without a shell, in the
+checkout. The orchestration project names a profile and never supplies the command, so
+keep the file the authority for what may run here. After changing it, check it with
+`hotsheet-cli orchestration validation profiles --project <checkout>` (MCP
+`validation_profiles` without a `target_id`): it lists every profile and every problem
+by code and exits non-zero on a problem. An absent file is valid and offers nothing.
+
+## Prerequisites awaiting CI (HS2-XYF4YT)
+
+When the project's committed `speculation` policy is on, `claim`, `claim-next` and `renew`
+(CLI, server routes and MCP `hotsheet_claim`, `hotsheet_claim_next`, `hotsheet_renew`)
+name each `blocked_by` prerequisite that waits on CI: its slug, its `CI gate commit` and
+the policy's integration rule (MCP `provisional.prerequisites`, CLI `Prerequisite <slug>
+awaits CI`). This only informs; it never changes which ticket you claimed. Build on a
+base that contains that commit. Integrate under the named rule: `push-per-ticket` may
+land once your own gates pass, and the covering CI run then gates your work with its
+base; `parked` keeps the work on its branch until the base gate is green. When the
+answer warns that the gate reads red (MCP `provisional.red_gates`, CLI `Warning: the CI
+gate of prerequisite`), it does so once per claim: rebase onto the prerequisite's repair
+commit when it records one, otherwise reopen or set your work aside, and note which.
+Once the prerequisite closes or its gate is green it is no longer named. With the policy
+off, the answers are unchanged.
+
 ## Local verification (HS2-RS0FFT)
 
 Use the project's declared affected local gate and inspect its selected checks
@@ -281,3 +327,46 @@ unresolved risk. Reuse only valid exact-input evidence. Preserve dirty local
 edits and verify the committed tree in a clean worktree; never use a bypass.
 After push, release the claim while CI runs and continue independent work.
 Complete only after successful covering CI on the shipping branch.
+
+## Resource claims (HS2-SHDW2Q)
+
+A resource claim leases one named resource for a duration, for work that must not overlap
+another session's: a macOS VM that allows one automation at a time, a shared device, a
+rate-limited account. It is not a ticket claim. Every `hotsheet-cli resource` command
+prints JSON and needs no server.
+
+1. **Acquire** with `hotsheet-cli resource acquire <namespace>/<resource> --duration <d>`.
+   Size the duration to the work, not the worst case (at most 24 hours; long work renews).
+   A held resource fails at once with `code: held_by` and names the holder.
+2. **Wait with a timeout, never a retry loop.** Add `--wait <timeout>`: it blocks on the
+   backend's release or expiry signal and fails `wait_timeout` naming the holder. Do not
+   `sleep` and retry. A wait stopped by SIGTERM or SIGINT removes its own registration.
+3. **Hand the claim to the task you start**: its claim id, fencing token and renewal token,
+   through its environment (`HOTSHEET_RESOURCE_CLAIM_TOKEN`), never argv, a note or a log.
+   The renewal token renews and releases that one claim and does nothing else.
+4. **The task renews itself** while it works: `hotsheet-cli resource renew --duration <d>`
+   (token from the environment). A task with no shared Hot Sheet home, such as one inside a
+   guest VM, adds `--server https://<host>:<port>` (and `--ca-cert <pem>` for a server
+   certificate from `hotsheet-cli cert init`); only the token is sent. Hot Sheet never renews
+   for a child process, and neither do you: do not loop a renewal around a task that hangs. A
+   stuck task must let its lease lapse.
+5. **Use the fencing token** where the protected resource can check one. Tokens only grow, so
+   a resource that remembers the highest it has seen can refuse a stale holder. Read the
+   answer's `guarantee`: `exclusive_with_fencing` is mutual exclusion; `advisory_only` (a
+   provisional claim while a remote backend was unreachable) is only a signal, never a lock.
+6. **Release early**: `hotsheet-cli resource release` as soon as the work ends, whether it
+   succeeded or failed. Release revokes the token. After `expired` the claim is gone: stop
+   using the resource and acquire again deliberately; do not renew a lapsed claim by retrying.
+
+`hotsheet-cli resource show <namespace>/<resource>` reads a claim without taking it, and
+`resource backend list` shows which backend serves a namespace.
+
+**Ticket claims through a bound backend.** When a Git store's data source is bound to a
+Git-ref claim configuration, `claim`, `claim-next` and `renew` go through the shared remote
+first. A claim refused naming another holder means another machine has the ticket: pick other
+work. `claim_backend_unreachable` (HTTP 503) means nothing was claimed: retry later and do not
+work the ticket. A claim taken while the backend was down is provisional and advisory until
+the next renew or sync confirms it; a renew refused naming another holder means stop work on
+the ticket. A holder shown as `(holder unreadable: configuration key not available)` means
+this machine lacks the configuration key: import it with
+`hotsheet-cli resource backend key <id> --import`.
