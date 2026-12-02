@@ -1,9 +1,15 @@
+import { platform } from 'node:os';
+
 import { expect, test } from '@playwright/test';
 
 test('centers five full-sized actions on every line of a filled group', async ({
+  browserName,
   page,
 }, testInfo) => {
   await page.goto('/?component=toolbar-control-group');
+  // macOS WebKit can skip buttons on plain Tab. Option+Tab includes them.
+  const tabKey =
+    browserName === 'webkit' && platform() === 'darwin' ? 'Alt+Tab' : 'Tab';
   const names = ['Pin', 'Star', 'Share', 'Compare', 'Settings'];
   const controlWidths: number[][] = [];
   const example = page.getByRole('region', { name: 'Centered Actions' });
@@ -48,7 +54,7 @@ test('centers five full-sized actions on every line of a filled group', async ({
       const button = buttons.nth(index);
       await expect(button).toHaveAccessibleName(name);
       await expect(button).toBeFocused();
-      if (index < names.length - 1) await page.keyboard.press('Tab');
+      if (index < names.length - 1) await page.keyboard.press(tabKey);
     }
     await rail.screenshot({
       path: testInfo.outputPath(`toolbar-${width}.png`),
