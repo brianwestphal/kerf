@@ -256,7 +256,8 @@ its parent item's label, so it is announced as, for example, "More Actions,
 menu". `tests/browser/popup-menu-accessible-name.spec.ts` finds each panel with
 `getByRole('menu', { name })` in Chromium, Firefox, and WebKit.
 
-Items are `menuitem` (or `menuitemcheckbox`, with `aria-checked`) buttons;
+Items are `menuitem`, `menuitemcheckbox`, or `menuitemradio` buttons. Checkbox
+and radio items expose `aria-checked`;
 a disabled item keeps `aria-disabled="true"`, stays in the menu, is skipped by
 the arrow keys, and cannot be chosen (its click never reaches the
 application's `data-action`). Disable the whole trigger only when every command
@@ -283,9 +284,14 @@ is showing, a "safe triangle" from the pointer to the submenu's near edge keeps
 a diagonal move toward the submenu from closing it as the pointer crosses the
 parent's other rows; moving onto another item of the parent closes it after a
 short grace period. Set `checked` to `true` or `false` for checkbox menu
-semantics; omit it for a plain command. The application owns that state: a
-choice reports the state it asks for in the root's `kui-menu-select` event, and the
-menu shows the new state once the application renders it. `details` supplies
+semantics; omit it for a plain command. Use `kind: 'radio'` with `checked` for
+single-choice options. Kerf groups consecutive radio items within each menu
+level. A heading, divider, or other command ends the group. Every group can
+show at most one checked option. If multiple entries in a group are marked
+checked, the first is shown as checked. Both choice styles use the checkmark.
+The application owns the state and renders it after handling the root's
+`kui-menu-select` event. A checkbox requests its toggled state, and a radio
+requests `checked: true` even if it is already selected. `details` supplies
 optional trailing visual content without changing a command's accessible
 label. A `context` menu's invisible anchor is outside the accessibility tree
 and normal Tab order; opening the menu moves focus into its commands and Escape

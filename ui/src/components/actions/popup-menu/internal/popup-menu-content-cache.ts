@@ -109,7 +109,17 @@ function hashEntry(entry: PopupMenuEntry): void {
   hashCode(FIELD_SEPARATOR);
   hashCode(entry.disabled ? 0x31 : 0x30);
   hashCode(FIELD_SEPARATOR);
-  hashCode(entry.checked === undefined ? 0x2d : entry.checked ? 0x31 : 0x30);
+  hashCode(
+    entry.kind === 'radio'
+      ? entry.checked
+        ? 0x52
+        : 0x72
+      : entry.checked === undefined
+        ? 0x2d
+        : entry.checked
+          ? 0x31
+          : 0x30,
+  );
   hashCode(FIELD_SEPARATOR);
   hashText(entry.tone ?? '');
   hashCode(FIELD_SEPARATOR);

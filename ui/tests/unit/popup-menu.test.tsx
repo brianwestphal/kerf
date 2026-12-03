@@ -40,6 +40,65 @@ afterEach(() => {
 });
 
 describe('PopupMenu markup', () => {
+  it('groups adjacent radios and renders at most one checked choice per group', () => {
+    const options = { text: 'Sort', items: [{ label: 'Date', checked: true }] };
+    const checkbox = render(asHtml(PopupMenu(options)));
+    const radio = { kind: 'radio', label: 'Date', checked: true } as const;
+    const matchingRadio = render(
+      asHtml(PopupMenu({ ...options, items: [radio] })),
+    );
+    expect(matchingRadio.dataset.key).not.toBe(checkbox.dataset.key);
+    expect(items(matchingRadio)[0]?.getAttribute('role')).toBe('menuitemradio');
+
+    const root = render(
+      asHtml(
+        PopupMenu({
+          text: 'Sort',
+          items: [
+            { kind: 'heading', label: 'Sort by' },
+            radio,
+            { kind: 'radio', label: 'Priority', checked: true },
+            { kind: 'divider' },
+            { kind: 'radio', label: 'Descending', checked: true },
+            { label: 'Pinned', checked: true },
+            { kind: 'radio', label: 'Manual', checked: false, disabled: true },
+            { label: 'More', submenu: [{ ...radio, label: 'Rank' }] },
+          ],
+        }),
+      ),
+    );
+    const groups = [...root.querySelectorAll('[role="group"]')].filter(
+      (group) => group.querySelector(':scope > [role="menuitemradio"]'),
+    );
+    expect(
+      groups.map((group) =>
+        [...group.children].map((entry) => [
+          label(entry),
+          entry.getAttribute('aria-checked'),
+        ]),
+      ),
+    ).toEqual([
+      [
+        ['Date', 'true'],
+        ['Priority', 'false'],
+      ],
+      [['Descending', 'true']],
+      [['Manual', 'false']],
+      [['Rank', 'true']],
+    ]);
+    expect(groups[0]?.parentElement?.getAttribute('aria-label')).toBe(
+      'Sort by',
+    );
+    expect(groups[2]?.firstElementChild?.getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+    expect(
+      root
+        .querySelector('[role="menuitemcheckbox"]')
+        ?.getAttribute('aria-checked'),
+    ).toBe('true');
+  });
+
   it('renders nested checkbox choices, plain commands, disabled reasons, and danger tone', () => {
     const menu = render(
       asHtml(

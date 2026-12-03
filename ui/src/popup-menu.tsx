@@ -15,5 +15,6 @@ export {
   type PopupMenuItem,
   type PopupMenuPlacement,
   type PopupMenuProps,
+  type PopupMenuRadioItem,
   type PopupMenuSize,
 } from './components/actions/popup-menu/popup-menu.js';

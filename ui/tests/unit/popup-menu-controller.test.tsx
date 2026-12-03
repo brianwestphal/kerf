@@ -1090,6 +1090,30 @@ describe('PopupMenu register: choosing', () => {
     expect(item('Starred').getAttribute('aria-checked')).toBe('true');
   });
 
+  it('requests true from both checked and unchecked radios without mutating the group', () => {
+    const { root, trigger, item } = setup({
+      items: [
+        { kind: 'radio', label: 'Date', value: 'date', checked: true },
+        { kind: 'radio', label: 'Priority', value: 'priority', checked: false },
+      ],
+    });
+    const requests: unknown[] = [];
+    root.addEventListener(POPUP_MENU_SELECT_EVENT, (event) => {
+      const { checked, value } = (event as CustomEvent).detail;
+      requests.push([value, checked]);
+    });
+    for (const option of ['Date', 'Priority']) {
+      click(trigger);
+      click(item(option));
+    }
+    expect(requests).toEqual([
+      ['date', true],
+      ['priority', true],
+    ]);
+    expect(item('Date').getAttribute('aria-checked')).toBe('true');
+    expect(item('Priority').getAttribute('aria-checked')).toBe('false');
+  });
+
   it('keeps the menu open when the choice event is canceled', () => {
     const { root, trigger, menu, item } = setup();
     const closed: HTMLElement[] = [];

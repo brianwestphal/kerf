@@ -665,6 +665,12 @@ interface PopupMenuItem {
     /** Child commands, headings, and dividers opened by hover or keyboard navigation. */
     submenu?: readonly PopupMenuEntry[];
 }
+/** One controlled choice in a run of mutually exclusive menu items. */
+interface PopupMenuRadioItem extends Omit<PopupMenuItem, 'kind' | 'checked' | 'submenu'> {
+    kind: 'radio';
+    checked: boolean;
+    submenu?: never;
+}
 /** A labeled group heading; items that follow it belong to the group. */
 interface PopupMenuHeading {
     kind: 'heading';
@@ -674,7 +680,7 @@ interface PopupMenuHeading {
 interface PopupMenuDivider {
     kind: 'divider';
 }
-type PopupMenuEntry = PopupMenuItem | PopupMenuHeading | PopupMenuDivider;
+type PopupMenuEntry = PopupMenuItem | PopupMenuRadioItem | PopupMenuHeading | PopupMenuDivider;
 type PopupMenuTriggerName = {
     /** Visible trigger text, which is also its accessible name. */
     text: string;
@@ -822,7 +828,7 @@ declare function closedPopupMenuRoot(event: Event): PopupMenuElement | undefined
  */
 declare function PopupMenu(props: PopupMenuProps): SafeHtml;
 
-export { PopupMenu, type PopupMenuAnchor, type PopupMenuDivider, type PopupMenuElement, type PopupMenuEmphasis, type PopupMenuEntry, type PopupMenuHeading, type PopupMenuItem, type PopupMenuPlacement, type PopupMenuProps, type PopupMenuSize, closePopupMenu, closedPopupMenuRoot, isPopupMenuOpen, openPopupMenu, openPopupMenuAt };
+export { PopupMenu, type PopupMenuAnchor, type PopupMenuDivider, type PopupMenuElement, type PopupMenuEmphasis, type PopupMenuEntry, type PopupMenuHeading, type PopupMenuItem, type PopupMenuPlacement, type PopupMenuProps, type PopupMenuRadioItem, type PopupMenuSize, closePopupMenu, closedPopupMenuRoot, isPopupMenuOpen, openPopupMenu, openPopupMenuAt };
 ```
 
 ## `@kerfjs/ui/list-header`

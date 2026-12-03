@@ -11,6 +11,7 @@ import type {
   PopupMenuEntry,
   PopupMenuItem,
   PopupMenuProps,
+  PopupMenuRadioItem,
 } from '../../src/components/actions/popup-menu/popup-menu.js';
 import { LucideIcon } from '../../src/components/media/lucide-icon/lucide-icon.js';
 import {
@@ -36,7 +37,15 @@ function entryKey(entry: PopupMenuEntry): string {
     entry.action ?? '',
     entry.value ?? '',
     entry.disabled ? '1' : '0',
-    entry.checked === undefined ? '-' : entry.checked ? '1' : '0',
+    entry.kind === 'radio'
+      ? entry.checked
+        ? 'R'
+        : 'r'
+      : entry.checked === undefined
+        ? '-'
+        : entry.checked
+          ? '1'
+          : '0',
     entry.tone ?? '',
     entry.disabledReason ?? '',
     String(entry.icon ?? ''),
@@ -47,26 +56,32 @@ function entryKey(entry: PopupMenuEntry): string {
   ].join('\u0001');
 }
 
-type Command = PopupMenuItem & { kind?: 'item' };
+type Command = PopupMenuItem | PopupMenuRadioItem;
 
 const isCommand = (entry: PopupMenuEntry): entry is Command =>
   entry.kind !== 'heading' && entry.kind !== 'divider';
 
-function item(entry: Command, choiceLevel: boolean) {
+function item(entry: Command, choiceLevel: boolean, checked = entry.checked) {
   const choice = entry.checked !== undefined;
   const button = (
     <button
       {...(entry.attributes ?? {})}
       type="button"
       class="kui-popup-menu__item"
-      role={choice ? 'menuitemcheckbox' : 'menuitem'}
+      role={
+        entry.kind === 'radio'
+          ? 'menuitemradio'
+          : choice
+            ? 'menuitemcheckbox'
+            : 'menuitem'
+      }
       tabindex={-1}
       data-action={entry.action}
       value={entry.value}
       data-tone={entry.tone === 'danger' ? 'danger' : undefined}
       aria-label={entry.description ? entry.label : undefined}
       aria-description={entry.description || undefined}
-      aria-checked={choice ? String(entry.checked) : undefined}
+      aria-checked={choice ? String(checked) : undefined}
       aria-disabled={entry.disabled ? 'true' : undefined}
       aria-haspopup={entry.submenu ? 'menu' : undefined}
       aria-expanded={entry.submenu ? 'false' : undefined}
@@ -121,6 +136,18 @@ function menu(
   );
   const rows: SafeHtml[] = [];
   let group: { label: string; members: SafeHtml[] } | null = null;
+  let radios: SafeHtml[] = [];
+  let radioChecked = false;
+  const flushRadios = () => {
+    if (radios.length === 0) return;
+    (group?.members ?? rows).push(
+      <div class="kui-popup-menu__group" role="group">
+        {radios}
+      </div>,
+    );
+    radios = [];
+    radioChecked = false;
+  };
   const flush = () => {
     if (!group) return;
     rows.push(
@@ -134,6 +161,12 @@ function menu(
     group = null;
   };
   for (const entry of entries) {
+    if (entry.kind === 'radio') {
+      radios.push(item(entry, choiceLevel, entry.checked && !radioChecked));
+      radioChecked ||= entry.checked;
+      continue;
+    }
+    flushRadios();
     if (entry.kind === 'divider') {
       flush();
       rows.push(<div class="kui-popup-menu__divider" role="separator" />);
@@ -143,6 +176,7 @@ function menu(
     } else if (group) group.members.push(item(entry, choiceLevel));
     else rows.push(item(entry, choiceLevel));
   }
+  flushRadios();
   flush();
   return (
     <div

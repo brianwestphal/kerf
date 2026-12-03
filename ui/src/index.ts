@@ -33,6 +33,7 @@ export {
   type PopupMenuItem,
   type PopupMenuPlacement,
   type PopupMenuProps,
+  type PopupMenuRadioItem,
 } from './components/actions/popup-menu/popup-menu.js';
 export {
   SplitButton,

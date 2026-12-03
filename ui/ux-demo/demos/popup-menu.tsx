@@ -205,6 +205,34 @@ export function PopupMenuDemo() {
         />
       </CatalogExample>
       <CatalogExample
+        label="Single-Choice Sort"
+        note="Choose one sort order. The checkmark moves to the selected option."
+        align="text-trigger"
+      >
+        <PopupMenu
+          text="Sort Order"
+          items={[
+            { kind: 'heading', label: 'Sort Options' },
+            {
+              kind: 'radio',
+              label: 'Updated',
+              action: 'sort-recent',
+              value: 'recent',
+              checked: popupSortChoice.value === 'recent',
+            },
+            {
+              kind: 'radio',
+              label: 'Priority',
+              action: 'sort-priority',
+              value: 'priority',
+              checked: popupSortChoice.value === 'priority',
+            },
+            { kind: 'divider' },
+            { label: 'More Sort Options', action: 'log-more' },
+          ]}
+        />
+      </CatalogExample>
+      <CatalogExample
         label="Nested Decisions"
         note="The Decide submenu mixes a checked choice with plain commands, so every row keeps the check column and icons line up; the top level holds no choice and keeps the compact start."
         align="text-trigger"

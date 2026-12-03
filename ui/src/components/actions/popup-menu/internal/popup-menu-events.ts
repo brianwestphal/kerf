@@ -34,5 +34,6 @@ export interface PopupMenuOpenDetail {
 export interface PopupMenuSelectDetail {
   item: HTMLElement;
   value: string | undefined;
+  /** The requested state: a toggle for checkboxes and true for radios. */
   checked: boolean | undefined;
 }

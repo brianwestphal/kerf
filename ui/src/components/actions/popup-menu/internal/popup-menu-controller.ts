@@ -459,13 +459,15 @@ export function installPopupMenus(doc: Document = document): void {
     );
   };
 
-  // A checkbox choice reports the state it asks for; the application owns
-  // the state and renders it, so the item itself is not toggled here.
+  // Choices report the state they ask for; the application owns rendering it.
   const choose = (root: HTMLElement, item: HTMLElement) => {
+    const role = item.getAttribute('role');
     const checked =
-      item.getAttribute('role') === 'menuitemcheckbox'
-        ? item.getAttribute('aria-checked') !== 'true'
-        : undefined;
+      role === 'menuitemradio'
+        ? true
+        : role === 'menuitemcheckbox'
+          ? item.getAttribute('aria-checked') !== 'true'
+          : undefined;
     const proceed = root.dispatchEvent(
       new CustomEvent<PopupMenuSelectDetail>(POPUP_MENU_SELECT_EVENT, {
         bubbles: true,

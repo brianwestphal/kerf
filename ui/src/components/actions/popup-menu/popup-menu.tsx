@@ -57,6 +57,16 @@ export interface PopupMenuItem {
   submenu?: readonly PopupMenuEntry[];
 }
 
+/** One controlled choice in a run of mutually exclusive menu items. */
+export interface PopupMenuRadioItem extends Omit<
+  PopupMenuItem,
+  'kind' | 'checked' | 'submenu'
+> {
+  kind: 'radio';
+  checked: boolean;
+  submenu?: never;
+}
+
 /** A labeled group heading; items that follow it belong to the group. */
 export interface PopupMenuHeading {
   kind: 'heading';
@@ -69,7 +79,7 @@ export interface PopupMenuDivider {
 }
 
 export type PopupMenuEntry =
-  PopupMenuItem | PopupMenuHeading | PopupMenuDivider;
+  PopupMenuItem | PopupMenuRadioItem | PopupMenuHeading | PopupMenuDivider;
 
 type PopupMenuTriggerName =
   | {
@@ -171,20 +181,24 @@ export type PopupMenuProps = PopupMenuTrigger & {
   slot?: string;
 };
 
-type PopupMenuCommand = PopupMenuItem & { kind?: 'item' };
+type PopupMenuCommand = PopupMenuItem | PopupMenuRadioItem;
 
 const isCommand = (entry: PopupMenuEntry): entry is PopupMenuCommand =>
   entry.kind !== 'heading' && entry.kind !== 'divider';
 
-/** Whether a menu level holds a checkbox choice, so its plain items reserve the check column. */
+/** Whether a menu level holds a choice, so its plain items reserve the check column. */
 function hasChoice(entries: readonly PopupMenuEntry[]): boolean {
   return entries.some(
     (entry) => isCommand(entry) && entry.checked !== undefined,
   );
 }
 
-function renderItem(entry: PopupMenuCommand, levelHasChoice: boolean) {
-  // A plain command beside checkbox choices keeps their check column, so its
+function renderItem(
+  entry: PopupMenuCommand,
+  levelHasChoice: boolean,
+  checked = entry.checked,
+) {
+  // A plain command beside choices keeps their check column, so its
   // icon and label line up with theirs.
   const choice = entry.checked !== undefined;
   const content = (
@@ -219,8 +233,13 @@ function renderItem(entry: PopupMenuCommand, levelHasChoice: boolean) {
       ) : null}
     </>
   );
-  const role = choice ? 'menuitemcheckbox' : 'menuitem';
-  const ariaChecked = choice ? String(entry.checked) : undefined;
+  const role =
+    entry.kind === 'radio'
+      ? 'menuitemradio'
+      : choice
+        ? 'menuitemcheckbox'
+        : 'menuitem';
+  const ariaChecked = choice ? String(checked) : undefined;
   const ariaDisabled = entry.disabled ? 'true' : undefined;
   const ariaHaspopup = entry.submenu ? 'menu' : undefined;
   const ariaExpanded = entry.submenu ? 'false' : undefined;
@@ -256,6 +275,39 @@ function renderItem(entry: PopupMenuCommand, levelHasChoice: boolean) {
   );
 }
 
+function renderCommands(
+  commands: readonly PopupMenuCommand[],
+  levelHasChoice: boolean,
+): SafeHtml[] {
+  const out: SafeHtml[] = [];
+  let index = 0;
+  while (index < commands.length) {
+    const command = commands[index]!;
+    if (command.kind !== 'radio') {
+      out.push(renderItem(command, levelHasChoice));
+      index += 1;
+      continue;
+    }
+
+    const radios: SafeHtml[] = [];
+    let selected = false;
+    while (index < commands.length) {
+      const radio = commands[index]!;
+      if (radio.kind !== 'radio') break;
+      const checked: boolean = !selected && radio.checked;
+      selected ||= checked;
+      radios.push(renderItem(radio, levelHasChoice, checked));
+      index += 1;
+    }
+    out.push(
+      <div class="kui-popup-menu__group" role="group">
+        {radios}
+      </div>,
+    );
+  }
+  return out;
+}
+
 /**
  * One menu level: its entries in order, with each heading opening a labeled
  * group that holds the items up to the next heading or divider.
@@ -271,31 +323,32 @@ function renderEntries(entries: readonly PopupMenuEntry[]): SafeHtml[] {
       index += 1;
       continue;
     }
-    if (entry.kind === 'heading') {
-      const members: SafeHtml[] = [];
+    const heading = entry.kind === 'heading' ? entry : undefined;
+    if (heading) index += 1;
+    const commands: PopupMenuCommand[] = [];
+    while (index < entries.length) {
+      const command = entries[index]!;
+      if (!isCommand(command)) break;
+      commands.push(command);
       index += 1;
-      while (index < entries.length) {
-        const member = entries[index]!;
-        if (!isCommand(member)) break;
-        members.push(renderItem(member, levelHasChoice));
-        index += 1;
-      }
+    }
+    const members = renderCommands(commands, levelHasChoice);
+    if (heading) {
       out.push(
         <div
           class="kui-popup-menu__group"
           role="group"
-          aria-label={entry.label}
+          aria-label={heading.label}
         >
           <div class="kui-popup-menu__heading" aria-hidden="true">
-            {entry.label}
+            {heading.label}
           </div>
           {members}
         </div>,
       );
-      continue;
+    } else {
+      for (const member of members) out.push(member);
     }
-    out.push(renderItem(entry, levelHasChoice));
-    index += 1;
   }
   return out;
 }

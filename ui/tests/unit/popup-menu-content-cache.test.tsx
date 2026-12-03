@@ -87,6 +87,19 @@ const cases: [string, PopupMenuProps][] = [
   ['context trigger', { context: true, label: 'Row menu', items: richItems() }],
   ['empty menu', { text: 'Nothing', items: [] }],
   [
+    'radio choices',
+    {
+      text: 'Sort',
+      items: [
+        { kind: 'heading', label: 'Sort Order' },
+        { kind: 'radio', label: 'Updated', checked: true },
+        { kind: 'radio', label: 'Priority', checked: true },
+        { kind: 'divider' },
+        { kind: 'radio', label: 'Reverse', checked: false },
+      ],
+    },
+  ],
+  [
     'astral, lone-surrogate, and separator text',
     {
       text: 'Emoji 😀 \uD83D tail \uDE00',
@@ -124,7 +137,10 @@ describe('PopupMenu content key and markup cache', () => {
 
   it.each(
     cases.filter(
-      ([name]) => name === 'empty menu' || name.startsWith('astral'),
+      ([name]) =>
+        name === 'empty menu' ||
+        name === 'radio choices' ||
+        name.startsWith('astral'),
     ),
   )(
     'keeps the reference key value for %s, which has no long part',

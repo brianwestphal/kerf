@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 477200,
-  "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 477125,
+  "totalJavaScriptGzip": 477300,
+  "measuredLargestJavaScriptGzip": 164545,
+  "measuredTotalJavaScriptGzip": 477287,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8003,6 +8003,22 @@
         "measuredTotalJavaScriptGzip": 477125,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 477200
+      }
+    },
+    {
+      "at": "2026-12-03T13:50:35.093Z",
+      "reason": "Render grouped PopupMenu radio choices and add the sort-order specimen",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 477125,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477200
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 477287,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477300
       }
     }
   ]

@@ -609,6 +609,52 @@ test('checked PopupMenu choice follows application state on pointer and keyboard
   }
 });
 
+test('PopupMenu radios expose one selection and support pointer and keyboard', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  await page.goto('/?component=popup-menu');
+  const trigger = page.getByRole('button', { name: 'Sort Order', exact: true });
+  const menu = page.getByRole('menu', { name: 'Sort Order', exact: true });
+  const choices = menu.getByRole('group', { name: 'Sort Options' });
+  const updated = choices.getByRole('menuitemradio', {
+    name: 'Updated',
+    checked: true,
+  });
+  const priority = choices.getByRole('menuitemradio', { name: 'Priority' });
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectDemoTriggerAlignment(page, 'Single-Choice Sort');
+    await trigger.press('ArrowDown');
+    await expect(updated).toBeFocused();
+    await expect(priority).toHaveAttribute('aria-checked', 'false');
+    await expect(
+      menu.getByRole('menuitem', { name: 'More Sort Options' }),
+    ).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(priority).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeHidden();
+    await trigger.click();
+    await expect(priority).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      choices.getByRole('menuitemradio', { checked: true }),
+    ).toHaveCount(1);
+    if (browserName === 'chromium') {
+      await settled(menu);
+      await page.screenshot({
+        path: testInfo.outputPath(`KF-5MZ6NK-${width}.png`),
+      });
+    }
+    await choices.getByRole('menuitemradio', { name: 'Updated' }).click();
+    await expect(menu).toBeHidden();
+    await trigger.click();
+    await expect(updated).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test('a level with a checkbox choice aligns plain items to its check column', async ({
   page,
   browserName,
