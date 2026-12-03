@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -15,6 +15,7 @@ import {
   typedPropForToken,
 } from '../../analyzer/component-ownership.mjs';
 import { analyzeUiProject } from '../../analyzer/index.mjs';
+import { makeAnalyzerTempRoot } from '../helpers/analyzer-temp-root.js';
 
 const composition = JSON.parse(
   await readFile(
@@ -239,7 +240,7 @@ describe('downstream component ownership rules', () => {
 });
 
 async function project(files: Record<string, string>) {
-  const root = await mkdtemp(join(tmpdir(), 'kerf-ui-ownership-'));
+  const root = await makeAnalyzerTempRoot('kerf-ui-ownership-');
   for (const [path, source] of Object.entries(files)) {
     await mkdir(join(root, path, '..'), { recursive: true });
     await writeFile(join(root, path), source);
