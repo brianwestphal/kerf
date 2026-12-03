@@ -328,7 +328,32 @@ function placeCaretAfterToken(editor: HTMLElement, chip: HTMLElement): void {
   editor.focus({ preventScroll: true });
 }
 
-/** Position suggestion popups and restore live placeholder state after renders. */
+/** Synchronize disabled state without replacing the browser-owned editor or tokens. */
+function syncSearchFieldDisabled(field: HTMLElement): void {
+  const editor = field.querySelector<HTMLElement>(
+    ':scope > [data-search-field-editor]',
+  );
+  if (!editor) return;
+  const disabled = field.dataset.disabled === 'true';
+  const editable = String(!disabled);
+  if (editor.getAttribute('contenteditable') !== editable)
+    editor.setAttribute('contenteditable', editable);
+  if (disabled) editor.setAttribute('aria-disabled', 'true');
+  else editor.removeAttribute('aria-disabled');
+  for (const button of editor.querySelectorAll<HTMLButtonElement>(
+    `${TOKEN_SELECTOR} > button`,
+  ))
+    button.disabled = disabled;
+  const active = editor.ownerDocument.activeElement;
+  if (
+    disabled &&
+    active instanceof realmOf(editor).HTMLElement &&
+    editor.contains(active)
+  )
+    active.blur();
+}
+
+/** Position suggestion popups and synchronize retained editor presentation after renders. */
 function watchSearchFieldPresentation(
   root: HTMLElement,
   isDisposed: () => boolean,
@@ -412,32 +437,39 @@ function watchSearchFieldPresentation(
   // (an error message beside the field, say) re-renders the field's
   // placeholder state from the app's query, which may be empty while text is
   // typed. Re-derive it from the live editor whenever a render resets it.
-  const placeholderObserver = new (realmOf(root).MutationObserver)(
-    (records) => {
-      for (const record of records) {
-        const field = record.target as HTMLElement;
-        if (field.dataset.placeholderVisible !== 'true') continue;
-        const editor = field.querySelector<HTMLElement>(
-          ':scope > .kui-search-field__editor',
-        );
-        if (
-          editor &&
-          (editor.querySelector(TOKEN_SELECTOR) ||
-            readSearchField(editor).query.length > 0)
-        )
-          field.dataset.placeholderVisible = 'false';
+  const fieldObserver = new (realmOf(root).MutationObserver)((records) => {
+    for (const record of records) {
+      const field = record.target as HTMLElement;
+      if (record.attributeName === 'data-disabled') {
+        if (field.matches('[data-component="search-field"]'))
+          syncSearchFieldDisabled(field);
+        continue;
       }
-    },
-  );
-  placeholderObserver.observe(root, {
+      if (field.dataset.placeholderVisible !== 'true') continue;
+      const editor = field.querySelector<HTMLElement>(
+        ':scope > .kui-search-field__editor',
+      );
+      if (
+        editor &&
+        (editor.querySelector(TOKEN_SELECTOR) ||
+          readSearchField(editor).query.length > 0)
+      )
+        field.dataset.placeholderVisible = 'false';
+    }
+  });
+  fieldObserver.observe(root, {
     attributes: true,
-    attributeFilter: ['data-placeholder-visible'],
+    attributeFilter: ['data-placeholder-visible', 'data-disabled'],
     subtree: true,
   });
+  for (const field of root.querySelectorAll<HTMLElement>(
+    '[data-component="search-field"][data-disabled]',
+  ))
+    syncSearchFieldDisabled(field);
   syncSuggestions();
   return () => {
     suggestionsObserver.disconnect();
-    placeholderObserver.disconnect();
+    fieldObserver.disconnect();
     for (const stop of positionedSuggestions.values()) stop();
     positionedSuggestions.clear();
   };
@@ -491,7 +523,12 @@ function createDeletionController(
   };
   const onBeforeInput = (event: Event) => {
     const editor = editorFromEvent(root, event);
-    if (editor && (event as InputEvent).inputType?.startsWith('delete'))
+    if (!editor) return;
+    if (editor.parentElement?.dataset.disabled === 'true') {
+      event.preventDefault();
+      return;
+    }
+    if ((event as InputEvent).inputType?.startsWith('delete'))
       captureDeletion(editor);
   };
   const restoreDeletion = (
@@ -614,6 +651,7 @@ function createDeletionController(
     const editor = editorFromEvent(root, event);
     if (!editor || editor.getAttribute('contenteditable') !== 'true') return;
     event.preventDefault();
+    if (editor.parentElement?.dataset.disabled === 'true') return;
     const text = event.clipboardData
       ?.getData('text/plain')
       .replace(/\r\n?|\n/g, ' ');

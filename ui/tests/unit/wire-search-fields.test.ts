@@ -31,6 +31,83 @@ function inputEvent(
 }
 
 describe('wireSearchFields', () => {
+  it('synchronizes disabled state without replacing a live expanded editor', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const disabled = signal(false);
+    const stopMount = mount(root, () =>
+      SearchField({
+        id: 'comparison',
+        label: 'Search Comparison',
+        expanded: true,
+        collapsible: true,
+        revision: 1,
+        query: 'initial',
+        tokens: [{ value: 'added', label: 'Added' }],
+        clearAction: 'clear',
+        disabled: disabled.value,
+      }),
+    );
+    const stop = wireSearchFields(root, { collapsible: false });
+    try {
+      const editor = root.querySelector<HTMLElement>(
+        '[data-search-field-editor]',
+      )!;
+      const text = editor.querySelector('[data-search-field-text]')!;
+      text.textContent = 'kept query';
+      const buttons = [...editor.querySelectorAll('button')];
+      expect(buttons).toHaveLength(2);
+      const clear = root.querySelector<HTMLButtonElement>(
+        '.kui-search-field__clear',
+      )!;
+      editor.focus();
+
+      root.dataset.disabled = 'true';
+      const outsideInput = new InputEvent('beforeinput', {
+        bubbles: true,
+        cancelable: true,
+        inputType: 'insertText',
+      });
+      root.dispatchEvent(outsideInput);
+      expect(outsideInput.defaultPrevented).toBe(false);
+      disabled.value = true;
+      expect(clear.disabled).toBe(true);
+      const beforeInput = new InputEvent('beforeinput', {
+        bubbles: true,
+        cancelable: true,
+        inputType: 'insertText',
+      });
+      editor.dispatchEvent(beforeInput);
+      expect(beforeInput.defaultPrevented).toBe(true);
+      const paste = new Event('paste', { bubbles: true, cancelable: true });
+      editor.dispatchEvent(paste);
+      expect(paste.defaultPrevented).toBe(true);
+      await vi.waitFor(() => {
+        expect(editor.getAttribute('contenteditable')).toBe('false');
+        expect(editor.getAttribute('aria-disabled')).toBe('true');
+        expect(buttons.every((button) => button.disabled)).toBe(true);
+        expect(document.activeElement).not.toBe(editor);
+      });
+      expect(root.querySelector('[data-search-field-editor]')).toBe(editor);
+      expect(text.textContent).toBe('kept query');
+
+      disabled.value = false;
+      expect(clear.disabled).toBe(false);
+      await vi.waitFor(() => {
+        expect(editor.getAttribute('contenteditable')).toBe('true');
+        expect(editor.hasAttribute('aria-disabled')).toBe(false);
+        expect(buttons.every((button) => !button.disabled)).toBe(true);
+      });
+      expect(root.querySelector('[data-search-field-editor]')).toBe(editor);
+      expect(document.activeElement).not.toBe(editor);
+      expect(text.textContent).toBe('kept query');
+    } finally {
+      stop();
+      stopMount();
+      root.remove();
+    }
+  });
+
   it('pastes only normalized plain text into enabled editors', () => {
     const root = document.createElement('div');
     document.body.append(root);

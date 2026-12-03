@@ -10,6 +10,7 @@ import { batch, mount, signal } from 'kerfjs';
 // whitespace-terminated `key:value` into a token and keeps the rest as query.
 const query = signal('');
 const tokens = signal<SearchFieldToken[]>([]);
+const disabled = signal(false);
 const root = document.querySelector<HTMLElement>('[data-app]')!;
 
 mount(root, () => (
@@ -19,6 +20,8 @@ mount(root, () => (
     query={query.value}
     tokens={tokens.value}
     placeholder="Search"
+    expanded
+    disabled={disabled.value}
   />
 ));
 
@@ -50,6 +53,9 @@ wireSearchFields(root, {
 });
 
 Object.assign(globalThis, {
+  setSearchDisabled: (value: boolean) => {
+    disabled.value = value;
+  },
   commitState: () => ({
     tokens: tokens.value.map((token) => token.value),
     query: query.value,

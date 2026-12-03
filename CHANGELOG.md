@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Expanded SearchField respects `disabled` changes (KF-2E7BPX).** The retained editor and token buttons stop accepting edits while disabled. Re-enabling keeps the query, tokens, and existing focus destination.
+
 - **UI setup defaults to ESLint 10 (KF-77BV10).** Kerf sets matching `eslint` and `@eslint/js` majors. Projects that need ESLint 9 for linting can save that choice with `--eslint-major 9`.
 
 - **Workbench help tags close when a rail returns inline (KF-WHPWK9).** Removing the focused restore control dismisses its help tag, and the inline control still shows its own hint on keyboard focus.
