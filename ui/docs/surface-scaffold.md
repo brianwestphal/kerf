@@ -62,8 +62,10 @@ openDialog(document.getElementById('edit-workspace') as HTMLDialogElement);
   focus to the element that opened it. The latest request wins: calling
   `openDialog` while it closes, even after the exit motion but before the
   browser delivers `close`, keeps it open, and that superseded close never
-  fires. Do not toggle its `open` attribute, which opens a dialog without
-  modality.
+  fires. If a DOM move leaves a dialog open without modality, call
+  `openDialog` again to restore the native top layer and Escape handling.
+  The recovery skips enter motion and suppresses its internal `close`
+  event. Use `openDialog` for opening and recovering a modal surface.
 - **Close requests.** The close button, any element inside with
   `data-dialog-close` (a Cancel button), Escape, and, with `lightDismiss`, a
   press on the backdrop ask to close: the dialog dispatches a cancelable

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 475800,
-  "measuredLargestJavaScriptGzip": 164546,
-  "measuredTotalJavaScriptGzip": 475777,
+  "totalJavaScriptGzip": 475900,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 475871,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7907,6 +7907,22 @@
         "measuredTotalJavaScriptGzip": 475777,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 475800
+      }
+    },
+    {
+      "at": "2026-12-03T05:12:44.271Z",
+      "reason": "KF-NTGERK restores native DialogSurface modality after a connected move and suppresses its queued internal close events",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 475777,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 475800
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 475871,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 475900
       }
     }
   ]

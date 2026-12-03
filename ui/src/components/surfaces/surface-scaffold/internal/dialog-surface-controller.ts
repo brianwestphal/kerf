@@ -59,9 +59,8 @@ interface OpenState {
 }
 
 const states = new WeakMap<HTMLDialogElement, OpenState>();
-// Dialogs reopened after their exit closed them but before the browser
-// delivered that close event (a later task). The one stale event is stopped.
-const staleCloses = new WeakSet<HTMLDialogElement>();
+// Native close events scheduled before a re-open or by modality recovery.
+const staleCloses = new WeakMap<HTMLDialogElement, number>();
 const installed = new WeakSet<Document>();
 const stackOrders = new WeakMap<ParentNode, HTMLDialogElement[]>();
 
@@ -265,44 +264,71 @@ function settle(dialog: HTMLDialogElement): void {
   dialog.removeAttribute(DIALOG_MOTION_ATTRIBUTE);
 }
 
+function suppressNextClose(dialog: HTMLDialogElement): void {
+  staleCloses.set(dialog, (staleCloses.get(dialog) ?? 0) + 1);
+}
+
 /**
  * Open a DialogSurface as a modal dialog: in the top layer, the rest of the
  * page inert, focus on its `autofocus` element or else the panel. It plays
  * its enter motion and, with the controller installed here, keeps its
  * measured chrome, sheet height, and keyboard clearance across application
- * re-renders. Opening an open dialog does nothing, and so does opening an
- * `embedded` one, which is always shown in flow.
+ * re-renders. An already-open dialog that lost modality rejoins the top
+ * layer without playing enter motion. An `embedded` dialog stays in flow.
  */
 export function openDialog(dialog: HTMLDialogElement): void {
   if (embedded(dialog)) return;
   installDialogSurfaces(dialog.ownerDocument);
-  const closing = states.get(dialog);
-  if (closing?.closing && dialog.open) {
-    // The latest request wins: reopening during the exit motion keeps it open.
-    closing.closing = false;
-    runMotion(dialog, 'enter');
+  const current = states.get(dialog);
+  if (dialog.open && (!dialog.isConnected || dialog.matches(':modal'))) {
+    if (current?.closing) {
+      // The latest request wins: reopening during exit keeps it open.
+      current.closing = false;
+      runMotion(dialog, 'enter');
+    }
     return;
   }
-  if (dialog.open) return;
-  if (closing?.closing) {
+  const restoring = dialog.open;
+  const focused = restoring ? dialog.ownerDocument.activeElement : null;
+  if (restoring) {
+    // An insertBefore move can leave the open attribute in place after the
+    // browser drops modality. showModal() needs the native dialog closed.
+    if (current) {
+      current.closing = false;
+      realmOf(dialog).clearTimeout(current.motionTimer);
+      current.motionTimer = undefined;
+      dialog.removeAttribute(DIALOG_MOTION_ATTRIBUTE);
+    }
+    suppressNextClose(dialog);
+    dialog.close();
+  } else if (current?.closing) {
     // KF-C0RV1G: the exit motion already closed it, but the browser has not
     // yet delivered its close event. Drop that state and open afresh; the
     // close listener stops the stale event.
     settle(dialog);
-    staleCloses.add(dialog);
+    suppressNextClose(dialog);
   }
   dialog.showModal();
-  const state: OpenState = {
+  if (!dialog.open) {
+    settle(dialog);
+    return;
+  }
+  const state: OpenState = (restoring ? current : undefined) ?? {
     owned: new Map(),
     stop: [],
     motionTimer: undefined,
     closing: false,
   };
   states.set(dialog, state);
-  if (!dialog.querySelector('[autofocus]'))
+  if (
+    focused instanceof realmOf(dialog).HTMLElement &&
+    dialog.contains(focused)
+  )
+    focused.focus({ preventScroll: true });
+  else if (!dialog.querySelector('[autofocus]'))
     dialog.focus({ preventScroll: true });
-  follow(dialog, state);
-  runMotion(dialog, 'enter');
+  if (state !== current) follow(dialog, state);
+  if (!restoring) runMotion(dialog, 'enter');
 }
 
 /**
@@ -494,14 +520,16 @@ export function installDialogSurfaces(doc: Document = document): void {
     true,
   );
   // However it closed (including an engine closing it past a refused
-  // Escape), stop following it. The close event of an exit that a reopen
-  // overtook is stale (KF-C0RV1G): stop it so the application does not tear
-  // the reopened dialog down.
+  // Escape), stop following it. Suppress close events from superseded exits
+  // and modality recovery so the application keeps the reopened dialog.
   doc.addEventListener(
     'close',
     (event) => {
       if (!isSurface(event.target)) return;
-      if (staleCloses.delete(event.target)) {
+      const stale = staleCloses.get(event.target);
+      if (stale !== undefined) {
+        if (stale === 1) staleCloses.delete(event.target);
+        else staleCloses.set(event.target, stale - 1);
         event.stopImmediatePropagation();
         return;
       }

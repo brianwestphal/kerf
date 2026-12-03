@@ -88,6 +88,22 @@ function setup(props: Partial<DialogSurfaceProps> = {}) {
   );
   document.body.append(host);
   const dialog = host.querySelector('dialog')!;
+  // Happy DOM opens the element but does not model the native :modal state.
+  const matches = dialog.matches.bind(dialog);
+  const showModal = dialog.showModal.bind(dialog);
+  const close = dialog.close.bind(dialog);
+  let modal = false;
+  dialog.showModal = () => {
+    showModal();
+    modal = true;
+  };
+  dialog.close = (returnValue) => {
+    modal = false;
+    close(returnValue);
+  };
+  vi.spyOn(dialog, 'matches').mockImplementation((selectors) =>
+    selectors === ':modal' ? modal && dialog.open : matches(selectors),
+  );
   const requests: string[] = [];
   dialog.addEventListener('kui-request-close', (event) =>
     requests.push((event as CustomEvent<{ source: string }>).detail.source),
@@ -229,6 +245,20 @@ function animate(duration: string) {
   );
 }
 
+/** Happy DOM fires close synchronously; browsers queue a separate task. */
+function deferCloseEvents(dialog: HTMLDialogElement) {
+  const closeNatively = dialog.close.bind(dialog);
+  dialog.close = () => {
+    const hold = (event: Event) => {
+      if (event.target === dialog) event.stopImmediatePropagation();
+    };
+    window.addEventListener('close', hold, true);
+    closeNatively();
+    window.removeEventListener('close', hold, true);
+    globalThis.setTimeout(() => dialog.dispatchEvent(new Event('close')), 0);
+  };
+}
+
 describe('openDialog and closeDialog', () => {
   it('opens modally with focus on the panel and closes, idempotently', () => {
     const { dialog } = setup();
@@ -285,22 +315,64 @@ describe('openDialog and closeDialog', () => {
     expect(dialog.open).toBe(true);
   });
 
+  it('restores modality during an exit and keeps the same measurements', () => {
+    vi.useFakeTimers();
+    animate('150ms');
+    const { dialog, requests } = setup();
+    openDialog(dialog);
+    vi.advanceTimersByTime(150);
+    closeDialog(dialog);
+    vi.spyOn(dialog, 'matches').mockReturnValueOnce(false);
+
+    openDialog(dialog);
+
+    expect(dialog.matches(':modal')).toBe(true);
+    expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
+    expect(resizeObservers).toHaveLength(1);
+    vi.advanceTimersByTime(500);
+    expect(dialog.open).toBe(true);
+    expect(requests).toEqual([]);
+  });
+
+  it('settles the old measurements if native reopening is canceled', () => {
+    const { dialog } = setup({ headerPresentation: 'floating' });
+    openDialog(dialog);
+    expect(resizeObservers[0]!.targets.length).toBeGreaterThan(0);
+    vi.spyOn(dialog, 'matches').mockReturnValueOnce(false);
+    vi.spyOn(dialog, 'showModal').mockImplementationOnce(() => {});
+
+    openDialog(dialog);
+
+    expect(dialog.open).toBe(false);
+    expect(resizeObservers[0]!.targets).toEqual([]);
+  });
+
+  it('suppresses each queued recovery close and delivers the actual close', () => {
+    vi.useFakeTimers();
+    const { dialog } = setup();
+    deferCloseEvents(dialog);
+    const closed = vi.fn();
+    dialog.addEventListener('close', closed);
+    openDialog(dialog);
+    const matches = vi.spyOn(dialog, 'matches');
+    matches.mockReturnValueOnce(false);
+    openDialog(dialog);
+    matches.mockReturnValueOnce(false);
+    openDialog(dialog);
+
+    vi.advanceTimersByTime(1);
+    expect(dialog.matches(':modal')).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+    closeDialog(dialog);
+    vi.advanceTimersByTime(1);
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
   it('reopens a dialog its exit closed before the close event settled it (KF-C0RV1G)', () => {
     vi.useFakeTimers();
     animate('150ms');
     const { dialog } = setup();
-    // Browsers dispatch the native close event as a later task; happy-dom
-    // fires it synchronously. Hold the synchronous one and send it later.
-    const closeNatively = dialog.close.bind(dialog);
-    dialog.close = () => {
-      const hold = (event: Event) => {
-        if (event.target === dialog) event.stopImmediatePropagation();
-      };
-      window.addEventListener('close', hold, true);
-      closeNatively();
-      window.removeEventListener('close', hold, true);
-      globalThis.setTimeout(() => dialog.dispatchEvent(new Event('close')), 0);
-    };
+    deferCloseEvents(dialog);
     const appClosed = vi.fn();
     document.body.addEventListener('close', appClosed, true);
     openDialog(dialog);
