@@ -2,12 +2,11 @@ import { execFile, spawn } from 'node:child_process';
 import {
   chmod,
   mkdir,
-  mkdtemp,
+  readdir,
   readFile,
   rm,
   writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import process from 'node:process';
 import { promisify } from 'node:util';
@@ -16,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 
 import { GATE_WEAKENING_ENV } from '../../scripts/lib/check-pass-cache.mjs';
 import { loadScaledTimeout } from '../helpers/load-scaled-timeout.js';
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
 const execFileAsync = promisify(execFile);
 const script = resolve(import.meta.dirname, '../../scripts/ticket-timing.mjs');
@@ -25,7 +25,7 @@ const guard = resolve(
 );
 
 async function fixtureRepo(prefix: string) {
-  const scratch = await mkdtemp(join(tmpdir(), prefix));
+  const scratch = await makeTestTempRoot(prefix);
   const root = join(scratch, 'repo');
   const log = join(scratch, 'notes.log');
   const fake = join(scratch, 'hotsheet-cli');
@@ -90,7 +90,7 @@ function runWithInput(
 // about ten), so allow for full-suite CPU contention.
 describe('ticket timing CLI', { timeout: loadScaledTimeout(30_000) }, () => {
   it('runs a real command and appends a sanitized durable interval note', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'kerf-ticket-timing-'));
+    const root = await makeTestTempRoot('kerf-ticket-timing-');
     const log = join(root, 'notes.jsonl');
     const fake = join(root, 'hotsheet-cli');
     await writeFile(
@@ -117,6 +117,7 @@ describe('ticket timing CLI', { timeout: loadScaledTimeout(30_000) }, () => {
       {
         env: {
           ...process.env,
+          TMPDIR: root,
           HOTSHEET_CLI: fake,
           TIMING_TEST_LOG: log,
           PATH: `${root}${delimiter}${process.env.PATH}`,
@@ -130,10 +131,14 @@ describe('ticket timing CLI', { timeout: loadScaledTimeout(30_000) }, () => {
     expect(written).toContain('"gate":"unit:test"');
     expect(written).toContain('"outcome":"passed"');
     expect(written).not.toContain(root);
+    expect((await readdir(root)).sort()).toEqual([
+      'hotsheet-cli',
+      'notes.jsonl',
+    ]);
   });
 
   it('preserves the wrapped failure and records a stable category', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'kerf-ticket-timing-fail-'));
+    const root = await makeTestTempRoot('kerf-ticket-timing-fail-');
     const log = join(root, 'notes.jsonl');
     const fake = join(root, 'hotsheet-cli');
     await writeFile(
@@ -163,6 +168,7 @@ describe('ticket timing CLI', { timeout: loadScaledTimeout(30_000) }, () => {
         {
           env: {
             ...process.env,
+            TMPDIR: root,
             HOTSHEET_CLI: fake,
             TIMING_TEST_LOG: log,
           },
@@ -173,10 +179,14 @@ describe('ticket timing CLI', { timeout: loadScaledTimeout(30_000) }, () => {
     const written = await readFile(log, 'utf8');
     expect(written).toContain('"outcome":"failed"');
     expect(written).toContain('"failure_category":"test_failure"');
+    expect((await readdir(root)).sort()).toEqual([
+      'hotsheet-cli',
+      'notes.jsonl',
+    ]);
   });
 
   it('ignores historical subjects for an annotated tag on an already-pushed commit', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'kerf-ticket-timing-tag-'));
+    const root = await makeTestTempRoot('kerf-ticket-timing-tag-');
     const log = join(root, 'notes.jsonl');
     const fake = join(root, 'hotsheet-cli');
     await writeFile(log, '');
@@ -438,7 +448,7 @@ describe('ticket timing CLI', { timeout: loadScaledTimeout(30_000) }, () => {
   });
 
   it('summarizes a whole store read-only, excluding a fanned-out backfill', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'kerf-ticket-timing-store-'));
+    const root = await makeTestTempRoot('kerf-ticket-timing-store-');
     const store = join(root, 'store');
     const checkout = join(root, 'checkout');
     await mkdir(join(checkout, '.hotsheet2'), { recursive: true });

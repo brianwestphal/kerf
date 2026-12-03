@@ -296,6 +296,7 @@ kerf/
 │   │   └── dev-shape.ts          ← test helpers for switching between installed diagnostics and the production-shaped empty hook registry
 │   ├── unit/
 │   │   ├── guidance-integrity.test.ts ← guard for tracked guidance snapshots and command wrapper.
+│   │   ├── test-temp-root.test.ts ← fixture teardown after passing and failing tests.
 │   │   ├── package-gates.test.ts ← package-gate selection and red-CI evidence logic.
 │   │   ├── push-command.test.ts ← pre-connection push checks and exact-tree verification.
 │   │   ├── setup.test.ts ← setup detection, plans, conflicts, and rollback.

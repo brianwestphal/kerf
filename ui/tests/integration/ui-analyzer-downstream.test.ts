@@ -6,8 +6,8 @@ import { promisify } from 'node:util';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { makeAnalyzerTempRoot } from '../helpers/analyzer-temp-root.js';
 import { loadScaledTimeout } from '../helpers/load-scaled-timeout.js';
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -15,7 +15,7 @@ describe('analyzer test fixture cleanup', () => {
   const roots: string[] = [];
 
   async function createFixture() {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-cleanup-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-cleanup-');
     await mkdir(join(root, 'src'));
     roots.push(root);
   }
@@ -39,7 +39,7 @@ describe(
   { timeout: loadScaledTimeout(30_000) },
   () => {
     it('accepts a descendant selector whose ancestor does not own scrolling or inset', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-subject-cli-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-subject-cli-');
       await mkdir(join(root, 'src'));
       await writeFile(
         join(root, 'src/app.css'),
@@ -66,7 +66,7 @@ export const App = () => <div class="chat-composer"><div class="chat-input" /></
     });
 
     it('ignores test markup assertions but still reports production markup borrowing', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-tests-cli-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-tests-cli-');
       await mkdir(join(root, 'src/__tests__'), { recursive: true });
       await writeFile(
         join(root, 'package.json'),
@@ -119,7 +119,7 @@ export const App = () => <div class="chat-composer"><div class="chat-input" /></
     });
 
     it('writes versioned JSON and fails on definite integration errors', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-cli-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-cli-');
       await mkdir(join(root, 'src'));
       await writeFile(
         join(root, 'src/app.css'),
@@ -154,7 +154,7 @@ export const App = () => <div class="chat-composer"><div class="chat-input" /></
     });
 
     it('accepts every public token shipped by foundation.css', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-foundation-tokens-');
+      const root = await makeTestTempRoot('kerf-ui-foundation-tokens-');
       await mkdir(join(root, 'src'));
       const foundation = await readFile(
         resolve(import.meta.dirname, '../../src/foundation.css'),
@@ -195,7 +195,7 @@ export const App = () => <div class="chat-composer"><div class="chat-input" /></
     });
 
     it('offers a non-blocking adoption pass for unsupported overrides', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-adoption-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-adoption-');
       await mkdir(join(root, 'src'));
       await writeFile(
         join(root, 'src/app.css'),
@@ -228,7 +228,7 @@ export const App = () => <div class="chat-composer"><div class="chat-input" /></
     });
 
     it('reports component-ownership overrides in every output format', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-ownership-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-ownership-');
       await mkdir(join(root, 'src'));
       await writeFile(
         join(root, 'package.json'),
@@ -312,7 +312,7 @@ export const App = () => <Toolbar className="panel-header" />;
     });
 
     it('passes a create-kerf-component scaffold and protects its components from an app', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-scaffold-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-scaffold-');
       const scaffold = join(root, 'acme-counter');
       await execFileAsync(process.execPath, [
         resolve(import.meta.dirname, '../../../create-kerf-component/index.js'),
@@ -386,7 +386,7 @@ export const App = () => <Toolbar className="panel-header" />;
     });
 
     it('emits stable catalog-driven CSS value diagnostics from the CLI', async () => {
-      const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-values-cli-');
+      const root = await makeTestTempRoot('kerf-ui-analyzer-values-cli-');
       await mkdir(join(root, 'src'));
       await writeFile(
         join(root, 'src/app.tsx'),

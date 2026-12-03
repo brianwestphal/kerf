@@ -1,6 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -9,6 +8,7 @@ import {
   changedGuidancePaths,
   snapshotGuidance,
 } from '../../scripts/lib/guidance-integrity.mjs';
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
 describe('guidance integrity snapshots', () => {
   it('detects changed, created, and deleted files', () => {
@@ -33,7 +33,7 @@ describe('guidance integrity snapshots', () => {
   });
 
   it('snapshots file bytes and represents a missing file explicitly', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'kerf-guidance-unit-'));
+    const root = await makeTestTempRoot('kerf-guidance-unit-');
     await writeFile(join(root, 'present.md'), 'contents');
 
     const snapshot = await snapshotGuidance(root, ['present.md', 'missing.md']);

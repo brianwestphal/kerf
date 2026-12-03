@@ -2,14 +2,14 @@
 // editor ESLint server lints many files against one contract, and sees a
 // regenerated catalog (or a fixed broken one) on its next lint.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import tsParser from '@typescript-eslint/parser';
 import { Linter } from 'eslint';
 
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 import plugin from '../../index.js';
 import ownership from '../../lib/rules/ui-component-ownership.js';
 import { clearUiContractCache, loadUiContract } from '../../lib/ui-contract.js';
@@ -19,7 +19,7 @@ import {
   uiSettings,
 } from '../helpers/ui-contract-fixture.js';
 
-const root = mkdtempSync(join(tmpdir(), 'kerf-contract-cache-'));
+const root = makeTestTempRoot('kerf-contract-cache-');
 const catalogPath = join(root, 'component-composition.json');
 let tick = 0;
 // Write, then move the modification time forward explicitly so the change is

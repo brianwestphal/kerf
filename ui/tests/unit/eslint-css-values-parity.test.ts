@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -9,6 +8,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { analyzeUiProject } from '../../analyzer/index.mjs';
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
 // eslint-plugin-kerfjs's `ui-css-values` and kerf-ui-analyze both report the
 // CSS-value contract codes, and kerf-ui-doctor merges the two reports. Lint
@@ -56,7 +56,7 @@ export const G = () => <ListItem label="G" iconTile={{ color: foregroundColor('#
 
 describe('ESLint ui-css-values agrees with kerf-ui-analyze', () => {
   it('reports the same KUI-L013–L015 findings for root, subpath, aliased, namespace, and foreign helper imports', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'kerf-ui-css-values-parity-'));
+    const root = await makeTestTempRoot('kerf-ui-css-values-parity-');
     await mkdir(join(root, 'src'));
     for (const [path, source] of Object.entries(files))
       await writeFile(join(root, path), source);

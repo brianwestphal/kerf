@@ -1,6 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { promisify } from 'node:util';
@@ -9,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseTimingRecords } from '../../scripts/lib/ticket-timing.mjs';
 import { loadScaledTimeout } from '../helpers/load-scaled-timeout.js';
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
 const execFileAsync = promisify(execFile);
 const timing = resolve(import.meta.dirname, '../../scripts/ticket-timing.mjs');
@@ -30,7 +30,7 @@ fi
 `;
 
 async function scratch(prefix: string) {
-  const root = await mkdtemp(join(tmpdir(), prefix));
+  const root = await makeTestTempRoot(prefix);
   const log = join(root, 'notes.log');
   const fake = join(root, 'hotsheet-cli');
   await writeFile(log, '');
@@ -184,7 +184,7 @@ describe(
           '-e',
           'console.log("ready"); setTimeout(() => {}, 20000)',
         ],
-        { env: dir.env },
+        { env: { ...dir.env, TMPDIR: dir.root } },
       );
       await new Promise<void>((resolvePromise) =>
         child.stdout.once('data', () => resolvePromise()),
@@ -196,6 +196,11 @@ describe(
           outcome: 'interrupted',
           failure_category: 'signal',
         }),
+      ]);
+      expect((await readdir(dir.root)).sort()).toEqual([
+        'hotsheet-cli',
+        'notes.log',
+        'notes.log.KF-INT1',
       ]);
     });
   },

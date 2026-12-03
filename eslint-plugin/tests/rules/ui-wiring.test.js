@@ -1,10 +1,10 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ESLint } from 'eslint';
 import tsParser from '@typescript-eslint/parser';
 
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 import { createRuleTester } from '../helpers/rule-tester.js';
 import { appFile, appRoot, appSettings } from '../helpers/ui-app-fixture.js';
 import {
@@ -18,7 +18,7 @@ import wiring, { clearUiWiringModuleCache } from '../../lib/rules/ui-wiring.js';
 const tester = createRuleTester();
 const settings = uiSettings();
 
-const wiringRoot = mkdtempSync(join(tmpdir(), 'kerf-wiring-'));
+const wiringRoot = makeTestTempRoot('kerf-wiring-');
 const wiringEntry = join(wiringRoot, 'main.tsx');
 const wiringEntryTwo = join(wiringRoot, 'other.tsx');
 const wiringLeaf = join(wiringRoot, 'leaf.tsx');
@@ -206,7 +206,7 @@ const catalogProviderSettings = uiSettings({
 });
 // An application entry sees the FilePicker wiring in init.ts while a narrow
 // SplitView exception belongs to the view that renders it, not to the entry.
-const wiringExceptionRoot = mkdtempSync(join(tmpdir(), 'kerf-wiring-source-'));
+const wiringExceptionRoot = makeTestTempRoot('kerf-wiring-source-');
 const wiringExceptionSource = (name, source) =>
   writeFileSync(join(wiringExceptionRoot, name), source);
 wiringExceptionSource(

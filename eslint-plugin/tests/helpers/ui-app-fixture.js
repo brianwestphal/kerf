@@ -1,15 +1,15 @@
 // An application workspace shared by the UI-contract rule tests, written to a
 // temporary directory when this module is first imported.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { makeTestTempRoot } from './test-temp-root.js';
 import { uiSettings } from './ui-contract-fixture.js';
 
 // An application workspace whose profile declares its own component catalog
 // and a third-party one, so wrapper components resolve like they would in a
 // real app: relative imports by source file, bare imports by package subpath.
-export const appRoot = mkdtempSync(join(tmpdir(), 'kerf-renders-as-'));
+export const appRoot = makeTestTempRoot('kerf-renders-as-');
 const wrapper = (id, name, rendersAs, extra = {}) => ({
   key: `karwan-app:${id}`,
   package: 'karwan-app',

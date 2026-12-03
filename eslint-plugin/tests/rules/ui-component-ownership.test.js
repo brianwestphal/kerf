@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 import plugin from '../../index.js';
 import ownership from '../../lib/rules/ui-component-ownership.js';
 import { createRuleTester } from '../helpers/rule-tester.js';
@@ -31,7 +31,7 @@ const settings = uiSettings({
 
 // A component package whose own source may use its own private variables and
 // tokens, while an application may not.
-const acmeRoot = mkdtempSync(join(tmpdir(), 'kerfjs-ownership-'));
+const acmeRoot = makeTestTempRoot('kerfjs-ownership-');
 mkdirSync(join(acmeRoot, 'widgets/src'), { recursive: true });
 mkdirSync(join(acmeRoot, 'app/src'), { recursive: true });
 writeFileSync(

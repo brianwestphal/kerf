@@ -16,10 +16,10 @@ import {
   literalSchemeColors,
   loudPairContrast,
 } from '../../analyzer/loud-pairs.mjs';
-import { makeAnalyzerTempRoot } from '../helpers/analyzer-temp-root.js';
+import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
 async function fixture({ suppressSpacing = false } = {}) {
-  const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-');
+  const root = await makeTestTempRoot('kerf-ui-analyzer-');
   await mkdir(join(root, 'src'));
   await writeFile(
     join(root, '.kerf-ui-profile.json'),
@@ -108,7 +108,7 @@ export const app = [
   });
 
   it('loads workspace and package profiles while analyzing only the selected package', async () => {
-    const workspace = await makeAnalyzerTempRoot('kerf-ui-analyzer-workspace-');
+    const workspace = await makeTestTempRoot('kerf-ui-analyzer-workspace-');
     const packageRoot = join(workspace, 'packages/web');
     await mkdir(join(packageRoot, 'src'), { recursive: true });
     await mkdir(join(workspace, 'packages/other/src'), { recursive: true });
@@ -208,7 +208,7 @@ export const app = [
   });
 
   it('identifies suppressed findings and warns only for missing or analyzed unused exceptions', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-exceptions-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-exceptions-');
     await mkdir(join(root, 'src'));
     await writeFile(join(root, 'src/app.css'), '.app { padding: 7px; }');
     await writeFile(
@@ -284,7 +284,7 @@ export const app = [
   });
 
   it('classifies finite app class branches and keeps unconstrained values under review', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-classes-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-classes-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/app.tsx'),
@@ -306,7 +306,7 @@ export const App = ({ role, editing, unknown }: { role: Role; editing: boolean; 
   });
 
   it('classifies forwarded literal unions and nullish fallbacks under strict null checks', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-forwarded-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-forwarded-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'tsconfig.json'),
@@ -338,7 +338,7 @@ export function Examples(props: { name?: RootClass | null; mixed: RootClass | nu
   });
 
   it('attributes scroll and inset declarations only to selector subjects', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-subjects-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-subjects-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/app.css'),
@@ -374,7 +374,7 @@ export const App = () => <>
   });
 
   it('restarts the inset chain at absolute and fixed children', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-position-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-position-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/app.css'),
@@ -405,7 +405,7 @@ export const App = () => <div class="frame">
   });
 
   it('distinguishes nested inset surfaces from repeated padding', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-surfaces-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-surfaces-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'component-composition.json'),
@@ -484,7 +484,7 @@ export const App = () => <div class="outer">
   });
 
   it('supports staged adoption and cataloged shadow-part extension points', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-parts-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-parts-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'component-composition.json'),
@@ -567,7 +567,7 @@ export const App = () => <div class="outer">
   });
 
   it('enforces cataloged CSS value grammars in JavaScript, TSX, and nested values', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-values-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-values-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/values.js'),
@@ -617,7 +617,7 @@ export const Values = () => <><ListItem style="color: red" /><Select choices={[{
     // wa-select "Select" (likewise Skeleton / wa-skeleton, Badge / wa-badge).
     // Only the Kerf entries carry CSS-value contracts, so a name-keyed lookup
     // that let the Web Awesome entry win silently skipped them.
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-collide-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-collide-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/barrel.tsx'),
@@ -683,7 +683,7 @@ ui.Select({ choices: [{ label: 'C', value: 'c', color: ui.colorVar('--app-color'
     // A swatch is a fill: `fillColor()` is the literal builder for it.
     // `foregroundColor()` still type-checks there (a CssForegroundColor is a
     // CssColor), so the analyzer is what points the author at the fill twin.
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-swatch-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-swatch-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/swatch.tsx'),
@@ -714,7 +714,7 @@ export const A = () => <ChoiceChips name="c" label="C" value="a" choices={[
     // `iconTile` is a tone string or `{ color, foreground? }`. The catalog path
     // `iconTile.color` walks into the object literal; a tone string has no
     // members and is skipped. `foreground` keeps accepting foreground helpers.
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-icon-tile-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-icon-tile-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/rows.tsx'),
@@ -801,7 +801,7 @@ export const K = () => ListItem({ label: 'K', iconTile: { color: foregroundColor
     // (`Select` ships `uiColor`/`colorVar`, `List` ships `flex`/`rem`). A
     // helper called with an object whose keys match a contract path is not
     // that component and must not inherit its CSS-value contracts.
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-helpers-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-helpers-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/helpers.ts'),
@@ -853,7 +853,7 @@ List({ gap: '13px' });
   });
 
   it('reports CSS parser edges without throwing and does not invent TSX failures', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-edge-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-edge-');
     await mkdir(join(root, 'src'));
     await writeFile(join(root, 'src/broken.css'), '.broken { padding: ;');
     await writeFile(
@@ -874,7 +874,7 @@ List({ gap: '13px' });
   });
 
   it('keeps the known-good monorepo fixture within a zero-false-positive budget', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-clean-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-clean-');
     await mkdir(join(root, 'packages/app/src'), { recursive: true });
     await writeFile(
       join(root, 'packages/app/src/app.css'),
@@ -895,7 +895,7 @@ export const App = () => <StateBanner title="Ready" />;`,
   });
 
   it('excludes nested Claude worktrees from recursive source discovery', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-worktrees-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-worktrees-');
     await mkdir(join(root, 'src'), { recursive: true });
     await mkdir(join(root, 'tools/.claude/worktrees/generated/src'), {
       recursive: true,
@@ -927,7 +927,7 @@ export const App = () => <StateBanner title="Ready" />;`,
   });
 
   it('excludes gitignored and Playwright-generated output from recursive source discovery', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-gitignore-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-gitignore-');
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     await mkdir(join(root, 'src'), { recursive: true });
     await mkdir(join(root, 'generated-report/trace'), { recursive: true });
@@ -957,7 +957,7 @@ export const App = () => <StateBanner title="Ready" />;`,
   });
 
   it('accepts an individual source path and enforces the five-step spacing scale', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-file-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-file-');
     await mkdir(join(root, 'src'));
     await writeFile(join(root, 'src/app.css'), '.app { gap: 12px; }');
 
@@ -977,7 +977,7 @@ export const App = () => <StateBanner title="Ready" />;`,
   });
 
   it('surfaces invalid profile configuration as a failing portable diagnostic', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-profile-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-profile-');
     const profile = join(root, 'invalid-profile.json');
     await writeFile(profile, '{');
 
@@ -1002,7 +1002,7 @@ export const App = () => <StateBanner title="Ready" />;`,
   });
 
   it('isolates imported styles and directory policy across monorepo siblings', async () => {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-scopes-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-scopes-');
     await mkdir(join(root, 'packages/a/src'), { recursive: true });
     await mkdir(join(root, 'packages/b/src'), { recursive: true });
     await mkdir(join(root, 'shared'));
@@ -1093,7 +1093,7 @@ export const App = () => <StateBanner title="Ready" />;`,
 // KF-J0MCPN: Web Awesome scope classes and token writes in application CSS.
 describe('KUI-L024 / KUI-L025 Web Awesome names in application CSS', () => {
   async function analyze(css: string, dependencies: Record<string, string>) {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-wa-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-wa-');
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'package.json'),
@@ -1142,7 +1142,7 @@ describe('KUI-L018 loud fill / on-loud pairing', () => {
   const tones = ['neutral', 'brand', 'success', 'warning', 'danger', 'pop'];
 
   async function analyzeCss(css: string) {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-loud-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-loud-');
     await mkdir(join(root, 'src'));
     await writeFile(join(root, 'src/theme.css'), css);
     const report = await analyzeUiProject({ root, paths: ['src/theme.css'] });
@@ -1345,7 +1345,7 @@ describe('KUI-L018 loud fill / on-loud pairing', () => {
 
 describe('KUI-L018 literal contrast', () => {
   async function analyze(files: Record<string, string>, paths?: string[]) {
-    const root = await makeAnalyzerTempRoot('kerf-ui-analyzer-contrast-');
+    const root = await makeTestTempRoot('kerf-ui-analyzer-contrast-');
     for (const [path, source] of Object.entries(files)) {
       await mkdir(dirname(join(root, path)), { recursive: true });
       await writeFile(join(root, path), source);
