@@ -6,7 +6,7 @@ import { realmOf } from '../../../../shared/dom/realm.js';
 
 const TRACK = '[data-component="column-track"]';
 const COLUMNS = 'kui-column-track__columns';
-/** Inputs that mean a person, not a layout change, moved the track. */
+/** Inputs that can precede a user scroll. */
 const INPUTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
 
 interface Anchor {
@@ -14,9 +14,9 @@ interface Anchor {
   signature: string;
   /** False once the person scrolls the track away from the applied position. */
   held: boolean;
-  /** Whether the person has used an input inside the track since the last apply. */
-  touched: boolean;
-  /** The scroll offset the last apply left. */
+  /** Whether an input is pending since the latest apply or descendant focus. */
+  pendingInput: boolean;
+  /** The last offset observed outside a user scroll. */
   left: number;
   /** The track's width at the last apply. */
   width: number;
@@ -87,7 +87,7 @@ export function wireColumnTracks(root: HTMLElement): () => void {
   const apply = (track: HTMLElement, anchor: Anchor) => {
     const left = targetLeft(track);
     anchor.width = track.clientWidth;
-    anchor.touched = false;
+    anchor.pendingInput = false;
     if (left === undefined) return;
     track.scrollTo({ left, behavior: 'instant' });
     anchor.left = track.scrollLeft;
@@ -116,7 +116,7 @@ export function wireColumnTracks(root: HTMLElement): () => void {
     const next: Anchor = {
       signature,
       held: true,
-      touched: false,
+      pendingInput: false,
       left: 0,
       width: 0,
     };
@@ -141,19 +141,43 @@ export function wireColumnTracks(root: HTMLElement): () => void {
 
   const onInput = (event: Event) => {
     const track = (event.target as Element).closest<HTMLElement>(TRACK);
-    const anchor = track ? anchors.get(track) : undefined;
-    if (anchor) anchor.touched = true;
+    if (!track) return;
+    const anchor = anchors.get(track);
+    if (anchor?.held) anchor.pendingInput = true;
+  };
+  const onFocus = (event: FocusEvent) => {
+    // A click or key can focus a control in another column. Native focus can
+    // scroll the track before the queued scroll event arrives.
+    let track = (event.target as Element).parentElement?.closest<HTMLElement>(
+      TRACK,
+    );
+    while (track) {
+      const anchor = anchors.get(track);
+      if (anchor) anchor.pendingInput = false;
+      track = track.parentElement?.closest<HTMLElement>(TRACK);
+    }
   };
   // A person's own sideways scroll releases the track; the scroll a layout
   // change or an engine's re-snap causes leaves it held.
   const onScroll = (event: Event) => {
     const track = event.target as HTMLElement;
     const anchor = anchors.get(track);
-    if (anchor?.touched && Math.abs(track.scrollLeft - anchor.left) > 1)
+    if (!anchor?.held) return;
+    if (!anchor.pendingInput) {
+      anchor.left = track.scrollLeft;
+      return;
+    }
+    const range = track.scrollWidth - track.clientWidth;
+    const clamped =
+      Math.sign(anchor.left) * Math.min(Math.abs(anchor.left), range);
+    if (Math.abs(track.scrollLeft - clamped) > 1) {
       anchor.held = false;
+      anchor.pendingInput = false;
+    }
   };
   // Scroll events do not bubble; capture them for every track at once.
   root.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  root.addEventListener('focus', onFocus, true);
   for (const type of INPUTS)
     root.addEventListener(type, onInput, { capture: true, passive: true });
 
@@ -171,6 +195,7 @@ export function wireColumnTracks(root: HTMLElement): () => void {
     resizes?.disconnect();
     observed.clear();
     root.removeEventListener('scroll', onScroll, { capture: true });
+    root.removeEventListener('focus', onFocus, true);
     for (const type of INPUTS)
       root.removeEventListener(type, onInput, { capture: true });
   };

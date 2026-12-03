@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 477100,
-  "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 477009,
+  "totalJavaScriptGzip": 477200,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 477125,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7987,6 +7987,22 @@
         "measuredTotalJavaScriptGzip": 477009,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 477100
+      }
+    },
+    {
+      "at": "2026-12-03T10:06:04.298Z",
+      "reason": "Keep ColumnTrack anchors through native focus scrolling and distinguish resize clamps from user scrolling",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 477009,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477100
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 477125,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477200
       }
     }
   ]

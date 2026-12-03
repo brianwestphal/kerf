@@ -230,42 +230,78 @@ describe('wireColumnTracks', () => {
     expect(named.scrollLeft).toBe(-200);
   });
 
-  it('lets go once the person scrolls, until the columns change', async () => {
+  it.each(['wheel', 'touchstart', 'pointerdown', 'keydown'])(
+    'lets go after %s scrolls the track, until the columns change',
+    async (input) => {
+      const track = render('end');
+      const geometry = { width: 250 };
+      const scrollTo = layOut(track, geometry);
+      const stop = wireColumnTracks(host);
+      // A layout-driven scroll with no input keeps the track held.
+      track.scrollLeft = 120;
+      track.dispatchEvent(new Event('scroll'));
+      geometry.width = 260;
+      FakeResizeObserver.last!.fire(track);
+      expect(track.scrollLeft).toBe(240);
+      // An input that does not move the track sideways keeps it held too.
+      track.firstElementChild!.firstElementChild!.dispatchEvent(
+        new Event('pointerdown', { bubbles: true }),
+      );
+      track.dispatchEvent(new Event('scroll'));
+      geometry.width = 250;
+      FakeResizeObserver.last!.fire(track);
+      expect(track.scrollLeft).toBe(250);
+      // The person's own sideways scroll releases it.
+      track.dispatchEvent(new Event(input, { bubbles: true }));
+      track.scrollLeft = 40;
+      track.dispatchEvent(new Event('scroll'));
+      track.dispatchEvent(new Event(input, { bubbles: true }));
+      track.scrollLeft = 60;
+      track.dispatchEvent(new Event('scroll'));
+      scrollTo.mockClear();
+      geometry.width = 300;
+      FakeResizeObserver.last!.fire(track);
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(track.scrollLeft).toBe(60);
+      // A new column set opens at the end again.
+      const columns = track.firstElementChild!;
+      const added = document.createElement('section');
+      added.dataset.columnId = 'f';
+      added.getBoundingClientRect = () => ({ left: 0, right: 0 }) as DOMRect;
+      columns.append(added);
+      await flush();
+      expect(track.scrollLeft).toBe(300);
+      stop();
+    },
+  );
+
+  it('keeps the anchor through descendant focus and a width clamp', () => {
     const track = render('end');
     const geometry = { width: 250 };
     const scrollTo = layOut(track, geometry);
+    const nested = document.createElement('div');
+    nested.dataset.component = 'column-track';
+    const button = document.createElement('button');
+    nested.append(button);
+    track.firstElementChild!.firstElementChild!.append(nested);
     const stop = wireColumnTracks(host);
-    // A layout-driven scroll with no input keeps the track held.
-    track.scrollLeft = 120;
+
+    track.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    track.scrollLeft = 0;
+    button.focus();
     track.dispatchEvent(new Event('scroll'));
     geometry.width = 260;
     FakeResizeObserver.last!.fire(track);
     expect(track.scrollLeft).toBe(240);
-    // An input that does not move the track sideways keeps it held too.
-    track.firstElementChild!.firstElementChild!.dispatchEvent(
-      new Event('pointerdown', { bubbles: true }),
-    );
-    track.dispatchEvent(new Event('scroll'));
-    geometry.width = 250;
-    FakeResizeObserver.last!.fire(track);
-    expect(track.scrollLeft).toBe(250);
-    // The person's own sideways scroll releases it.
-    track.dispatchEvent(new Event('wheel', { bubbles: true }));
-    track.scrollLeft = 40;
+    expect(document.activeElement).toBe(button);
+
+    track.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    geometry.width = 300;
+    track.scrollLeft = 200;
     track.dispatchEvent(new Event('scroll'));
     scrollTo.mockClear();
-    geometry.width = 300;
     FakeResizeObserver.last!.fire(track);
-    expect(scrollTo).not.toHaveBeenCalled();
-    expect(track.scrollLeft).toBe(40);
-    // A new column set opens at the end again.
-    const columns = track.firstElementChild!;
-    const added = document.createElement('section');
-    added.dataset.columnId = 'f';
-    added.getBoundingClientRect = () => ({ left: 0, right: 0 }) as DOMRect;
-    columns.append(added);
-    await flush();
-    expect(track.scrollLeft).toBe(300);
+    expect(scrollTo).toHaveBeenCalledWith({ left: 200, behavior: 'instant' });
     stop();
   });
 
@@ -329,6 +365,7 @@ describe('wireColumnTracks', () => {
     const stop = wireColumnTracks(host);
     const paragraph = host.querySelector('p')!;
     paragraph.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    paragraph.dispatchEvent(new FocusEvent('focus'));
     paragraph.dispatchEvent(new Event('scroll'));
     stop();
   });

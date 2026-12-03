@@ -126,3 +126,57 @@ test('ColumnTrack opens at its end or on a named column', async ({ page }) => {
     )
     .toBe(0);
 });
+
+test('ColumnTrack keeps its start after a click scrolls focus into another column', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 1000 });
+  await page.goto('/?component=column-track');
+  const track = page.getByRole('region', { name: 'Timeline', exact: true });
+  await track.evaluate((node) => {
+    node.style.width = '650px';
+    delete node.dataset.start;
+    node.dataset.startColumn = 'working';
+    const destination = document.createElement('button');
+    destination.textContent = 'Earlier work';
+    node.querySelector('[data-column-id="later"]')!.prepend(destination);
+    const action = document.createElement('button');
+    action.textContent = 'Go to earlier work';
+    action.addEventListener('click', () => destination.focus());
+    node.querySelector('[data-column-id="working"]')!.prepend(action);
+  });
+  const offset = () => track.evaluate((node) => node.scrollLeft);
+  const workingVisible = () =>
+    track.evaluate((node) => {
+      const trackBox = node.getBoundingClientRect();
+      const column = node.querySelector('[data-column-id="working"]')!;
+      const columnBox = column.getBoundingClientRect();
+      return (
+        columnBox.left >= trackBox.left &&
+        columnBox.right <= trackBox.left + node.clientWidth
+      );
+    });
+  await expect.poll(workingVisible).toBe(true);
+  await track.getByRole('button', { name: 'Go to earlier work' }).click();
+  const destination = track.getByRole('button', {
+    name: 'Earlier work',
+    exact: true,
+  });
+  await expect(destination).toBeFocused();
+  await expect.poll(offset).toBe(0);
+  await expect.poll(workingVisible).toBe(false);
+  // Deliver the native scroll event before the resize can reapply the start.
+  await track.evaluate(
+    (node) =>
+      new Promise<void>((resolve) =>
+        window.requestAnimationFrame(() =>
+          window.requestAnimationFrame(() => {
+            node.style.width = '400px';
+            resolve();
+          }),
+        ),
+      ),
+  );
+  await expect.poll(workingVisible).toBe(true);
+  await expect(destination).toBeFocused();
+});

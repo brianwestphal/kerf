@@ -926,8 +926,9 @@ paged phone board. Call `wireColumnTracks(root)` once
 (`@kerfjs/ui/wire-column-tracks`; it returns a disposer). The track opens there
 without animating, opens there again whenever `start` or its set of column ids
 changes, and returns there when its width changes (a window resize, a side rail
-opening) until the person scrolls it sideways. Never set `scrollLeft` from
-application wiring for this.
+opening) until the person scrolls it sideways. Moving focus can scroll the
+track immediately and keeps the requested column available for the next resize.
+Never set `scrollLeft` from application wiring for this.
 
 ## Row and List alignment
 
