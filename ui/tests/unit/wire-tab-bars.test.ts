@@ -801,6 +801,30 @@ describe('TabBar wiring', () => {
     dispose();
   });
 
+  it('titles both lines when only a tab description is clipped', () => {
+    const root = bar();
+    const dispose = wireTabBars(root, { onReorder: () => {} });
+    const tab = root.querySelector<HTMLElement>('[data-tab-id="two"]')!;
+    const button = tab.querySelector<HTMLElement>('[role="tab"]')!;
+    const detail = document.createElement('span');
+    detail.className = 'kui-tab-bar-item__description-text';
+    detail.textContent = 'Remote workspace';
+    button.setAttribute('aria-label', 'Two');
+    button.setAttribute('aria-description', 'Remote workspace');
+    button.append(detail);
+    let width = 24;
+    Object.defineProperty(detail, 'scrollWidth', { get: () => 90 });
+    Object.defineProperty(detail, 'clientWidth', { get: () => width });
+    const hover = () =>
+      detail.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    hover();
+    expect(button.getAttribute('title')).toBe('Two\nRemote workspace');
+    width = 90;
+    hover();
+    expect(button.hasAttribute('title')).toBe(false);
+    dispose();
+  });
+
   it('ignores malformed and non-draggable tabs and removes listeners on disposal', () => {
     const root = bar();
     const onReorder = vi.fn();

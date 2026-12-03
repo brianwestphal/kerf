@@ -4548,6 +4548,52 @@ describe('ToolbarControlGroup icon tile tones', () => {
   });
 });
 
+describe('TabBarItem description', () => {
+  const tab = (props: Partial<Parameters<typeof TabBarItem>[0]> = {}) => {
+    const root = document.createElement('div');
+    root.innerHTML = asHtml(
+      TabBarItem({ id: 'atlas', name: 'Atlas', ...props }),
+    );
+    return root.querySelector('[role="tab"]')!;
+  };
+
+  it('keeps the name separate from the visual and accessible description', () => {
+    const button = tab({ description: '  Remote & Local  ', size: 'compact' });
+    expect(button.getAttribute('aria-label')).toBe('Atlas');
+    expect(button.getAttribute('aria-description')).toBe('Remote & Local');
+    const description = button.querySelector('.kui-tab-bar-item__description')!;
+    expect(description.getAttribute('aria-hidden')).toBe('true');
+    expect(description.getAttribute('data-kui-tab-description')).toBe(
+      'Remote & Local',
+    );
+    expect(description.textContent).toBe('Remote & Local');
+    const visible = tab({
+      description: 'Remote',
+      nameOverflow: 'visible',
+      pending: true,
+    });
+    expect(visible.getAttribute('aria-description')).toBe('Remote');
+    expect(visible.querySelector('[data-kui-tab-description]')).toBeNull();
+    expect(
+      visible.querySelector('.kui-tab-bar-item__description')?.textContent,
+    ).toBe('Remote');
+  });
+
+  it('omits empty and placeholder descriptions and keeps icon-only context accessible', () => {
+    for (const button of [
+      tab({ description: '   ' }),
+      tab({ description: 'Unknown', placeholder: true }),
+    ]) {
+      expect(button.hasAttribute('aria-description')).toBe(false);
+      expect(button.querySelector('.kui-tab-bar-item__description')).toBeNull();
+    }
+    const iconOnly = tab({ description: 'Remote', presentation: 'icon-only' });
+    expect(iconOnly.getAttribute('aria-label')).toBe('Atlas');
+    expect(iconOnly.getAttribute('aria-description')).toBe('Remote');
+    expect(iconOnly.querySelector('.kui-tab-bar-item__description')).toBeNull();
+  });
+});
+
 // KF-SDNA0Z: a tab name can keep its tail when it ellipsizes, so tabs whose
 // names differ only at the end stay distinguishable.
 describe('TabBarItem nameTruncate', () => {

@@ -63,6 +63,8 @@ export type TabBarItemNameTruncatePriority = MiddleTruncatePriority;
 export interface TabBarItemProps {
   id: string;
   name: string;
+  /** Optional quieter line below the name, also exposed as the accessible description. */
+  description?: string;
   selected?: boolean;
   /** Keep the visible name while excluding the tab from selection, focus, closing, and reordering. */
   disabled?: boolean;
@@ -147,6 +149,7 @@ function CloseIcon() {
 export function TabBarItem({
   id,
   name,
+  description,
   selected = false,
   disabled = false,
   tabId,
@@ -180,6 +183,7 @@ export function TabBarItem({
   const unavailable = disabled || placeholder;
   const closeUnavailable = disabled || dormant;
   const named = pending && !placeholder;
+  const detail = placeholder ? undefined : description?.trim() || undefined;
   // A named, ellipsizing tab gives up width before its strip scrolls: the
   // label sizes itself from this copy of the name (hidden CSS generated
   // content) so its minimum is a few characters, not the whole name.
@@ -272,10 +276,11 @@ export function TabBarItem({
         aria-controls={panelId}
         aria-selected={String(selected)}
         aria-label={
-          presentation === 'icon-only' || named || truncate !== 'end'
+          presentation === 'icon-only' || named || truncate !== 'end' || detail
             ? name
             : undefined
         }
+        aria-description={detail}
         aria-keyshortcuts={keyshortcuts || undefined}
         data-action={unavailable ? undefined : selectAction}
         data-tab-id={id}
@@ -302,6 +307,15 @@ export function TabBarItem({
               )
             )}
           </span>
+          {detail && presentation !== 'icon-only' && (
+            <span
+              class="kui-tab-bar-item__description"
+              data-kui-tab-description={shrinkable ? detail : undefined}
+              aria-hidden="true"
+            >
+              <span class="kui-tab-bar-item__description-text">{detail}</span>
+            </span>
+          )}
         </span>
         {closable || trailing ? (
           <span class="kui-tab-bar-item__trailing">{trailing}</span>

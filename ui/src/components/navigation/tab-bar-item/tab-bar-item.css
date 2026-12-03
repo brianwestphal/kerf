@@ -166,6 +166,41 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.kui-tab-bar-item__label:has(> .kui-tab-bar-item__description)
+  > .kui-tab-bar-item__name {
+  line-height: 1.2;
+}
+.kui-tab-bar-item__description {
+  display: block;
+  color: var(--kui-color-text-quiet);
+  font-size: var(--kui-font-2xs);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.kui-tab-bar-item__description-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Size a shrinkable description at its own type size. The hidden copy can
+   break anywhere, so the primary name still sets the tab's width floor. */
+.kui-tab-bar-item__description[data-kui-tab-description]::before {
+  display: block;
+  height: 0;
+  overflow: clip;
+  content: attr(data-kui-tab-description);
+  content: attr(data-kui-tab-description) / "";
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: normal;
+}
+.kui-tab-bar-item__description[data-kui-tab-description]
+  > .kui-tab-bar-item__description-text {
+  contain: inline-size;
+}
 /* Tail-preserving names (KF-SDNA0Z), as Text's truncate="start" and
    "middle": a start ellipsis runs the clip box right to left around a name
    bracketed by left-to-right marks, and a middle ellipsis shrinks the head
@@ -295,7 +330,7 @@
   }
   .kui-tab-bar[data-icon-only-at="wide"]
     .kui-tab-bar-item[data-presentation="segmented"]
-    .kui-tab-bar-item__name {
+    :is(.kui-tab-bar-item__name, .kui-tab-bar-item__description) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -335,7 +370,7 @@
   }
   .kui-tab-bar[data-icon-only-at="narrow"]
     .kui-tab-bar-item[data-presentation="segmented"]
-    .kui-tab-bar-item__name {
+    :is(.kui-tab-bar-item__name, .kui-tab-bar-item__description) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -375,7 +410,7 @@
   }
   .kui-tab-bar[data-icon-only-at="compact"]
     .kui-tab-bar-item[data-presentation="segmented"]
-    .kui-tab-bar-item__name {
+    :is(.kui-tab-bar-item__name, .kui-tab-bar-item__description) {
     position: absolute;
     width: 1px;
     height: 1px;

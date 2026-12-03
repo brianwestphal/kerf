@@ -53,6 +53,35 @@ export function TabsDemo() {
           />
         </TabBar>
       </CatalogExample>
+      <CatalogExample
+        label="Project Tabs with Descriptions"
+        note="Project names stay on top and workspace names sit below. Both lines align to the start. Tabs keep their existing heights and can share a strip with one-line tabs."
+        align="none"
+        rootAttributes={{ 'data-demo-tab-descriptions': '' }}
+      >
+        <TabBar id="project-description-tabs" label="Mixed Project Tabs">
+          <TabBarItem
+            id="local-project"
+            name="Local Project"
+            closable={false}
+          />
+          <TabBarItem
+            id="remote-docs"
+            name="Remote Docs"
+            description="Build Mac Workspace"
+            selected
+            closable={false}
+          />
+          <TabBarItem
+            id="atlas-project"
+            name="Atlas"
+            description="Remote Integration Workspace"
+            size="compact"
+            labelMaxWidth={86}
+            closable={false}
+          />
+        </TabBar>
+      </CatalogExample>
       <CatalogExample label="Truncated Label" align="none">
         <TabBar
           id="tab-bar-item-truncated"

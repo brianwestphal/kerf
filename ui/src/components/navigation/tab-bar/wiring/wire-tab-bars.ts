@@ -157,9 +157,8 @@ function selectedTabs(scopes: Iterable<ParentNode>) {
 }
 
 /**
- * Give a tab button its full name as a `title` while the visible name is
- * ellipsized, and remove it once the name fits. A visually hidden
- * (icon-only) name is not truncated text, so it never sets one.
+ * Give a tab button its full label as a `title` while either visible line
+ * is ellipsized. Icon-only tabs skip the title.
  */
 function syncTruncatedTitle(
   view: Window,
@@ -168,16 +167,23 @@ function syncTruncatedTitle(
 ) {
   // A start- or middle-truncated tab names itself with aria-label, since its
   // visible name carries direction marks or split parts.
-  const full =
+  const fullName =
     button.getAttribute('aria-label') ?? name.textContent?.trim() ?? '';
+  const detail = button.getAttribute('aria-description');
+  const full = detail ? `${fullName}\n${detail}` : fullName;
   // A middle-truncated name ellipsizes its head, not the name box itself.
   const clipped = (box: HTMLElement | null) =>
     box !== null && box.scrollWidth > box.clientWidth;
   const truncated =
-    full !== '' &&
+    fullName !== '' &&
     (clipped(name) ||
       clipped(
         name.querySelector<HTMLElement>('.kui-tab-bar-item__name-head'),
+      ) ||
+      clipped(
+        button.querySelector<HTMLElement>(
+          '.kui-tab-bar-item__description-text',
+        ),
       )) &&
     view.getComputedStyle(name).position !== 'absolute';
   if (truncated) {
@@ -671,10 +677,8 @@ export function wireTabBars(
     reveal(tab);
   };
 
-  // A tab whose name ellipsizes (an intrinsic strip that narrowed, or a
-  // `labelMaxWidth`) shows its full name as a tooltip. The check runs when
-  // the pointer reaches the tab, so it holds after any re-render or resize
-  // without observers; the visible name stays the tab's accessible name.
+  // The pointer reaching a tab checks for any clipped label line, including
+  // after a re-render or resize.
   const onPointerOver = (event: Event) => {
     const tab = tabRoot(event.target);
     const button = tab?.querySelector<HTMLElement>('[role="tab"]');

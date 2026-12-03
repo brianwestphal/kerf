@@ -18,10 +18,11 @@ export const tabPanelActive = signal<'notes' | 'activity'>('notes');
 export interface DemoTab {
   id: string;
   name: string;
+  description?: string;
   pending?: boolean;
 }
 export const tabBarTabs = signal<DemoTab[]>([
-  { id: 'components', name: 'Components' },
+  { id: 'components', name: 'Components', description: 'Local' },
   { id: 'design-guidance', name: 'Design Guidance' },
   { id: 'accessibility', name: 'Accessibility Contracts' },
   { id: 'integration', name: 'Integration Patterns' },

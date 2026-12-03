@@ -444,9 +444,23 @@ Web Awesome `wa-button` for an exceptional ecosystem use. Do not add a wrapper
 or flex margins to position the action.
 `TabBarItem` provides compact 32px, segmented, truncating-label, and icon-only
 presentations. Icon-only tabs keep the required `name` as the tab button's
-accessible name while visually hiding the duplicate label. The default name
-overflow is an ellipsis at the end; `nameTruncate="start"` or `"middle"` moves it
-so a name's distinguishing tail stays visible, and the tab button then carries
+accessible name while visually hiding the duplicate label.
+
+Pass `description` to put a quieter second line below the name, for example a
+remote workspace below its project. The two lines align at inline-start.
+Both one-line and two-line tabs keep the 40px default or 32px compact height
+and center vertically in a mixed strip. With ellipsis enabled, the label fits
+the widest line when space permits. The name keeps its own truncation mode and
+the description ellipsizes at the end. `labelMaxWidth` caps both lines.
+
+The button exposes the full `name` as its accessible name and the full
+`description` separately, including in icon-only modes. If either visible
+line truncates, hovering the tab shows both full lines in its `title`. The
+native drag preview includes the rendered two-line label.
+
+The default name overflow is an ellipsis at the end. Use
+`nameTruncate="start"` or `"middle"` to keep a distinguishing tail visible.
+The tab button then carries
 the full name as its `aria-label` (and, while truncated, its `title`).
 `nameOverflow="visible"` lets an inline loading treatment show the whole name,
 without changing the accessible name. A visible-name tab wider than its whole

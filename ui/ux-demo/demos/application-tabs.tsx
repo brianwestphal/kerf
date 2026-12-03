@@ -60,6 +60,7 @@ export function ApplicationTabsDemo() {
                   tabId={`catalog-tab-${tab.id}`}
                   panelId="catalog-active-panel"
                   name={tab.name}
+                  description={tab.description}
                   selected={tabBarActive.value === tab.id}
                   pending={tab.pending}
                   trailing={tab.pending ? <LoadingSpinner /> : undefined}

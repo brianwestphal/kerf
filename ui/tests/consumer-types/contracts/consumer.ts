@@ -690,6 +690,7 @@ const tabBarItemNameOverflow: TabBarItemNameOverflow = 'visible';
 UI.TabBarItem({
   id: 'drop',
   name: 'Drop target',
+  description: 'Remote workspace',
   dropTarget: true,
   nameOverflow: tabBarItemNameOverflow,
 });
