@@ -20,6 +20,7 @@ mount(root, () => (
     query={query.value}
     tokens={tokens.value}
     placeholder="Search"
+    collapsible
     expanded
     disabled={disabled.value}
   />

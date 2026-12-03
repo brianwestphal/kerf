@@ -89,7 +89,7 @@ test('an expanded editor stops editing while disabled and keeps its live query',
     for (const width of [1100, 760, 390]) {
       await page.setViewportSize({ width, height: 500 });
       await page.screenshot({
-        path: testInfo.outputPath(`KF-2E7BPX-search-disabled-${width}.png`),
+        path: testInfo.outputPath(`KF-2E7BPX-expanded-disabled-${width}.png`),
         clip: { x: 0, y: 0, width: Math.min(width, 650), height: 80 },
         animations: 'disabled',
       });
@@ -120,7 +120,7 @@ test('an expanded editor stops editing while disabled and keeps its live query',
     });
   if (testInfo.project.name === 'chromium') {
     await page.screenshot({
-      path: testInfo.outputPath('KF-2E7BPX-search-reenabled-390.png'),
+      path: testInfo.outputPath('KF-2E7BPX-expanded-reenabled-390.png'),
       clip: { x: 0, y: 0, width: 390, height: 80 },
       animations: 'disabled',
     });
