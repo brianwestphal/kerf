@@ -189,6 +189,8 @@ export function ChipDemo() {
         <Chip
           tone="info"
           href="https://github.com/brianwestphal/kerf"
+          ariaLabel="Open Kerf Source"
+          title="Browse the Kerf source and releases"
           external
           icon={<LucideIcon icon={ExternalLink} name="external-link" />}
           itemId="kerf-source"

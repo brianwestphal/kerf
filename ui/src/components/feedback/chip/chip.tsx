@@ -48,6 +48,8 @@ interface ChipCommonProps {
   shape?: BadgeShape;
   size?: BadgeSize;
   disabled?: boolean;
+  /** Native plain-text hint on the chip root. */
+  title?: string;
   /** Record identifier available to an application delegated action handler. */
   itemId?: string;
   /**
@@ -66,6 +68,7 @@ type ChipLabelProps =
 
 interface ChipNoLinkProps {
   href?: never;
+  ariaLabel?: never;
   download?: never;
   external?: never;
 }
@@ -91,6 +94,7 @@ interface ChipActionProps {
    */
   actionLabel?: string;
   href?: never;
+  ariaLabel?: never;
   download?: never;
   external?: never;
   removeAction?: never;
@@ -104,6 +108,8 @@ interface ChipActionProps {
 interface ChipLinkProps {
   /** Native destination; the chip renders as an `<a>`. */
   href: string;
+  /** Accessible name for the link. Include its visible text. */
+  ariaLabel?: string;
   /** Download the destination: `true`, or the suggested file name. */
   download?: string | boolean;
   /** Open in a new tab with a safe rel and announce that behavior. */
@@ -179,11 +185,13 @@ export function Chip({
   shape = 'pill',
   size = 'default',
   disabled = false,
+  title,
   itemId,
   rootAttributes = {},
   className = '',
   slot,
   href,
+  ariaLabel,
   download,
   external = false,
   removeAction,
@@ -211,7 +219,7 @@ export function Chip({
       )}
       <span
         class="kui-chip__label"
-        title={truncate ? String(children) : undefined}
+        title={truncate && title === undefined ? String(children) : undefined}
       >
         {children}
       </span>
@@ -227,19 +235,22 @@ export function Chip({
       typeof children === 'string' || typeof children === 'number'
         ? String(children)
         : undefined;
+    const linkLabel = ariaLabel?.trim() || undefined;
+    const externalLabel = linkLabel ?? textLabel;
     return (
       <a
         {...identity}
         class={rootClass}
         href={disabled ? undefined : href}
+        title={title}
         download={disabled ? undefined : downloadValue(download)}
         target={disabled || !external ? undefined : '_blank'}
         rel={disabled || !external ? undefined : 'noopener noreferrer'}
         tabindex={disabled ? -1 : undefined}
         aria-label={
-          external && textLabel !== undefined
-            ? `${textLabel} (opens in new tab)`
-            : undefined
+          external && externalLabel !== undefined
+            ? `${externalLabel} (opens in new tab)`
+            : linkLabel
         }
         aria-disabled={disabled ? 'true' : undefined}
         data-component="chip"
@@ -264,6 +275,7 @@ export function Chip({
         class={rootClass}
         type="button"
         disabled={disabled}
+        title={title}
         aria-label={actionLabel?.trim() || undefined}
         data-action={action}
         data-component="chip"
@@ -284,6 +296,7 @@ export function Chip({
     <span
       {...identity}
       class={rootClass}
+      title={title}
       data-component="chip"
       data-tone={tone}
       data-appearance={appearance}

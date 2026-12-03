@@ -5175,6 +5175,8 @@ interface ChipCommonProps {
     shape?: BadgeShape;
     size?: BadgeSize;
     disabled?: boolean;
+    /** Native plain-text hint on the chip root. */
+    title?: string;
     /** Record identifier available to an application delegated action handler. */
     itemId?: string;
     /**
@@ -5195,6 +5197,7 @@ type ChipLabelProps = {
 };
 interface ChipNoLinkProps {
     href?: never;
+    ariaLabel?: never;
     download?: never;
     external?: never;
 }
@@ -5218,6 +5221,7 @@ interface ChipActionProps {
      */
     actionLabel?: string;
     href?: never;
+    ariaLabel?: never;
     download?: never;
     external?: never;
     removeAction?: never;
@@ -5230,6 +5234,8 @@ interface ChipActionProps {
 interface ChipLinkProps {
     /** Native destination; the chip renders as an `<a>`. */
     href: string;
+    /** Accessible name for the link. Include its visible text. */
+    ariaLabel?: string;
     /** Download the destination: `true`, or the suggested file name. */
     download?: string | boolean;
     /** Open in a new tab with a safe rel and announce that behavior. */
@@ -5257,7 +5263,7 @@ type ChipProps = ChipCommonProps & ChipLabelProps & (({
  * `href` is set, or a native button when `action` is set. The application
  * owns removal, the link destination, and the action handler.
  */
-declare function Chip({ children, icon, truncate, tone, appearance, shape, size, disabled, itemId, rootAttributes, className, slot, href, download, external, removeAction, removeLabel, action, actionLabel, }: ChipProps): SafeHtml;
+declare function Chip({ children, icon, truncate, tone, appearance, shape, size, disabled, title, itemId, rootAttributes, className, slot, href, ariaLabel, download, external, removeAction, removeLabel, action, actionLabel, }: ChipProps): SafeHtml;
 
 export { Chip, type ChipProps, type ChipRootAttributes, type ChipTone };
 ```

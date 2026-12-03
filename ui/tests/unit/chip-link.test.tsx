@@ -14,6 +14,42 @@ function render(props: ChipProps) {
 }
 
 describe('Chip link variant', () => {
+  it('puts explicit native hints on every root and names links independently', () => {
+    const title = 'View "details" & history';
+    for (const options of [
+      {},
+      { removeAction: 'remove', removeLabel: 'Remove item' },
+      { action: 'open', actionLabel: 'Open item' },
+      { href: '/run' },
+    ] satisfies Partial<ChipProps>[]) {
+      const root = render({
+        children: 'Item',
+        title,
+        truncate: true,
+        ...options,
+      } as ChipProps);
+      expect(root.getAttribute('title')).toBe(title);
+      expect(
+        root.querySelector('.kui-chip__label')?.hasAttribute('title'),
+      ).toBe(false);
+    }
+    expect(
+      render({
+        children: 'CI',
+        href: '/run',
+        ariaLabel: 'Open CI run',
+      }).getAttribute('aria-label'),
+    ).toBe('Open CI run');
+    expect(
+      render({
+        children: 'CI',
+        href: '/run',
+        ariaLabel: 'Open CI run',
+        external: true,
+      }).getAttribute('aria-label'),
+    ).toBe('Open CI run (opens in new tab)');
+  });
+
   it('renders a native link with Chip geometry attributes and no button semantics', () => {
     const chip = render({
       children: 'chip.tsx',

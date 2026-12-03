@@ -205,9 +205,13 @@ test('link chips download files, show focus and hover, truncate, and read on tra
   // A semantic-tone external link chip announces the new tab, uses the
   // standard focus ring, and washes its fill on hover.
   const external = page.getByRole('link', {
-    name: 'Kerf Source (opens in new tab)',
+    name: 'Open Kerf Source (opens in new tab)',
   });
   await expect(external).toHaveAttribute('target', '_blank');
+  await expect(external).toHaveAttribute(
+    'title',
+    'Browse the Kerf source and releases',
+  );
   await expect(external).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(external).not.toHaveAttribute('download');
   const externalRest = await external.evaluate(

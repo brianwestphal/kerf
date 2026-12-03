@@ -1051,6 +1051,10 @@ plain-text label, set `truncate`: the chip can shrink within a `Row`, its label
 gets a one-line ellipsis, and the full string is the label's native `title`.
 Keep a price or other unbreakable sibling in `Text wrap="nowrap"`. `truncate`
 requires a string label so the title cannot lose text hidden inside markup.
+Pass `title` on any Chip to put a native plain-text hint on its root.
+An explicit hint also applies over a truncated label. A link chip accepts
+`ariaLabel` for a more specific accessible name. Include the visible label
+in that name.
 
 ```tsx
 <Chip
