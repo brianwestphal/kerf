@@ -1,3 +1,5 @@
+import { platform } from 'node:os';
+
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 // CheckboxGroup is a native fieldset of Kerf Checkboxes laid out exactly like
@@ -23,8 +25,12 @@ const paddingStart = (locator: Locator) =>
   );
 
 test('list rows retain native checkbox behavior at normal and narrow widths', async ({
+  browserName,
   page,
 }, testInfo) => {
+  // Plain Tab can skip checkboxes in macOS WebKit. Option+Tab includes them.
+  const tabKey =
+    browserName === 'webkit' && platform() === 'darwin' ? 'Alt+Tab' : 'Tab';
   for (const width of [1100, 390]) {
     const demo = await openDemo(page, 'checkbox-group', width);
     const example = demo.getByRole('region', { name: 'List Rows' });
@@ -70,7 +76,7 @@ test('list rows retain native checkbox behavior at normal and narrow widths', as
     await group.getByText('On devices where you are signed in.').click();
     await expect(push).toBeChecked();
     await email.focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey);
     await expect(push).toBeFocused();
     expect(
       await rows
@@ -79,9 +85,9 @@ test('list rows retain native checkbox behavior at normal and narrow widths', as
     ).toBe('solid');
     await page.keyboard.press('Space');
     await expect(push).not.toBeChecked();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey);
     await expect(digest).toBeFocused();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey);
     await expect(disabled).not.toBeFocused();
 
     // A different specimen drives the same controlled value from outside this group.
@@ -98,7 +104,7 @@ test('list rows retain native checkbox behavior at normal and narrow widths', as
 
     expect((await box(group)).width).toBeCloseTo(frame.width, 0);
     await email.focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey);
     await expect(push).toBeFocused();
     await page.mouse.move(0, 0);
     await group.screenshot({
