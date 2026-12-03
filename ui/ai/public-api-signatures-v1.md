@@ -4799,10 +4799,13 @@ import { CssFlexKeyword, CssFlex } from './css-values.js';
 declare function ensureSunkenTexture(doc?: Document | undefined): void;
 
 type SunkenPanelShape = 'rounded' | 'square';
+type SunkenPanelSelection = 'none' | 'all' | 'some';
 interface SunkenPanelProps {
     children?: KerfUiContent;
     /** Optional accessible landmark name for a distinct application region. */
     ariaLabel?: string;
+    /** Id of the text describing the panel, such as a group selection count. */
+    describedBy?: string;
     /** Corner shape: a rounded rectangle (default) or square corners. */
     shape?: SunkenPanelShape;
     /** Grow or shrink within a flex parent, using Grid's typed flex contract. */
@@ -4813,6 +4816,8 @@ interface SunkenPanelProps {
     tabIndex?: 0 | -1;
     /** Keep the standard focus outline visible, such as for a drop target. */
     outlined?: boolean;
+    /** Group selection paint. The app owns the selection and accessible summary. */
+    selection?: SunkenPanelSelection;
     className?: string;
     /** Native named-slot assignment when composed inside a web component. */
     slot?: string;
@@ -4825,9 +4830,9 @@ interface SunkenPanelProps {
  * stack. The panel owns its background and padding; children own their own
  * borders and internal geometry.
  */
-declare function SunkenPanel({ children, ariaLabel, shape, flex, fill, tabIndex, outlined, className, slot, rootAttributes, }: SunkenPanelProps): kerfjs.SafeHtml;
+declare function SunkenPanel({ children, ariaLabel, describedBy, shape, flex, fill, tabIndex, outlined, selection, className, slot, rootAttributes, }: SunkenPanelProps): kerfjs.SafeHtml;
 
-export { SunkenPanel, type SunkenPanelProps, type SunkenPanelShape, ensureSunkenTexture };
+export { SunkenPanel, type SunkenPanelProps, type SunkenPanelSelection, type SunkenPanelShape, ensureSunkenTexture };
 ```
 
 ## `@kerfjs/ui/search-field`
@@ -6542,12 +6547,15 @@ import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
 type SummaryRowPresentation = 'row' | 'card';
 /** A row's place in a rounded list section, so its corners match. */
 type SummaryRowListEdge = 'start' | 'end' | 'only';
+/** Draw selection on the row, or let a selected group carry the highlight. */
+type SummaryRowSelectionPresentation = 'row' | 'group';
 type SummaryRowRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
     'data-component'?: never;
     'data-presentation'?: never;
     'data-list-edge'?: never;
     'data-rail'?: never;
     'data-selected'?: never;
+    'data-selection-presentation'?: never;
     'data-dimmed'?: never;
 }>;
 interface SummaryRowBaseProps {
@@ -6565,8 +6573,10 @@ interface SummaryRowBaseProps {
     titleLines?: number;
     /** A leading state rail in a semantic tone (Up Next, blocked, …). */
     rail?: SemanticTone;
-    /** Selected visual state; also exposed as `aria-selected` for an option. */
+    /** Selected state, exposed as `aria-selected` for an option. */
     selected?: boolean;
+    /** Use `group` when the surrounding group draws the selection highlight. */
+    selectionPresentation?: SummaryRowSelectionPresentation;
     /** Dim a finished or cut item; hover and selection restore it. */
     dimmed?: boolean;
     /** Round the corners that meet a rounded list section's edge. */
@@ -6604,9 +6614,9 @@ type SummaryRowProps = SummaryRowBaseProps & ({
  * rail. The default is a focusable `role="option"` for a labeled listbox;
  * `semanticRole="group"` gives a static labeled row for nested actions.
  */
-declare function SummaryRow({ title, leading, trailingMeta, metadata, presentation, titleLines, rail, selected, dimmed, listEdge, deferRendering, semanticRole, draggable, action, ariaLabel, id, className, rootAttributes, }: SummaryRowProps): SafeHtml;
+declare function SummaryRow({ title, leading, trailingMeta, metadata, presentation, titleLines, rail, selected, selectionPresentation, dimmed, listEdge, deferRendering, semanticRole, draggable, action, ariaLabel, id, className, rootAttributes, }: SummaryRowProps): SafeHtml;
 
-export { SummaryRow, type SummaryRowListEdge, type SummaryRowPresentation, type SummaryRowProps };
+export { SummaryRow, type SummaryRowListEdge, type SummaryRowPresentation, type SummaryRowProps, type SummaryRowSelectionPresentation };
 ```
 
 ## `@kerfjs/ui/row`

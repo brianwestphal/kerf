@@ -1584,6 +1584,11 @@
           "required": false
         },
         {
+          "id": "group selection state and its accessible description",
+          "owner": "application",
+          "required": false
+        },
+        {
           "id": "optional keyboard or programmatic focus (tabIndex) and persistent outline (outlined)",
           "owner": "application",
           "required": false
@@ -1609,7 +1614,8 @@
       },
       "accessibility": {
         "obligations": [
-          "Pass ariaLabel only when the surface is a distinct named region; otherwise it remains a non-landmark grouping."
+          "Pass ariaLabel only when the surface is a distinct named region; otherwise it remains a non-landmark grouping.",
+          "Selection changes the paint of the panel. Use describedBy on a named region to reference the application's group selection summary."
         ]
       },
       "cssValueProps": [],

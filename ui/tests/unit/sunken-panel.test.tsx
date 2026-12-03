@@ -22,6 +22,7 @@ describe('SunkenPanel', () => {
     expect(html).not.toContain('aria-label=');
     expect(html).toContain('data-flex="false"');
     expect(html).not.toContain('data-fill');
+    expect(html).not.toContain('data-selection');
     expect(html).toContain('<strong>Activity</strong><span>Ready</span>');
   });
 
@@ -51,6 +52,29 @@ describe('SunkenPanel', () => {
   it('renders the explicit square-corner shape', () => {
     expect(String(SunkenPanel({ shape: 'square' }))).toContain(
       'data-shape="square"',
+    );
+  });
+
+  it('paints selection separately from the accessible region description', () => {
+    for (const selection of ['all', 'some'] as const) {
+      const html = String(
+        SunkenPanel({
+          ariaLabel: 'Review tickets',
+          describedBy: 'review-selection',
+          selection,
+          outlined: true,
+          rootAttributes: { 'data-selection': 'none' },
+        }),
+      );
+      expect(html).toContain(`data-selection="${selection}"`);
+      expect(html).toContain('data-outlined="true"');
+      expect(html).toContain('role="region" aria-label="Review tickets"');
+      expect(html).toContain('aria-describedby="review-selection"');
+      expect(html).not.toContain('aria-selected');
+      expect(html).not.toContain('data-selection="none"');
+    }
+    expect(String(SunkenPanel({ selection: 'none' }))).not.toContain(
+      'data-selection=',
     );
   });
 

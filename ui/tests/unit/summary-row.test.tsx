@@ -78,6 +78,31 @@ describe('SummaryRow', () => {
       );
   });
 
+  it('lets the group carry selection while keeping the option selected', () => {
+    const html = String(
+      SummaryRow({
+        title: <span>Review the dialog</span>,
+        selected: true,
+        selectionPresentation: 'group',
+        rootAttributes: {
+          'data-selection-presentation': 'row',
+        } as unknown as Record<`data-${string}`, string>,
+      }),
+    );
+    expect(html).toContain('data-selected="true"');
+    expect(html).toContain('data-selection-presentation="group"');
+    expect(html).not.toContain('data-selection-presentation="row"');
+    expect(html).toContain('role="option" tabindex="0" aria-selected="true"');
+    const unselected = String(
+      SummaryRow({
+        title: <span>Review the dialog</span>,
+        selectionPresentation: 'group',
+      }),
+    );
+    expect(unselected).not.toContain('data-selection-presentation');
+    expect(unselected).toContain('aria-selected="false"');
+  });
+
   it('renders a labeled static group with a nested native action and visual selection only', () => {
     const html = String(
       SummaryRow({

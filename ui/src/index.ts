@@ -127,6 +127,7 @@ export {
   type SummaryRowListEdge,
   type SummaryRowPresentation,
   type SummaryRowProps,
+  type SummaryRowSelectionPresentation,
 } from './components/collections/summary-row/summary-row.js';
 export { wireSummaryRows } from './components/collections/summary-row/wiring/wire-summary-rows.js';
 export {
@@ -477,6 +478,7 @@ export {
   ensureSunkenTexture,
   SunkenPanel,
   type SunkenPanelProps,
+  type SunkenPanelSelection,
   type SunkenPanelShape,
 } from './components/surfaces/sunken-panel/sunken-panel.js';
 export {

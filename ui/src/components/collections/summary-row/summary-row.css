@@ -71,7 +71,9 @@
   pointer-events: none;
 }
 
-.kui-summary-row[data-selected="true"] {
+.kui-summary-row[data-selected="true"]:not(
+    [data-selection-presentation="group"]
+  ) {
   border-color: var(--kui-color-brand-border-normal);
   background: var(--kui-color-brand-fill-quiet);
 }

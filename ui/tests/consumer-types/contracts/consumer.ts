@@ -1283,7 +1283,17 @@ ToolbarControlGroup({
   shape,
   selectedTone: 'pop',
 });
-SunkenPanel({ shape: sunkenPanelShape });
+SunkenPanel({
+  shape: sunkenPanelShape,
+  selection: 'some',
+  ariaLabel: 'Review tickets',
+  describedBy: 'review-selection',
+});
+UI.SummaryRow({
+  title: slottedContent,
+  selected: true,
+  selectionPresentation: 'group',
+});
 const contentItemFrame: ContentItemFrame = 'framed';
 const contentItemAppearance: ContentItemAppearance = 'success';
 const contentItemShape: ContentItemShape = 'pill';

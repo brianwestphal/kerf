@@ -6,6 +6,7 @@ import { List } from '@kerfjs/ui/list';
 import { ListHeader } from '@kerfjs/ui/list-header';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { SummaryRow } from '@kerfjs/ui/summary-row';
+import { SunkenPanel } from '@kerfjs/ui/sunken-panel';
 import { Text } from '@kerfjs/ui/text';
 import { Bug, Lightbulb, ListTodo } from 'lucide';
 
@@ -125,6 +126,67 @@ export function SummaryRowDemo() {
           >
             {rows('row')}
           </List>
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Group Selection"
+        note="When every row is selected, the group carries the highlight. A partly selected group uses a dashed border."
+        viewport={{ width: 'medium', surface: 'lowered', frame: 'solid' }}
+        rootAttributes={{ 'data-demo-group-selection': '' }}
+      >
+        <List gap="s">
+          <SunkenPanel
+            selection="all"
+            ariaLabel="Ready for Review"
+            describedBy="review-selection-summary"
+          >
+            <ListHeader
+              label="Ready for Review"
+              size="m"
+              leadingEdge="summary-row"
+              status={
+                <span id="review-selection-summary">
+                  2 of 2 tickets selected
+                </span>
+              }
+            />
+            <div
+              role="listbox"
+              aria-label="Review Queue"
+              aria-multiselectable="true"
+            >
+              <SummaryRow
+                title={
+                  <Text variant="span">Review the dialog focus order</Text>
+                }
+                listEdge="start"
+                selected
+                selectionPresentation="group"
+              />
+              <SummaryRow
+                title={<Text variant="span">Check the phone layout</Text>}
+                listEdge="end"
+                selected
+                selectionPresentation="group"
+              />
+            </div>
+          </SunkenPanel>
+          <SunkenPanel
+            selection="some"
+            ariaLabel="Backlog"
+            describedBy="backlog-selection-summary"
+          >
+            <ListHeader
+              label="Backlog"
+              size="m"
+              leadingEdge="summary-row"
+              status={
+                <span id="backlog-selection-summary">
+                  1 of 3 tickets selected
+                </span>
+              }
+            />
+          </SunkenPanel>
         </List>
       </CatalogExample>
       <CatalogExample

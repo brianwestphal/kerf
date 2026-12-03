@@ -55,6 +55,63 @@ test('SummaryRow selects, clamps, and rounds by presentation', async ({
   }
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`${colorScheme}: selection paint can move to the group while options stay selected`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/?component=summary-row');
+
+      const all = page.getByRole('region', { name: 'Ready for Review' });
+      const some = page.getByRole('region', { name: 'Backlog' });
+      await expect(all).toHaveAccessibleDescription('2 of 2 tickets selected');
+      await expect(some).toHaveAccessibleDescription('1 of 3 tickets selected');
+      await expect(all).not.toHaveAttribute('aria-selected');
+      await expect(some).not.toHaveAttribute('aria-selected');
+      const grouped = all.getByRole('listbox', { name: 'Review Queue' });
+      await expect(grouped).toHaveAttribute('aria-multiselectable', 'true');
+      await expect(grouped.getByRole('option', { selected: true })).toHaveCount(
+        2,
+      );
+      const standard = page.getByRole('listbox', {
+        name: 'Tickets',
+        exact: true,
+      });
+      const unselectedPaint = await standard
+        .getByRole('option', { selected: false })
+        .first()
+        .evaluate((node) => window.getComputedStyle(node).backgroundColor);
+      const selectedPaint = await standard
+        .getByRole('option', { selected: true })
+        .evaluate((node) => window.getComputedStyle(node).backgroundColor);
+      expect(unselectedPaint).not.toBe(selectedPaint);
+      await expect(all).toHaveCSS('background-color', selectedPaint);
+      const option = grouped.getByRole('option').first();
+      await expect(option).toHaveCSS('background-color', unselectedPaint);
+      await option.focus();
+      await expect(option).toBeFocused();
+      for (const [panel, border] of [
+        [all, 'solid'],
+        [some, 'dashed'],
+      ] as const) {
+        const style = await panel.evaluate((node) => {
+          const edge = window.getComputedStyle(node, '::before');
+          return {
+            style: edge.borderTopStyle,
+            width: edge.borderTopWidth,
+            radius: edge.borderTopLeftRadius,
+          };
+        });
+        expect(style.style).toBe(border);
+        expect(style.width).toBe('1px');
+        expect(parseFloat(style.radius)).toBeGreaterThan(0);
+      }
+    }
+  });
+}
+
 test('a static diagnostic group keeps visual state while its nested action owns focus', async ({
   page,
 }, testInfo) => {

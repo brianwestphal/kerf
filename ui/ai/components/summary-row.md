@@ -40,6 +40,7 @@ Exact prop names and types: [`@kerfjs/ui/summary-row`](../public-api-signatures-
 - row
 - card
 - selected
+- selection paint delegated to the group while the option stays selected (selectionPresentation=group)
 - dimmed
 - state rail
 - list edge start, end, or only

@@ -37,6 +37,8 @@ Exact prop names and types: [`@kerfjs/ui/sunken-panel`](../public-api-signatures
 - square-corner surface
 - unnamed surface
 - named region
+- all-selected group with a solid border and quiet fill (selection=all)
+- partly selected group with a dashed selection border (selection=some)
 
 ## Composition
 
@@ -46,7 +48,7 @@ Exact prop names and types: [`@kerfjs/ui/sunken-panel`](../public-api-signatures
 
 ## State and wiring
 
-**The app owns:** region semantics and accessible name; corner shape; scroll ownership; child ordering and content; optional keyboard or programmatic focus (tabIndex) and persistent outline (outlined).
+**The app owns:** region semantics and accessible name; corner shape; scroll ownership; child ordering and content; group selection state and its accessible description; optional keyboard or programmatic focus (tabIndex) and persistent outline (outlined).
 
 No wiring helper.
 
@@ -59,6 +61,7 @@ Margin: none · border: none · padding: self (layout role: structure). `self` m
 ## Accessibility
 
 - Pass ariaLabel only when the surface is a distinct named region; otherwise it remains a non-landmark grouping.
+- Selection changes the paint of the panel. Use describedBy on a named region to reference the application's group selection summary.
 
 ## Styling boundary
 

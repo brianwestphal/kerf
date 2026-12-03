@@ -9,6 +9,8 @@ import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
 export type SummaryRowPresentation = 'row' | 'card';
 /** A row's place in a rounded list section, so its corners match. */
 export type SummaryRowListEdge = 'start' | 'end' | 'only';
+/** Draw selection on the row, or let a selected group carry the highlight. */
+export type SummaryRowSelectionPresentation = 'row' | 'group';
 
 const summaryRowProtected = new Set([
   'data-component',
@@ -16,6 +18,7 @@ const summaryRowProtected = new Set([
   'data-list-edge',
   'data-rail',
   'data-selected',
+  'data-selection-presentation',
   'data-dimmed',
 ]);
 
@@ -26,6 +29,7 @@ type SummaryRowRootAttributes = Readonly<
     'data-list-edge'?: never;
     'data-rail'?: never;
     'data-selected'?: never;
+    'data-selection-presentation'?: never;
     'data-dimmed'?: never;
   }
 >;
@@ -45,8 +49,10 @@ interface SummaryRowBaseProps {
   titleLines?: number;
   /** A leading state rail in a semantic tone (Up Next, blocked, …). */
   rail?: SemanticTone;
-  /** Selected visual state; also exposed as `aria-selected` for an option. */
+  /** Selected state, exposed as `aria-selected` for an option. */
   selected?: boolean;
+  /** Use `group` when the surrounding group draws the selection highlight. */
+  selectionPresentation?: SummaryRowSelectionPresentation;
   /** Dim a finished or cut item; hover and selection restore it. */
   dimmed?: boolean;
   /** Round the corners that meet a rounded list section's edge. */
@@ -99,6 +105,7 @@ export function SummaryRow({
   titleLines,
   rail,
   selected = false,
+  selectionPresentation = 'row',
   dimmed = false,
   listEdge,
   deferRendering = false,
@@ -126,6 +133,9 @@ export function SummaryRow({
       data-list-edge={listEdge}
       data-rail={rail}
       data-selected={selected ? 'true' : undefined}
+      data-selection-presentation={
+        selected && selectionPresentation === 'group' ? 'group' : undefined
+      }
       data-dimmed={dimmed ? 'true' : undefined}
       data-defer={deferRendering ? 'true' : undefined}
       role={semanticRole}

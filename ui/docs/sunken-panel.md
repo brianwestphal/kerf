@@ -70,6 +70,24 @@ For a lowered scrolling work area with Pane chrome, use
 [`Pane appearance="sunken"`](layout.md#lowered-work-surfaces). It paints the
 scroll viewport and empty space without adding a second scroller.
 
+## Group selection
+
+Set `selection="all"` for a quiet selection fill and a solid border, or
+`selection="some"` for a dashed selection border on the lowered surface.
+`selection="none"` is the default. The panel keeps its usual spacing and
+focus outline in each state.
+
+When the group carries the highlight, render its selected `SummaryRow`
+options with `selected` and `selectionPresentation="group"`. The rows keep
+`aria-selected="true"` and their normal focus treatment. Use the default
+`selectionPresentation="row"` to draw the selected state on each row.
+
+The application computes the group state from its selection, including any
+hidden members. On a named panel, use `describedBy` to reference text such as
+“2 of 3 tickets selected.” The panel remains a region and each option exposes
+its own selection state. For a multi-select listbox, the application's
+selection and keyboard wiring belongs to the listbox and its options.
+
 ## Public styling boundary
 
 Override the public properties at the composition boundary:
@@ -88,10 +106,10 @@ See [Contextual transparency](./webawesome-theme.md#contextual-transparency).
 Keep ordinary composition on these defaults; public properties are theming
 escape hatches, not a reason to restyle each demo or nesting level.
 
-Every sunken surface — SunkenPanel, `Pane appearance="sunken"`, sunken
-Workbench regions and TabNavigator scenes, and Web Awesome
-`appearance="sunken"` — paints `--kui-sunken-surface`: a fine, monochrome
-grain (a seeded 100px tile at 4% maximum opacity) over the lowered color. The
+By default, sunken surfaces paint `--kui-sunken-surface`. This includes
+SunkenPanel, `Pane appearance="sunken"`, sunken Workbench regions and
+TabNavigator scenes, and Web Awesome `appearance="sunken"`. The token adds a
+fine, monochrome grain (a seeded 100px tile at 4% maximum opacity) over the lowered color. The
 tile is drawn once per page, at runtime, by the first sunken surface that
 renders (nothing ships as an asset; server rendering paints the flat color
 until the browser renders one). Translucent children such as a `ValueTable`

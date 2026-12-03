@@ -28,6 +28,38 @@
   border-radius: 0;
 }
 
+.kui-sunken-panel:is([data-selection="all"], [data-selection="some"]) {
+  position: relative;
+}
+
+/* Draw the selection border without changing the inset or the focus outline. */
+.kui-sunken-panel:is([data-selection="all"], [data-selection="some"])::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--kui-color-brand-border-normal);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.kui-sunken-panel[data-selection="all"] {
+  background: var(--kui-color-brand-fill-quiet);
+}
+
+.kui-sunken-panel[data-selection="some"]::before {
+  border-style: dashed;
+}
+
+@media (forced-colors: active) {
+  .kui-sunken-panel:is(
+      [data-selection="all"],
+      [data-selection="some"]
+    )::before {
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
 .kui-sunken-panel:is(:focus-visible, [data-outlined="true"]) {
   outline: var(--kui-focus-ring);
   outline-offset: -3px;

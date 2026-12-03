@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 475900,
-  "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 475871,
+  "totalJavaScriptGzip": 476300,
+  "measuredLargestJavaScriptGzip": 164547,
+  "measuredTotalJavaScriptGzip": 476221,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7923,6 +7923,22 @@
         "measuredTotalJavaScriptGzip": 475871,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 475900
+      }
+    },
+    {
+      "at": "2026-12-03T05:34:12.558Z",
+      "reason": "KF-G0MCNH adds grouped selection paint, preserved row semantics, and a responsive catalog example",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 475871,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 475900
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 476221,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 476300
       }
     }
   ]
