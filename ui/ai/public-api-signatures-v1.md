@@ -7634,6 +7634,8 @@ import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 
 /** `default` is the 44px control height; `compact` is 33px with smaller text. */
 type TextFieldSize = 'default' | 'compact';
+/** Corner shape for a single-line field. */
+type TextFieldShape = 'rounded' | 'pill';
 /** The kinds of single-line value a TextField takes. */
 type TextFieldType = 'text' | 'email' | 'password' | 'search' | 'url' | 'tel' | 'number' | 'date';
 /** Native virtual-keyboard hint for an input or textarea. */
@@ -7681,6 +7683,8 @@ interface TextFieldOptions {
      */
     error?: string;
     size?: TextFieldSize;
+    /** Single-line box shape (default `rounded`). */
+    shape?: TextFieldShape;
     /** A leading decorative icon, such as a `LucideIcon` (single-line only). */
     icon?: KerfUiContent;
     /**
@@ -7745,9 +7749,9 @@ interface TextFieldOptions {
  * The whole field is one `<label>`, so clicking anywhere on it focuses the
  * input; the input is named by `label` (or `ariaLabel`) directly.
  */
-declare function TextField({ label, ariaLabel, value, name, placeholder, hint, error, size, icon, clearable, clearLabel, toggle, maxLength, showCount, type, min, max, step, multiline, rows, maxRows, disabled, readOnly, required, autofocus, autocomplete, autocapitalize, autocorrect, inputMode, spellcheck, id, className, rootAttributes, slot, }: TextFieldProps): kerfjs.SafeHtml;
+declare function TextField({ label, ariaLabel, value, name, placeholder, hint, error, size, shape, icon, clearable, clearLabel, toggle, maxLength, showCount, type, min, max, step, multiline, rows, maxRows, disabled, readOnly, required, autofocus, autocomplete, autocapitalize, autocorrect, inputMode, spellcheck, id, className, rootAttributes, slot, }: TextFieldProps): kerfjs.SafeHtml;
 
-export { TextField, type TextFieldInputMode, type TextFieldName, type TextFieldOptions, type TextFieldProps, type TextFieldRootAttributes, type TextFieldSize, type TextFieldToggle, type TextFieldType };
+export { TextField, type TextFieldInputMode, type TextFieldName, type TextFieldOptions, type TextFieldProps, type TextFieldRootAttributes, type TextFieldShape, type TextFieldSize, type TextFieldToggle, type TextFieldType };
 ```
 
 ## `@kerfjs/ui/checkbox`

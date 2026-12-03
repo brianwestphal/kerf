@@ -56,7 +56,13 @@ describe('TextField', () => {
       'spellcheck',
     ])
       expect(control.hasAttribute(attribute)).toBe(false);
-    for (const attribute of ['data-invalid', 'data-multiline', 'style', 'slot'])
+    for (const attribute of [
+      'data-invalid',
+      'data-multiline',
+      'data-shape',
+      'style',
+      'slot',
+    ])
       expect(field.hasAttribute(attribute)).toBe(false);
     for (const part of [
       'icon',
@@ -68,6 +74,29 @@ describe('TextField', () => {
       'required',
     ])
       expect(field.querySelector(`.kui-text-field__${part}`)).toBe(null);
+  });
+
+  it('applies the pill shape to native inputs and keeps textareas rounded', () => {
+    const pill = render(
+      TextField({ label: 'Filter', type: 'search', shape: 'pill' }),
+    );
+    expect(pill.dataset.shape).toBe('pill');
+    expect(input(pill).type).toBe('search');
+
+    const rounded = render(
+      TextField({
+        label: 'Filter',
+        shape: 'rounded',
+        rootAttributes: { 'data-shape': 'pill' },
+      }),
+    );
+    expect(rounded.hasAttribute('data-shape')).toBe(false);
+
+    const notes = render(
+      TextField({ label: 'Notes', multiline: true, shape: 'pill' }),
+    );
+    expect(notes.hasAttribute('data-shape')).toBe(false);
+    expect(notes.querySelector('textarea')).not.toBeNull();
   });
 
   it('describes the field with its hint and error and marks it invalid', () => {

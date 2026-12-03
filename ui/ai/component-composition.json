@@ -6251,7 +6251,8 @@
           "border": "self",
           "padding": "self",
           "notes": [
-            "Label, hint, and error sit on the value's text column (1px border + 8px padding); the 44px box matches Button and Select, and compact matches their compact 33px."
+            "Label, hint, and error sit on the value's text column (1px border + 8px padding); the 44px box matches Button and Select, and compact matches their compact 33px.",
+            "A pill uses the shared pill radius for the box and its focus ring at either size. Textareas use the rounded radius."
           ]
         }
       },
@@ -6294,6 +6295,7 @@
           "--kui-font-xs",
           "--kui-layout-item-padding",
           "--kui-layout-rounded-radius",
+          "--kui-layout-pill-radius",
           "--kui-radius-circle"
         ]
       },

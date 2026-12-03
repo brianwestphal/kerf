@@ -303,6 +303,11 @@ The main entry also exports these components and wiring helpers:
 - **Content and status:** `ValuePreview` formats a read-only value, `ContentSwap` transitions between content states, `EdgeActivityIndicator` marks activity at a region edge, and `EditorFrame` frames an editor surface.
 - **Overlay and layout utilities:** `wireOverlaySheets` wires sheet behavior. `openPopupMenu`, `openPopupMenuAt`, and `closePopupMenu` control menus; `isPopupMenuOpen` reads a root's state and `closedPopupMenuRoot` identifies root dismissal from a captured native toggle event. `pinPopover` and `isPopoverPinned` control pinned popovers. `clampRegionSize` and `resizeRegionFromPointer` help resize regions. `ensureSunkenTexture` applies the sunken-panel texture, and `isApplePlatform` detects platform-specific presentation. `createSearchFieldModel` creates the SearchField state model.
 
+`TextField` accepts `shape="rounded"` (default) or `shape="pill"` for
+single-line fields at either size. A compact pill with `type="search"`
+retains its native search semantics and draws the focus ring around the pill.
+Textareas use the shared rounded radius.
+
 `TextField` with `type="number"` forwards native `min`, `max`, and `step`
 constraints to its input. Values may be numbers or strings; `step="any"`
 permits arbitrary decimals. Text inputs and textareas omit these attributes.

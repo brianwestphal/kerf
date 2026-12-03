@@ -7,6 +7,9 @@ import { LucideIcon } from '../../media/lucide-icon/lucide-icon.js';
 /** `default` is the 44px control height; `compact` is 33px with smaller text. */
 export type TextFieldSize = 'default' | 'compact';
 
+/** Corner shape for a single-line field. */
+export type TextFieldShape = 'rounded' | 'pill';
+
 /** The kinds of single-line value a TextField takes. */
 export type TextFieldType =
   'text' | 'email' | 'password' | 'search' | 'url' | 'tel' | 'number' | 'date';
@@ -18,6 +21,7 @@ export type TextFieldInputMode =
 const TEXT_FIELD_PROTECTED = new Set([
   'data-component',
   'data-size',
+  'data-shape',
   'data-invalid',
   'data-multiline',
 ]);
@@ -66,6 +70,8 @@ export interface TextFieldOptions {
    */
   error?: string;
   size?: TextFieldSize;
+  /** Single-line box shape (default `rounded`). */
+  shape?: TextFieldShape;
   /** A leading decorative icon, such as a `LucideIcon` (single-line only). */
   icon?: KerfUiContent;
   /**
@@ -140,6 +146,7 @@ export function TextField({
   hint,
   error,
   size = 'default',
+  shape = 'rounded',
   icon,
   clearable = false,
   clearLabel = 'Clear',
@@ -216,6 +223,7 @@ export function TextField({
       class={`kui-text-field ${className}`.trim()}
       data-component="text-field"
       data-size={size}
+      data-shape={!multiline && shape === 'pill' ? 'pill' : undefined}
       data-invalid={error ? '' : undefined}
       data-multiline={
         multiline ? (maxRows === undefined ? '' : 'grow') : undefined

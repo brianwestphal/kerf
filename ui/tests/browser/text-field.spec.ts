@@ -142,6 +142,74 @@ test('a clearable field clears itself, announces input, and keeps focus', async 
   await expect(name).toBeFocused();
 });
 
+test('a compact pill search keeps native editing and fits its focus ring', async ({
+  page,
+}, testInfo) => {
+  const demo = await openDemo(page);
+  const compact = demo.getByRole('region', { name: 'Compact', exact: true });
+  const search = page.getByRole('searchbox', { name: 'Filter Changed Files' });
+  const quantity = page.getByRole('textbox', { name: 'Quantity' });
+  const field = compact.locator('.kui-text-field', { has: search });
+  const box = field.locator('.kui-text-field__box');
+  const roundedBox = compact
+    .locator('.kui-text-field', { has: quantity })
+    .locator('.kui-text-field__box');
+  const clear = field.getByRole('button', { name: 'Clear' });
+  await expect(search).toHaveAttribute('type', 'search');
+  const capture = async (filename: string) => {
+    await compact.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    const bounds = (await compact.boundingBox())!;
+    await page.screenshot({
+      path: testInfo.outputPath(filename),
+      clip: { ...bounds, height: bounds.height + 8 },
+      animations: 'disabled',
+    });
+  };
+
+  for (const width of [1100, 760, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await quantity.focus();
+    await page.keyboard.press('Tab');
+    await expect(search).toBeFocused();
+    await expect(clear).toBeHidden();
+    const geometry = await box.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const style = window.getComputedStyle(node);
+      const outline =
+        parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return {
+        height: rect.height,
+        radius: parseFloat(style.borderTopLeftRadius),
+        outline: style.outlineStyle,
+        leftWithOutline: rect.left - outline,
+        rightWithOutline: rect.right + outline,
+      };
+    });
+    expect(geometry.height).toBeCloseTo(
+      (await roundedBox.boundingBox())!.height,
+    );
+    expect(geometry.radius).toBeGreaterThanOrEqual(geometry.height / 2);
+    expect(geometry.outline).toBe('solid');
+    expect(geometry.leftWithOutline).toBeGreaterThanOrEqual(0);
+    expect(geometry.rightWithOutline).toBeLessThanOrEqual(width);
+
+    if (testInfo.project.name === 'chromium')
+      await capture(`KF-ZX3DK7-pill-focus-${width}.png`);
+
+    await page.keyboard.type('sidebar');
+    await expect(search).toHaveValue('sidebar');
+    await expect(clear).toBeVisible();
+    await clear.press('Enter');
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+  }
+
+  if (testInfo.project.name === 'chromium') {
+    await search.blur();
+    await capture('KF-ZX3DK7-pill-idle-390.png');
+  }
+});
+
 test('a counted field counts as people type, and a growing one grows', async ({
   page,
 }) => {

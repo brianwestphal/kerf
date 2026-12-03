@@ -331,6 +331,7 @@ Stage 2 of the Web Awesome independence work (code): Web Awesome is an optional 
 `autofocus` forwards to the native input or textarea for initial mount and dialog-open focus.
 
 For `type="number"`, TextField forwards native `min`, `max`, and `step` attributes (numbers or strings, including `step="any"`) to the input, preserving browser range and step validity. Other input types and textareas omit them.
+Single-line TextFields support `shape="rounded"` and `shape="pill"` at both sizes. The box and its keyboard focus ring follow the chosen shape, and `type="search"` remains a native search input. Textareas always use the rounded box.
 
 `@kerfjs/ui` `Button` (stage 2 of the Web Awesome independence work) is a native button in a `tone` × `emphasis` × `size` (including a contrast-safe semantic success tone for positive actions such as pricing checks) with an optional icon, loading, link, and form type, matching the old `wa-button` look; brand secondary/plain labels darken in light mode to remain legible on quiet hover fills. An `icon` with `ariaLabel` makes its icon-only square, `pressed` makes it a toggle and `shape` a pill (KF-TQCJSS retired `IconButton` / `IconToggleButton` into it), and the catalog no longer renders `wa-button` outside the Web Awesome routes.
 

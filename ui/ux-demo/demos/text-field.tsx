@@ -104,12 +104,20 @@ export function TextFieldDemo() {
       </CatalogExample>
       <CatalogExample
         label="Compact"
-        note="The compact size matches compact Buttons and Selects."
+        note="Compact fields match the height of compact Buttons and Selects. Set shape to pill for fully rounded ends."
         align="inline-control"
       >
         <List gap="xs">
           <TextField size="compact" label="Quantity" value="12" />
           <TextField size="compact" label="Unit" value="pieces" disabled />
+          <TextField
+            ariaLabel="Filter Changed Files"
+            placeholder="Filter changed files"
+            type="search"
+            size="compact"
+            shape="pill"
+            clearable
+          />
         </List>
       </CatalogExample>
       <CatalogExample

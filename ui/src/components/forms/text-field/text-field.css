@@ -42,6 +42,9 @@
   background-color: var(--kui-color-surface);
   cursor: text;
 }
+.kui-text-field[data-shape="pill"] > .kui-text-field__box {
+  border-radius: var(--kui-layout-pill-radius, calc(1px + remify(21px)));
+}
 .kui-text-field__box:focus-within {
   outline: var(--kui-focus-ring);
   outline-offset: 1px;

@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Pill-shaped TextField (KF-ZX3DK7).** Pass `shape="pill"` to round the ends of a single-line field and its focus ring. It works with the compact size and native search inputs.
+
 - **Workbench restore corners publish scroll clearance (KF-9ZG865).** Give the main scroller `scrollClearance="block-end"` to keep its last item and focused controls clear of a floating restore toolbar.
 
 - **Primary PopupMenu triggers (KF-Z0FC7Z).** `PopupMenu` accepts `emphasis="primary"` for a filled brand action, including a labeled menu in the trailing zone of a wrapping toolbar.

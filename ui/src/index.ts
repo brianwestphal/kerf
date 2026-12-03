@@ -327,6 +327,7 @@ export {
   type TextFieldOptions,
   type TextFieldProps,
   type TextFieldRootAttributes,
+  type TextFieldShape,
   type TextFieldSize,
   type TextFieldType,
 } from './components/forms/text-field/text-field.js';

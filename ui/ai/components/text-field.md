@@ -12,7 +12,7 @@ Collect free text (names, addresses, notes, comments) with Kerf's field chrome, 
 
 - A form or dialog collects a line of free text: label names it (or ariaLabel when nearby content already does), hint explains it, and error reports a validation problem.
 - People write a longer note or message: multiline with rows, or rows plus maxRows to grow with the content; maxLength with showCount shows the remaining budget.
-- A filter or search field needs a leading icon and a clear button: icon and clearable.
+- A filter needs native search semantics: type=search, with shape=pill for fully rounded ends. Add icon or clearable when useful.
 - An exact number needs native range or decimal-step validation: type=number with min, max, and step (including step=any).
 - A form needs a calendar date with the browser's native date picker: type=date.
 
@@ -47,6 +47,7 @@ Exact prop names and types: [`@kerfjs/ui/text-field`](../public-api-signatures-v
 - hint
 - error
 - default or compact size
+- rounded (default) or pill shape for single-line fields
 - leading icon
 - clearable
 - multiline (fixed rows or growing to maxRows)
@@ -76,6 +77,7 @@ Exact prop names and types: [`@kerfjs/ui/text-field`](../public-api-signatures-v
 Margin: none · border: self · padding: self (layout role: controls). `self` means the component already owns it — do not add wrapper padding, margin, or borders around it.
 
 - Label, hint, and error sit on the value's text column (1px border + 8px padding); the 44px box matches Button and Select, and compact matches their compact 33px.
+- A pill uses the shared pill radius for the box and its focus ring at either size. Textareas use the rounded radius.
 
 ## Accessibility
 
@@ -93,7 +95,7 @@ Public class hooks (select for layout placement only, never to change the compon
 
 Never put `kui-text-field`, `kui-text-field__label`, `kui-text-field__required`, `kui-text-field__box`, `kui-text-field__icon`, `kui-text-field__input`, `kui-text-field__clear`, `kui-text-field__hint`, `kui-text-field__error`, `kui-text-field__footer`, `kui-text-field__count` on an element you write; render `TextField` instead (`KUI-L103`).
 
-Public tokens it reads: `--kui-color-neutral-on-quiet`, `--kui-color-neutral-border-normal`, `--kui-color-danger-border-loud`, `--kui-color-danger-on-quiet`, `--kui-color-text`, `--kui-color-text-quiet`, `--kui-color-surface`, `--kui-focus-ring`, `--kui-font-m`, `--kui-font-s`, `--kui-font-xs`, `--kui-layout-item-padding`, `--kui-layout-rounded-radius`, `--kui-radius-circle`. Set a token only where its public contract allows; prefer a prop.
+Public tokens it reads: `--kui-color-neutral-on-quiet`, `--kui-color-neutral-border-normal`, `--kui-color-danger-border-loud`, `--kui-color-danger-on-quiet`, `--kui-color-text`, `--kui-color-text-quiet`, `--kui-color-surface`, `--kui-focus-ring`, `--kui-font-m`, `--kui-font-s`, `--kui-font-xs`, `--kui-layout-item-padding`, `--kui-layout-rounded-radius`, `--kui-layout-pill-radius`, `--kui-radius-circle`. Set a token only where its public contract allows; prefer a prop.
 
 Everything else is internal: `kerf-ui-analyze` reports private or unknown `.kui-*` selectors (`KUI-L001`, `KUI-L010`), unknown or private tokens (`KUI-L002`, `KUI-L012`), and any application rule that restyles the component, forced dimensions included (`KUI-L019`).
 

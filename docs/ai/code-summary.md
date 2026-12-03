@@ -703,6 +703,9 @@ The same component accepts `type="date"` and leaves picker and events to the
 native input; its date specimen and tests live beside the numeric ones.
 The `autofocus` prop forwards through shared native attributes to both input
 and textarea, with browser checks for insertion and dialog opening.
+Single-line fields also accept `shape="pill"`. A protected `data-shape` marker
+selects the shared pill radius on the box and its focus outline. The compact
+catalog specimen uses a native search input, with keyboard and geometry checks.
 
 Kerf UI's stable single-root visual components explicitly forward native
 `slot?: string` on every root branch for custom-element light-DOM projection.
