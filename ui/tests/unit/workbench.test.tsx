@@ -3,8 +3,9 @@ import { resolve } from 'node:path';
 
 import { raw } from 'kerfjs';
 import postcss from 'postcss';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { wireWorkbench } from '../../src/components/layout/workbench/wiring/wire-workbench.js';
 import { Workbench } from '../../src/components/layout/workbench/workbench.js';
 import { componentStylesheet } from './helpers/component-stylesheet.js';
 
@@ -19,6 +20,84 @@ describe('Workbench', () => {
     expect(html).not.toContain('data-workbench-rail');
     expect(html).not.toContain('data-workbench-drawer');
   });
+
+  it.each([
+    ['horizontal-tb', '70px'],
+    ['vertical-rl', '284px'],
+    ['vertical-lr', '60px'],
+  ])(
+    'uses the largest overlap of its own restore corners in %s',
+    (writingMode, expected) => {
+      const host = document.createElement('div');
+      const restore = {
+        content: panel('Panel'),
+        collapsed: true,
+        restoreControl: panel('Restore'),
+      };
+      host.innerHTML = String(
+        Workbench({
+          id: 'outer',
+          label: 'Outer Workbench',
+          main: Workbench({
+            id: 'inner',
+            label: 'Inner Workbench',
+            main,
+            bottomDrawer: restore,
+          }),
+          leftRail: restore,
+          rightRail: restore,
+          bottomDrawer: restore,
+        }),
+      );
+      const box = (
+        selector: string,
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+      ) => {
+        const element = host.querySelector<HTMLElement>(selector)!;
+        vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(x, y, width, height),
+        );
+        return element;
+      };
+      const region = box(
+        '#outer > .kui-workbench__center > [data-workbench-main]',
+        100,
+        0,
+        300,
+        400,
+      );
+      box('#outer > [data-panel="left"]', 4, 200, 50, 50);
+      box('#outer > [data-panel="right"]', 340, 350, 44, 40);
+      box(
+        '#outer > .kui-workbench__center > [data-panel="bottom"]',
+        340,
+        330,
+        44,
+        54,
+      );
+      box('#inner [data-panel="bottom"]', 340, 180, 44, 54);
+      const property = '--_kui-workbench-restore-block-end';
+      const style = vi
+        .spyOn(window, 'getComputedStyle')
+        .mockReturnValue({ writingMode } as CSSStyleDeclaration);
+      const dispose = wireWorkbench(host, { id: 'outer', panels: {} });
+      try {
+        expect(region.style.getPropertyValue(property)).toBe(expected);
+        expect(
+          host
+            .querySelector<HTMLElement>('#inner [data-workbench-main]')
+            ?.style.getPropertyValue(property),
+        ).toBe('');
+      } finally {
+        dispose();
+        style.mockRestore();
+      }
+      expect(region.style.getPropertyValue(property)).toBe('');
+    },
+  );
 
   it('gives compact navigation a root toolbar for an otherwise floating rail toggle', () => {
     const host = document.createElement('div');

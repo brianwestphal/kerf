@@ -1389,7 +1389,8 @@
       ],
       "useWhen": [
         "A desktop-class tool needs a central work area plus independently collapsible navigator, inspector, or console regions.",
-        "A desktop-class tool should let people size its peripheral panels by dragging or with the keyboard; opt each panel in with resizable and wire it with wireWorkbench."
+        "A desktop-class tool should let people size its peripheral panels by dragging or with the keyboard; opt each panel in with resizable and wire it with wireWorkbench.",
+        "A scroller in the main region should clear a floating restore corner; wireWorkbench publishes clearance for an opted-in Pane or scrollable List using scrollClearance=block-end."
       ],
       "avoidWhen": [
         "Do not shrink the full multi-panel shell onto compact devices; present peripheral content through NavStack or overlay drawers instead.",

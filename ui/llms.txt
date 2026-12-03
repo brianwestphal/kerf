@@ -662,6 +662,9 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   layout hides the covered work area's `FloatingToolbar`s and restore corners
   itself (unfocusable, out of the accessibility tree) until it closes — do not
   hide them from overlay state yourself.
+  `wireWorkbench` also measures restore corners that cover the main region.
+  Give the scroller that reaches its block end `scrollClearance="block-end"`
+  so its final item and focused actions sit clear of a floating restore control.
 - **State and behavior live in the app.** Components take semantic `data-action`
   strings and controlled values; wire them once with `delegate()`/`delegateActions()`
   or the disposer-returning `wire…` helpers, and own domain copy, transport, and

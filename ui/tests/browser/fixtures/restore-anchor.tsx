@@ -1,25 +1,37 @@
 import '@kerfjs/ui/foundation.css';
 import '@kerfjs/ui/layout.css';
+import '@kerfjs/ui/button.css';
 import '@kerfjs/ui/floating-toolbar.css';
+import '@kerfjs/ui/list.css';
+import '@kerfjs/ui/list-inset-text.css';
 import '@kerfjs/ui/lucide-icon.css';
+import '@kerfjs/ui/nav-stack.css';
 import '@kerfjs/ui/pane.css';
+import '@kerfjs/ui/toolbar.css';
 import '@kerfjs/ui/toolbar-control-group.css';
 import '@kerfjs/ui/collapsible-panel.css';
 import '@kerfjs/ui/resizable-region.css';
 import '@kerfjs/ui/workbench.css';
 
+import { Button } from '@kerfjs/ui/button';
 import {
   CollapsiblePanel,
   CollapsiblePanelToggle,
 } from '@kerfjs/ui/collapsible-panel';
 import { ContentItem } from '@kerfjs/ui/content-item';
 import { FloatingToolbar } from '@kerfjs/ui/floating-toolbar';
+import { List } from '@kerfjs/ui/list';
+import { ListInsetText } from '@kerfjs/ui/list-inset-text';
+import { NavStack } from '@kerfjs/ui/nav-stack';
 import { Pane } from '@kerfjs/ui/pane';
 import { ResizableRegion } from '@kerfjs/ui/resizable-region';
+import { Toolbar } from '@kerfjs/ui/toolbar';
 import { ToolbarControlGroup } from '@kerfjs/ui/toolbar-control-group';
 import { wireSidebar } from '@kerfjs/ui/wire-sidebar';
+import { wireWorkbench } from '@kerfjs/ui/wire-workbench';
 import { Workbench } from '@kerfjs/ui/workbench';
 import { mount, signal } from 'kerfjs';
+import { delegateActions } from 'kerfjs/actions';
 
 /**
  * Collapsed CollapsiblePanel / ResizableRegion instances that carry a
@@ -45,7 +57,8 @@ type Scenario =
   | 'drawer'
   | 'overlay'
   | 'region-overlay'
-  | 'workbench';
+  | 'workbench'
+  | 'workbench-clearance';
 
 const scenario = signal<Scenario>('embedded');
 /** Whether the drawer scenario's drawers are collapsed. */
@@ -339,6 +352,75 @@ const workbenches = () => (
   </main>
 );
 
+const terminalCollapsed = signal(true);
+const clearRestoreCorner = signal(true);
+const feedbackReader = () => (
+  <div style="height:100dvh">
+    <Workbench
+      id="feedback-workbench"
+      label="Feedback workspace"
+      mainLabel="Feedback reader"
+      main={
+        <NavStack
+          id="feedback-reader"
+          label="Feedback"
+          views={[
+            {
+              key: 'feedback',
+              toolbar: { title: 'Project feedback' },
+              pane: {
+                contentClassName: 'feedback-scrollport',
+                scrollClearance: clearRestoreCorner.value
+                  ? 'block-end'
+                  : undefined,
+              },
+              content: (
+                <>
+                  <List>
+                    {Array.from({ length: 26 }, (_, index) => (
+                      <ListInsetText>{`Feedback update ${index + 1}`}</ListInsetText>
+                    ))}
+                  </List>
+                  <Toolbar
+                    label="Feedback actions"
+                    trailing={<Button>Respond</Button>}
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+      }
+      bottomDrawer={{
+        label: 'Terminal',
+        size: 160,
+        collapsed: terminalCollapsed.value,
+        content: (
+          <Pane>
+            <Toolbar
+              label="Terminal actions"
+              trailing={<Button action="hide-terminal">Hide Terminal</Button>}
+            />
+          </Pane>
+        ),
+        restorePosition: 'bottom-end',
+        restoreControl: (
+          <FloatingToolbar label="Terminal drawer" position="bottom-end">
+            <ToolbarControlGroup single>
+              <CollapsiblePanelToggle
+                side="bottom"
+                collapsed
+                action="show-terminal"
+                label="Show Terminal"
+              />
+            </ToolbarControlGroup>
+          </FloatingToolbar>
+        ),
+      }}
+    />
+  </div>
+);
+
 const view = () =>
   scenario.value === 'overlay' ? (
     compactOverlay()
@@ -346,6 +428,8 @@ const view = () =>
     regionOverlay()
   ) : scenario.value === 'workbench' ? (
     workbenches()
+  ) : scenario.value === 'workbench-clearance' ? (
+    feedbackReader()
   ) : scenario.value === 'drawer' ? (
     drawers()
   ) : scenario.value === 'embedded' ? (
@@ -382,10 +466,25 @@ const view = () =>
     </div>
   );
 
-mount(document.querySelector<HTMLElement>('[data-restore-fixture]')!, view);
+const root = document.querySelector<HTMLElement>('[data-restore-fixture]')!;
+mount(root, view);
+let stopClearance: (() => void) | undefined;
+delegateActions(root, 'click', {
+  'show-terminal': () => {
+    terminalCollapsed.value = false;
+  },
+  'hide-terminal': () => {
+    terminalCollapsed.value = true;
+  },
+});
 
 (globalThis as unknown as Record<string, unknown>).restoreFixture = {
   show(value: Scenario) {
+    if (value === 'workbench-clearance')
+      stopClearance = wireWorkbench(root, {
+        id: 'feedback-workbench',
+        panels: {},
+      });
     scenario.value = value;
     if (value !== 'overlay') return;
     // A compact device, so wireSidebar presents the panels as an overlay with
@@ -420,5 +519,11 @@ mount(document.querySelector<HTMLElement>('[data-restore-fixture]')!, view);
   },
   collapseDrawers(value: boolean) {
     drawersCollapsed.value = value;
+  },
+  optIntoClearance(value: boolean) {
+    clearRestoreCorner.value = value;
+  },
+  disposeClearance() {
+    stopClearance?.();
   },
 };

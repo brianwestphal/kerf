@@ -9,6 +9,10 @@
   height: 100%;
   overflow: hidden;
   background: var(--kui-color-surface);
+  --_kui-workbench-inherited-scroll-clearance-block-end: var(
+    --kui-scroll-clearance-block-end,
+    0px
+  );
   /* Safe areas: every track paints through the unsafe area it reaches (a rail
      or drawer grows by that inset), and each region's content compensates only
      for the edges the region still touches. An expanded inline rail takes its
@@ -104,6 +108,13 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* The published clearance is additional to the safe inset the main region
+     already passes to its scroller. Keep any larger enclosing clearance. */
+  --kui-scroll-clearance-block-end: max(
+    var(--_kui-workbench-inherited-scroll-clearance-block-end),
+    var(--_kui-workbench-restore-block-end, 0px) -
+      var(--_kui-workbench-content-edge-block-end)
+  );
 }
 
 :is(.kui-workbench__main, .kui-workbench__rail, .kui-workbench__drawer):is(

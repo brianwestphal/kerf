@@ -305,6 +305,13 @@ or `chromeDividers: "always"` on the pane for a line that never hides.
 below it. `mainBottomToolbar` also takes a `center`. A panel's
 `restorePosition` also places its floating restore controls.
 
+`wireWorkbench` measures restore corners that overlap the main region and
+publishes their block-end clearance there. Give the main area's scroller
+`scrollClearance="block-end"`, for example on its `Pane`, a NavStack view's
+`pane`, or a scrollable `List`. Content can scroll beneath the floating control,
+and its last item or focused action can rest clear of the corner. Use the
+option on the scroller that reaches the region's block end.
+
 The `Pane`s and `List`s the Workbench composes around your content are
 configurable the same way:
 

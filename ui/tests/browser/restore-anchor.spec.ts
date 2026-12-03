@@ -27,7 +27,8 @@ async function mountFixture(
     | 'drawer'
     | 'overlay'
     | 'region-overlay'
-    | 'workbench',
+    | 'workbench'
+    | 'workbench-clearance',
 ): Promise<void> {
   const result = await fixtureBundle;
   const javascript = result.outputFiles.find((file) =>
@@ -53,6 +54,100 @@ async function mountFixture(
     ).restoreFixture.show(value);
   }, scenario);
 }
+
+test('a Workbench restore corner clears focused content in an opted-in NavStack Pane', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mountFixture(page, 'workbench-clearance');
+  const workbench = page.locator('#feedback-workbench');
+  const main = workbench.getByRole('region', { name: 'Feedback reader' });
+  const scroller = main.locator('.feedback-scrollport');
+  const respond = scroller.getByRole('button', { name: 'Respond' });
+  const toolbar = workbench.getByRole('toolbar', { name: 'Terminal drawer' });
+  const restore = workbench.getByRole('button', { name: 'Show Terminal' });
+  const scrollEndPadding = () =>
+    scroller.evaluate((element) =>
+      Number.parseFloat(window.getComputedStyle(element).scrollPaddingBlockEnd),
+    );
+  const expectClearance = async () => {
+    await expect(restore).toBeVisible();
+    await expect
+      .poll(async () => {
+        const region = (await main.boundingBox())!;
+        const control = (await toolbar.boundingBox())!;
+        return Math.abs(
+          (await scrollEndPadding()) - (region.y + region.height - control.y),
+        );
+      })
+      .toBeLessThanOrEqual(1);
+  };
+
+  for (const width of [1280, 940, 390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    await expectClearance();
+    await respond.focus();
+    await respond.evaluate((element) =>
+      element.scrollIntoView({ block: 'end' }),
+    );
+    await expect(respond).toBeFocused();
+    await expect
+      .poll(async () => {
+        const button = (await respond.boundingBox())!;
+        const control = (await toolbar.boundingBox())!;
+        return button.y + button.height - control.y;
+      })
+      .toBeLessThanOrEqual(1);
+    if (browserName === 'chromium')
+      await page.screenshot({
+        path: testInfo.outputPath(`workbench-clearance-${width}.png`),
+      });
+  }
+
+  const setRootProperty = (name: string, value: string) =>
+    page.locator('[data-restore-fixture]').evaluate(
+      (element, [property, length]) => {
+        element.style.setProperty(property, length);
+      },
+      [name, value] as const,
+    );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setRootProperty('--kui-safe-area-block-end', '24px');
+  await expectClearance();
+
+  await restore.click();
+  await expect(restore).toHaveCount(0);
+  await expect.poll(scrollEndPadding).toBe(0);
+  await workbench.getByRole('button', { name: 'Hide Terminal' }).click();
+  await expectClearance();
+
+  await setRootProperty('--kui-scroll-clearance-block-end', '128px');
+  await expect.poll(scrollEndPadding).toBe(152);
+  await page.evaluate(() => {
+    const fixture = (
+      globalThis as unknown as {
+        restoreFixture: { optIntoClearance(value: boolean): void };
+      }
+    ).restoreFixture;
+    fixture.optIntoClearance(false);
+  });
+  await expect.poll(scrollEndPadding).toBe(24);
+  await page.evaluate(() => {
+    const fixture = (
+      globalThis as unknown as {
+        restoreFixture: {
+          optIntoClearance(value: boolean): void;
+          disposeClearance(): void;
+        };
+      }
+    ).restoreFixture;
+    fixture.optIntoClearance(true);
+    fixture.disposeClearance();
+  });
+  await setRootProperty('--kui-scroll-clearance-block-end', '0px');
+  await expect.poll(scrollEndPadding).toBe(24);
+});
 
 /** The control's distance (px) from each edge of `host`'s padding box. */
 const insets = async (host: Locator, control: Locator) => {

@@ -91,6 +91,10 @@ itself (an app-CSS `min-height` does not). Do not put a whole-screen layout in a
 `List` or `ContentItem`, and do not use `SizedRegion` to size ordinary
 components. See `../docs/app-layouts.md#sizing-a-nested-layout`.
 
+`wireWorkbench` measures its floating restore corners and publishes their
+clearance on the main region. Set `scrollClearance="block-end"` on the `Pane`
+or scrollable `List` that reaches that edge so its last action stays reachable.
+
 ### Group submitted fields in a Form
 
 Wrap fields that are saved or sent together in `Form` from `@kerfjs/ui/form`,

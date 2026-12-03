@@ -452,8 +452,12 @@ showLabel?, hideLabel? }`, where `name` is the title-style panel name,
   Workbench's `mainPane` take `PaneConfig` (`contentElement`, `contentLabel`,
   `separators`, `safeAreaEdges`, `chromeDividers`, and later `appearance`, `background`, `tint`, `deepInset`, `scrollClearance`, `headerPresentation`, `tabIndex`, `outlined`), `mainHeaderList` / `mainFooterList` take
   `ListConfig` (`gap`, `hAlign`, `vAlign`, `dividerSides`, `textInsets`,
-  `controlInsets`), and a `CollapsiblePanel` takes `pane` too. An omitted or
-  `undefined` field keeps today's value. Open, a panel's toolbar places its
+  `controlInsets`), and a `CollapsiblePanel` takes `pane` too. `wireWorkbench`
+  publishes the block-end space covered by its floating restore corners on
+  the main region (KF-9ZG865). The main region's scroller can opt in with
+  `scrollClearance="block-end"`, including a Pane in a NavStack view.
+  An omitted or `undefined` field uses the component's default. Open, a
+  panel's toolbar places its
   groups in leading, center, and trailing zones, with the standard toggle last.
   Mark a `ToolbarControlGroup` with `relocateOnCollapse` to keep it available
   when closed; pass marked groups directly or in arrays, so the render-time

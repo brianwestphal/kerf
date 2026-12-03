@@ -1667,7 +1667,10 @@ the drawer collapses, and stacks beneath an open `wireSidebar` compact overlay
 above its Workbench's expanded inline drawer, keeps the corner beneath an
 overlay drawer, and ignores a nested Workbench's drawer
 (`ui/tests/browser/restore-anchor.spec.ts` with
-`ui/tests/browser/fixtures/restore-anchor.tsx`). While a side overlay is open
+`ui/tests/browser/fixtures/restore-anchor.tsx`). `wireWorkbench` delegates
+restore-clearance measurements to `internal/workbench-restore-clearance.ts`,
+which publishes the largest owned corner overlap for main-region scrollports
+that opt into block-end clearance. While a side overlay is open
 (a Workbench rail overlay, static or responsive; a `wireSidebar` compact or
 static overlay `CollapsiblePanel`; a horizontal overlay `ResizableRegion`), the
 covered work area's `FloatingToolbar`s and restore corners are hidden through

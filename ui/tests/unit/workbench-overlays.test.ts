@@ -30,9 +30,9 @@ class FakeResizeObserver {
   disconnect() {
     this.targets.clear();
   }
-  fire() {
+  fire(entries: ResizeObserverEntry[] = []) {
     if (this.targets.size > 0)
-      this.callback([], this as unknown as ResizeObserver);
+      this.callback(entries, this as unknown as ResizeObserver);
   }
 }
 
@@ -403,6 +403,56 @@ const escape = (target: Element = document.body) => {
 };
 
 describe('wireWorkbench transient overlays', () => {
+  it('remeasures restore clearance on resize and restores it if a render drops it', async () => {
+    const app = studio();
+    const main = app.root.querySelector<HTMLElement>('[data-workbench-main]')!;
+    const control = app.root.querySelector<HTMLElement>(
+      '.kui-workbench__restore button',
+    )!;
+    let cornerBox = new DOMRect(320, 330, 44, 44);
+    Object.defineProperty(main, 'getBoundingClientRect', {
+      value: () => new DOMRect(0, 0, 400, 400),
+    });
+    Object.defineProperty(control, 'getBoundingClientRect', {
+      value: () => cornerBox,
+    });
+    app.wire({ dismissOverlays: false });
+    const observer = observers.at(-1)!;
+    const notify = () => {
+      const size = [
+        { inlineSize: cornerBox.width, blockSize: cornerBox.height },
+      ];
+      observer.fire([
+        {
+          target: control,
+          contentRect: cornerBox,
+          borderBoxSize: size,
+          contentBoxSize: size,
+          devicePixelContentBoxSize: size,
+        },
+      ]);
+    };
+    const property = '--_kui-workbench-restore-block-end';
+    const clearance = () => main.style.getPropertyValue(property);
+    expect(clearance()).toBe('70px');
+
+    cornerBox = new DOMRect(320, 300, 44, 74);
+    notify();
+    expect(clearance()).toBe('70px');
+    await expect.poll(clearance).toBe('100px');
+
+    main.style.removeProperty(property);
+    await expect.poll(clearance).toBe('100px');
+
+    cornerBox = new DOMRect(320, 360, 44, 40);
+    app.root.style.direction = 'rtl';
+    await expect.poll(clearance).toBe('40px');
+
+    cornerBox = new DOMRect(410, 360, 44, 40);
+    notify();
+    await expect.poll(clearance).toBe('');
+  });
+
   it('keeps the named CSS breakpoint resize path synchronous', () => {
     const app = studio();
     app.wire();

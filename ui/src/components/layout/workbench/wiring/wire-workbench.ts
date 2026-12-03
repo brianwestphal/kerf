@@ -13,6 +13,7 @@ import {
   wireWorkbenchOverlays,
   type WorkbenchOverlayPanel,
 } from '../internal/workbench-overlays.js';
+import { wireWorkbenchRestoreClearance } from '../internal/workbench-restore-clearance.js';
 import {
   type WorkbenchPanelKey,
   workbenchRegionId,
@@ -344,6 +345,7 @@ export function wireWorkbench(
     disposers.push(
       wireWorkbenchCompactNavigation(root, findWorkbench, compactNavigation),
     );
+  disposers.push(wireWorkbenchRestoreClearance(root, findWorkbench));
 
   return () => {
     stopResize?.();

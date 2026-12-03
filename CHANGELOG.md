@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Workbench restore corners publish scroll clearance (KF-9ZG865).** Give the main scroller `scrollClearance="block-end"` to keep its last item and focused controls clear of a floating restore toolbar.
+
 - **Primary PopupMenu triggers (KF-Z0FC7Z).** `PopupMenu` accepts `emphasis="primary"` for a filled brand action, including a labeled menu in the trailing zone of a wrapping toolbar.
 
 - **Centered toolbar actions (KF-P3KMDC).** `ToolbarControlGroup` accepts `placement="center"` to center the controls on each line, including wrapped lines in a full-width group.
