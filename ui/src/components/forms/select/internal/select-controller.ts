@@ -230,6 +230,10 @@ export function installSelects(doc: Document = document): void {
       if (!(target instanceof Element)) return;
       const root = target.closest<HTMLElement>(ROOT);
       if (!root) return;
+      if (
+        target.closest('.kui-select__label-accessory')?.closest(ROOT) === root
+      )
+        return;
       const trigger = target.closest(TRIGGER);
       if (trigger?.parentElement === root) {
         const popup = popupOf(root);
@@ -238,7 +242,7 @@ export function installSelects(doc: Document = document): void {
         return;
       }
       // The visible label focuses the trigger, as a native label would.
-      if (target.closest('.kui-select__label')?.parentElement === root) {
+      if (target.closest('.kui-select__label')?.closest(ROOT) === root) {
         triggerOf(root).focus();
         return;
       }

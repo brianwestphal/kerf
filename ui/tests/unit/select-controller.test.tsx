@@ -84,6 +84,26 @@ const CHOICES: SelectChoice[] = [
   { value: 'thorough', label: 'Thorough' },
 ];
 
+it('focuses the Select from its visible label and leaves accessory clicks independent', () => {
+  const { root, trigger, popup, events } = setup({
+    labelAccessory: (
+      <button type="button" data-select-action="all">
+        Scope
+      </button>
+    ),
+  });
+  const accessory = root.querySelector<HTMLButtonElement>(
+    '.kui-select__label-accessory button',
+  )!;
+  accessory.focus();
+  accessory.click();
+  expect(document.activeElement).toBe(accessory);
+  expect(isShown(popup)).toBe(false);
+  expect(events).toEqual([]);
+  root.querySelector<HTMLElement>('.kui-select__label')!.click();
+  expect(document.activeElement).toBe(trigger);
+});
+
 function setup(props: Partial<SelectProps> = {}) {
   const host = document.createElement('div');
   host.innerHTML = String(

@@ -1,3 +1,4 @@
+import type { SafeHtml } from 'kerfjs';
 import { Check, Minus } from 'lucide';
 
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
@@ -21,6 +22,8 @@ export type CheckboxRootAttributes = Readonly<
 export interface CheckboxProps {
   /** The visible label, which is also the checkbox's accessible name. */
   label: string;
+  /** Independent control at the end of the visible label line. */
+  labelAccessory?: SafeHtml;
   checked?: boolean;
   /**
    * A mixed state, such as a parent of partly checked children. Needs
@@ -63,6 +66,7 @@ export function Checkbox(props: CheckboxProps) {
 export function renderCheckbox(
   {
     label,
+    labelAccessory,
     checked = false,
     indeterminate = false,
     name,
@@ -89,6 +93,39 @@ export function renderCheckbox(
         {hint}
       </span>
     );
+  const row = (
+    <label class="kui-checkbox__row">
+      <span class="kui-checkbox__control">
+        <input
+          class="kui-checkbox__input"
+          type="checkbox"
+          id={id}
+          name={name}
+          value={value}
+          form={form}
+          checked={checked}
+          disabled={disabled}
+          required={required}
+          data-action={action}
+          data-indeterminate={indeterminate ? '' : undefined}
+          aria-description={description}
+          aria-invalid={error ? 'true' : undefined}
+        />
+        <span class="kui-checkbox__box" aria-hidden="true">
+          <LucideIcon icon={Check} name="check" />
+          <LucideIcon icon={Minus} name="minus" />
+        </span>
+      </span>
+      {listRow ? (
+        <span class="kui-checkbox__row-copy">
+          {labelText}
+          {hintText}
+        </span>
+      ) : (
+        labelText
+      )}
+    </label>
+  );
   return (
     <div
       {...filterDataAttributes(rootAttributes, CHECKBOX_PROTECTED)}
@@ -99,37 +136,14 @@ export function renderCheckbox(
       data-list-row={listRow ? '' : undefined}
       slot={slot}
     >
-      <label class="kui-checkbox__row">
-        <span class="kui-checkbox__control">
-          <input
-            class="kui-checkbox__input"
-            type="checkbox"
-            id={id}
-            name={name}
-            value={value}
-            form={form}
-            checked={checked}
-            disabled={disabled}
-            required={required}
-            data-action={action}
-            data-indeterminate={indeterminate ? '' : undefined}
-            aria-description={description}
-            aria-invalid={error ? 'true' : undefined}
-          />
-          <span class="kui-checkbox__box" aria-hidden="true">
-            <LucideIcon icon={Check} name="check" />
-            <LucideIcon icon={Minus} name="minus" />
-          </span>
-        </span>
-        {listRow ? (
-          <span class="kui-checkbox__row-copy">
-            {labelText}
-            {hintText}
-          </span>
-        ) : (
-          labelText
-        )}
-      </label>
+      {labelAccessory ? (
+        <div class="kui-checkbox__label-line">
+          {row}
+          <div class="kui-checkbox__label-accessory">{labelAccessory}</div>
+        </div>
+      ) : (
+        row
+      )}
       {listRow ? null : hintText}
       {error === undefined ? null : (
         <span class="kui-checkbox__error" aria-hidden="true">

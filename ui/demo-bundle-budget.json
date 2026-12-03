@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 476600,
-  "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 476538,
+  "totalJavaScriptGzip": 477100,
+  "measuredLargestJavaScriptGzip": 164547,
+  "measuredTotalJavaScriptGzip": 477009,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -7971,6 +7971,22 @@
         "measuredTotalJavaScriptGzip": 476538,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 476600
+      }
+    },
+    {
+      "at": "2026-12-03T08:58:49.068Z",
+      "reason": "KF-CTDQ42 adds field label accessories and a form catalog specimen",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 476538,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 476600
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 477009,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477100
       }
     }
   ]

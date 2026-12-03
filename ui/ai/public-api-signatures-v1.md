@@ -4513,6 +4513,8 @@ type SelectFocusRingOwner = 'select' | 'group';
 type SelectTriggerWidth = 'fit-content' | 'max-content' | 'fill';
 interface SelectBaseProps<Value extends string = string> {
     name: string;
+    /** Independent control beside the visible label. */
+    labelAccessory?: SafeHtml;
     choices: readonly SelectChoice<Value>[];
     className?: string;
     /** Empty-value hint text shown in the closed control. */
@@ -7647,7 +7649,7 @@ export { Combobox, type ComboboxProps, type ComboboxSuggestion };
 ## `@kerfjs/ui/text-field`
 
 ```ts
-import * as kerfjs from 'kerfjs';
+import { SafeHtml } from 'kerfjs';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 
 /** `default` is the 44px control height; `compact` is 33px with smaller text. */
@@ -7689,6 +7691,8 @@ interface TextFieldToggle {
     action: string;
 }
 interface TextFieldOptions {
+    /** Independent control beside the visible label, including on a multiline field. */
+    labelAccessory?: SafeHtml;
     /** The controlled value. */
     value?: string;
     name?: string;
@@ -7764,10 +7768,10 @@ interface TextFieldOptions {
  * A text input with its label above, an optional leading icon, clear
  * button, and end toggle, and supporting or error text below, at the 44px control height or
  * compact. `multiline` makes it a textarea that can grow with its content.
- * The whole field is one `<label>`, so clicking anywhere on it focuses the
- * input; the input is named by `label` (or `ariaLabel`) directly.
+ * The native label focuses the input and an accessory sits outside that label.
+ * The input takes its name directly from `label` or `ariaLabel`.
  */
-declare function TextField({ label, ariaLabel, value, name, placeholder, hint, error, size, shape, icon, clearable, clearLabel, toggle, maxLength, showCount, type, min, max, step, multiline, rows, maxRows, disabled, readOnly, required, autofocus, autocomplete, autocapitalize, autocorrect, inputMode, spellcheck, id, className, rootAttributes, slot, }: TextFieldProps): kerfjs.SafeHtml;
+declare function TextField({ label, labelAccessory, ariaLabel, value, name, placeholder, hint, error, size, shape, icon, clearable, clearLabel, toggle, maxLength, showCount, type, min, max, step, multiline, rows, maxRows, disabled, readOnly, required, autofocus, autocomplete, autocapitalize, autocorrect, inputMode, spellcheck, id, className, rootAttributes, slot, }: TextFieldProps): SafeHtml;
 
 export { TextField, type TextFieldInputMode, type TextFieldName, type TextFieldOptions, type TextFieldProps, type TextFieldRootAttributes, type TextFieldShape, type TextFieldSize, type TextFieldToggle, type TextFieldType };
 ```
@@ -7775,7 +7779,7 @@ export { TextField, type TextFieldInputMode, type TextFieldName, type TextFieldO
 ## `@kerfjs/ui/checkbox`
 
 ```ts
-import * as kerfjs from 'kerfjs';
+import { SafeHtml } from 'kerfjs';
 
 /** `default` is a 20px box beside 16px text; `compact` an 18px box and 14px text. */
 type CheckboxSize = 'default' | 'compact';
@@ -7784,6 +7788,8 @@ type CheckboxRootAttributes = Readonly<Record<`data-${string}`, string | undefin
 interface CheckboxProps {
     /** The visible label, which is also the checkbox's accessible name. */
     label: string;
+    /** Independent control at the end of the visible label line. */
+    labelAccessory?: SafeHtml;
     checked?: boolean;
     /**
      * A mixed state, such as a parent of partly checked children. Needs
@@ -7817,7 +7823,7 @@ interface CheckboxProps {
  * and error text aligned under the label, a mixed (indeterminate) state, and
  * native form participation.
  */
-declare function Checkbox(props: CheckboxProps): kerfjs.SafeHtml;
+declare function Checkbox(props: CheckboxProps): SafeHtml;
 
 export { Checkbox, type CheckboxProps, type CheckboxRootAttributes, type CheckboxSize };
 ```
@@ -7987,7 +7993,7 @@ export { RadioGroup, type RadioGroupChoice, type RadioGroupName, type RadioGroup
 ## `@kerfjs/ui/switch`
 
 ```ts
-import * as kerfjs from 'kerfjs';
+import { SafeHtml } from 'kerfjs';
 
 /** `default` is a 35×20 track beside 16px text; `compact` 31.5×18 and 14px. */
 type SwitchSize = 'default' | 'compact';
@@ -7996,6 +8002,8 @@ type SwitchRootAttributes = Readonly<Record<`data-${string}`, string | undefined
 interface SwitchProps {
     /** The visible label, which is also the switch's accessible name. */
     label: string;
+    /** Independent control at the end of the visible label line. */
+    labelAccessory?: SafeHtml;
     /** Whether the setting is on. */
     checked?: boolean;
     name?: string;
@@ -8024,7 +8032,7 @@ interface SwitchProps {
  * `role="switch"`, drawn as a track and thumb beside its label, with an
  * optional hint aligned under the label.
  */
-declare function Switch({ label, checked, name, value, hint, labelPlacement, size, disabled, action, form, id, className, rootAttributes, slot, }: SwitchProps): kerfjs.SafeHtml;
+declare function Switch({ label, labelAccessory, checked, name, value, hint, labelPlacement, size, disabled, action, form, id, className, rootAttributes, slot, }: SwitchProps): SafeHtml;
 
 export { Switch, type SwitchProps, type SwitchRootAttributes, type SwitchSize };
 ```

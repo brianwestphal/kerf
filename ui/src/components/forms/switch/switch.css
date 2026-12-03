@@ -99,8 +99,48 @@
   padding-block-start: calc((var(--_kui-switch-height) - 1lh) / 2);
   overflow-wrap: anywhere;
 }
+.kui-switch__label-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(60%);
+  align-items: start;
+  column-gap: var(--_kui-switch-gap);
+}
+.kui-switch__label-line > .kui-switch__row {
+  display: contents;
+}
+.kui-switch__label-line .kui-switch__control {
+  grid-area: 1 / 1;
+}
+.kui-switch__label-line .kui-switch__label {
+  grid-area: 1 / 2;
+}
+.kui-switch__label-accessory {
+  grid-area: 1 / 3;
+  min-inline-size: 0;
+}
+.kui-switch[data-label-placement="start"] .kui-switch__label-line {
+  grid-template-columns: minmax(0, 1fr) fit-content(60%) auto;
+}
+.kui-switch[data-label-placement="start"]
+  .kui-switch__label-line
+  .kui-switch__control {
+  grid-column: 3;
+}
+.kui-switch[data-label-placement="start"]
+  .kui-switch__label-line
+  .kui-switch__label {
+  grid-column: 1;
+}
+.kui-switch[data-label-placement="start"] .kui-switch__label-accessory {
+  grid-column: 2;
+}
 .kui-switch:has(.kui-switch__input:disabled) .kui-switch__row {
   cursor: not-allowed;
+  opacity: 0.5;
+}
+.kui-switch__label-line
+  > .kui-switch__row:has(.kui-switch__input:disabled)
+  > :is(.kui-switch__control, .kui-switch__label) {
   opacity: 0.5;
 }
 .kui-switch__hint {

@@ -1,10 +1,26 @@
 import { Button } from '@kerfjs/ui/button';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
+import { Checkbox } from '@kerfjs/ui/checkbox';
+import { Chip } from '@kerfjs/ui/chip';
 import { Form } from '@kerfjs/ui/form';
 import { List } from '@kerfjs/ui/list';
 import { Row } from '@kerfjs/ui/row';
+import { Select } from '@kerfjs/ui/select';
 import { Spacer } from '@kerfjs/ui/spacer';
+import { Switch } from '@kerfjs/ui/switch';
 import { TextField } from '@kerfjs/ui/text-field';
+
+function ScopeChip({ scope }: { scope: string }) {
+  return (
+    <Chip
+      action="log-more"
+      actionLabel={`Change scope: ${scope}`}
+      size="compact"
+    >
+      {scope}
+    </Chip>
+  );
+}
 
 export function FormDemo() {
   return (
@@ -50,6 +66,45 @@ export function FormDemo() {
             </Row>
           </List>
         </Form>
+      </CatalogExample>
+      <CatalogExample
+        label="Field Label Accessories"
+        viewport={{ width: 'compact' }}
+        rootAttributes={{ 'data-demo-field-accessories': '' }}
+      >
+        <List gap="s" controlInsets="rl">
+          <Select
+            name="visibility"
+            label="Visibility"
+            choices={[{ value: 'project', label: 'Project' }]}
+            value="project"
+            labelAccessory={<ScopeChip scope="Shared with project" />}
+          />
+          <Switch
+            label="Email Notifications"
+            hint="Send a message when a review is ready."
+            labelAccessory={<ScopeChip scope="Only on this Mac" />}
+          />
+          <Switch
+            label="Compact Layout"
+            labelPlacement="start"
+            labelAccessory={<ScopeChip scope="Only this session" />}
+          />
+          <Checkbox
+            label="Subscribe to Summaries"
+            labelAccessory={<ScopeChip scope="This account" />}
+          />
+          <TextField
+            label="Display Name"
+            shape="pill"
+            labelAccessory={<ScopeChip scope="This browser" />}
+          />
+          <TextField
+            label="Project Notes"
+            multiline
+            labelAccessory={<ScopeChip scope="Only in this project" />}
+          />
+        </List>
       </CatalogExample>
     </CatalogExampleStack>
   );

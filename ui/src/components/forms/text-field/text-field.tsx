@@ -1,3 +1,4 @@
+import type { SafeHtml } from 'kerfjs';
 import { CircleX } from 'lucide';
 
 import type { KerfUiContent } from '../../../shared/content/semantic-content.js';
@@ -58,6 +59,8 @@ export interface TextFieldToggle {
 }
 
 export interface TextFieldOptions {
+  /** Independent control beside the visible label, including on a multiline field. */
+  labelAccessory?: SafeHtml;
   /** The controlled value. */
   value?: string;
   name?: string;
@@ -134,11 +137,12 @@ export interface TextFieldOptions {
  * A text input with its label above, an optional leading icon, clear
  * button, and end toggle, and supporting or error text below, at the 44px control height or
  * compact. `multiline` makes it a textarea that can grow with its content.
- * The whole field is one `<label>`, so clicking anywhere on it focuses the
- * input; the input is named by `label` (or `ariaLabel`) directly.
+ * The native label focuses the input and an accessory sits outside that label.
+ * The input takes its name directly from `label` or `ariaLabel`.
  */
 export function TextField({
   label,
+  labelAccessory,
   ariaLabel,
   value,
   name,
@@ -217,20 +221,10 @@ export function TextField({
   ]
     .filter(Boolean)
     .join(';');
-  return (
-    <label
-      {...filterDataAttributes(rootAttributes, TEXT_FIELD_PROTECTED)}
-      class={`kui-text-field ${className}`.trim()}
-      data-component="text-field"
-      data-size={size}
-      data-shape={!multiline && shape === 'pill' ? 'pill' : undefined}
-      data-invalid={error ? '' : undefined}
-      data-multiline={
-        multiline ? (maxRows === undefined ? '' : 'grow') : undefined
-      }
-      style={style || undefined}
-      slot={slot}
-    >
+  const accessory = label === undefined ? undefined : labelAccessory;
+  const Root = accessory ? 'div' : 'label';
+  const field = (
+    <>
       {label === undefined ? null : (
         <span class="kui-text-field__label" aria-hidden="true">
           {label}
@@ -301,6 +295,30 @@ export function TextField({
           {error}
         </span>
       )}
-    </label>
+    </>
+  );
+  return (
+    <Root
+      {...filterDataAttributes(rootAttributes, TEXT_FIELD_PROTECTED)}
+      class={`kui-text-field ${className}`.trim()}
+      data-component="text-field"
+      data-size={size}
+      data-shape={!multiline && shape === 'pill' ? 'pill' : undefined}
+      data-invalid={error ? '' : undefined}
+      data-multiline={
+        multiline ? (maxRows === undefined ? '' : 'grow') : undefined
+      }
+      style={style || undefined}
+      slot={slot}
+    >
+      {accessory ? (
+        <>
+          <label class="kui-text-field__body">{field}</label>
+          <div class="kui-text-field__label-accessory">{accessory}</div>
+        </>
+      ) : (
+        field
+      )}
+    </Root>
   );
 }

@@ -30,6 +30,22 @@
   text-transform: uppercase;
   cursor: default;
 }
+.kui-select__label-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kui-space-2xs) var(--kui-space-xs);
+  margin-block-end: remify(6px);
+}
+.kui-select__label-line > .kui-select__label {
+  min-inline-size: 0;
+  margin-block-end: 0;
+  overflow-wrap: anywhere;
+}
+.kui-select__label-accessory {
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+}
 
 /* The closed control. */
 .kui-select__trigger {

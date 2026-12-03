@@ -46,6 +46,14 @@ With delegated click actions, use `isContentItemActivation(event, card)` in the
 card's selection handler so a nested menu trigger or other control does not
 also select the card.
 
+## Field label accessories
+
+Pass `labelAccessory` with a visible label on `Select`, `Switch`, `Checkbox`,
+or `TextField`, including multiline TextField. Use a named control such as a
+scope chip or menu trigger. The field owns spacing and label wrapping. The
+field keeps the accessible name supplied by its label, and the accessory has
+its own name and activation behavior.
+
 ## Select
 
 Supply a visible `label`, or `ariaLabel` when the surrounding interface already
@@ -603,7 +611,8 @@ markers stay protected.
 ## TextField
 
 `TextField` renders a native `<input>` (or, with `multiline`, a `<textarea>`)
-inside one `<label>`, so a click anywhere on the field focuses it. The input is
+inside a native `<label>`. Clicking the label focuses the input. An optional
+label accessory sits beside the label and takes focus independently. The input is
 named explicitly — `aria-label` from `label`, whose visible text is
 `aria-hidden`, or from `ariaLabel` — so the clear button and the character
 count inside the label never join its name. `hint` and `error` are visible

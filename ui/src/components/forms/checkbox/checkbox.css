@@ -30,6 +30,20 @@
   display: inline-flex;
   flex: none;
 }
+.kui-checkbox__label-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--_kui-checkbox-gap);
+}
+.kui-checkbox__label-line > .kui-checkbox__row {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.kui-checkbox__label-accessory {
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+}
 /* A real input with every native and global form-control style reset. */
 .kui-checkbox__input {
   position: absolute;

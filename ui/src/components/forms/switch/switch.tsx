@@ -1,3 +1,5 @@
+import type { SafeHtml } from 'kerfjs';
+
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
 
 /** `default` is a 35×20 track beside 16px text; `compact` 31.5×18 and 14px. */
@@ -17,6 +19,8 @@ export type SwitchRootAttributes = Readonly<
 export interface SwitchProps {
   /** The visible label, which is also the switch's accessible name. */
   label: string;
+  /** Independent control at the end of the visible label line. */
+  labelAccessory?: SafeHtml;
   /** Whether the setting is on. */
   checked?: boolean;
   name?: string;
@@ -48,6 +52,7 @@ export interface SwitchProps {
  */
 export function Switch({
   label,
+  labelAccessory,
   checked = false,
   name,
   value,
@@ -62,6 +67,29 @@ export function Switch({
   rootAttributes = {},
   slot,
 }: SwitchProps) {
+  const row = (
+    <label class="kui-switch__row">
+      <span class="kui-switch__control">
+        <input
+          class="kui-switch__input"
+          type="checkbox"
+          role="switch"
+          id={id}
+          name={name}
+          value={value}
+          form={form}
+          checked={checked}
+          disabled={disabled}
+          data-action={action}
+          aria-description={hint}
+        />
+        <span class="kui-switch__track" aria-hidden="true">
+          <span class="kui-switch__thumb" />
+        </span>
+      </span>
+      <span class="kui-switch__label">{label}</span>
+    </label>
+  );
   return (
     <div
       {...filterDataAttributes(rootAttributes, SWITCH_PROTECTED)}
@@ -71,27 +99,14 @@ export function Switch({
       data-label-placement={labelPlacement}
       slot={slot}
     >
-      <label class="kui-switch__row">
-        <span class="kui-switch__control">
-          <input
-            class="kui-switch__input"
-            type="checkbox"
-            role="switch"
-            id={id}
-            name={name}
-            value={value}
-            form={form}
-            checked={checked}
-            disabled={disabled}
-            data-action={action}
-            aria-description={hint}
-          />
-          <span class="kui-switch__track" aria-hidden="true">
-            <span class="kui-switch__thumb" />
-          </span>
-        </span>
-        <span class="kui-switch__label">{label}</span>
-      </label>
+      {labelAccessory ? (
+        <div class="kui-switch__label-line">
+          {row}
+          <div class="kui-switch__label-accessory">{labelAccessory}</div>
+        </div>
+      ) : (
+        row
+      )}
       {hint === undefined ? null : (
         <span class="kui-switch__hint" aria-hidden="true">
           {hint}

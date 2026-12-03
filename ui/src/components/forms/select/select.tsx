@@ -78,6 +78,8 @@ export type SelectTriggerWidth = 'fit-content' | 'max-content' | 'fill';
 
 interface SelectBaseProps<Value extends string = string> {
   name: string;
+  /** Independent control beside the visible label. */
+  labelAccessory?: SafeHtml;
   choices: readonly SelectChoice<Value>[];
   className?: string;
   /** Empty-value hint text shown in the closed control. */
@@ -245,6 +247,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
   const {
     name,
     label,
+    labelAccessory,
     ariaLabel,
     choices,
     className = '',
@@ -313,6 +316,23 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
       {hint}
     </span>
   ) : null;
+  const labelText = label ? (
+    <span
+      class="kui-select__label"
+      aria-hidden={placeholder ? undefined : 'true'}
+    >
+      {label}
+    </span>
+  ) : null;
+  const labelLine =
+    labelText && labelAccessory ? (
+      <div class="kui-select__label-line">
+        {labelText}
+        <div class="kui-select__label-accessory">{labelAccessory}</div>
+      </div>
+    ) : (
+      labelText
+    );
   const supportingText = error ? (
     <div
       class="kui-select__description"
@@ -335,7 +355,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
         style={style}
         slot={slot}
       >
-        {label && <span class="kui-select__label">{label}</span>}
+        {label ? labelLine : label}
         <span
           class="kui-select__placeholder-box"
           data-row-control
@@ -412,11 +432,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
       style={style}
       slot={slot}
     >
-      {label ? (
-        <span class="kui-select__label" aria-hidden="true">
-          {label}
-        </span>
-      ) : null}
+      {labelLine}
       <button
         type="button"
         class="kui-select__trigger"

@@ -29,6 +29,30 @@
 .kui-text-field__required {
   margin-inline-start: 0.1em;
 }
+.kui-text-field:has(> .kui-text-field__label-accessory) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(60%);
+}
+.kui-text-field__body {
+  display: contents;
+}
+.kui-text-field__body > .kui-text-field__label {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin-block-end: 0;
+  overflow-wrap: anywhere;
+}
+.kui-text-field__body > :not(.kui-text-field__label) {
+  grid-column: 1 / -1;
+}
+.kui-text-field__body > .kui-text-field__box {
+  margin-block-start: remify(6px);
+}
+.kui-text-field__label-accessory {
+  grid-area: 1 / 2;
+  min-inline-size: 0;
+  align-self: center;
+}
 .kui-text-field__box {
   display: flex;
   box-sizing: border-box;
@@ -42,14 +66,18 @@
   background-color: var(--kui-color-surface);
   cursor: text;
 }
-.kui-text-field[data-shape="pill"] > .kui-text-field__box {
+.kui-text-field[data-shape="pill"] > .kui-text-field__box,
+.kui-text-field[data-shape="pill"]
+  > .kui-text-field__body
+  > .kui-text-field__box {
   border-radius: var(--kui-layout-pill-radius, calc(1px + remify(21px)));
 }
 .kui-text-field__box:focus-within {
   outline: var(--kui-focus-ring);
   outline-offset: 1px;
 }
-.kui-text-field[data-invalid] > .kui-text-field__box {
+.kui-text-field[data-invalid] > .kui-text-field__box,
+.kui-text-field[data-invalid] > .kui-text-field__body > .kui-text-field__box {
   border-color: var(--kui-color-danger-border-loud);
 }
 .kui-text-field__icon {
@@ -86,7 +114,8 @@
 }
 /* A multi-line field: the box holds only the textarea, which pads itself so
    its scrollbar reaches the border. */
-.kui-text-field[data-multiline] > .kui-text-field__box {
+.kui-text-field[data-multiline] > .kui-text-field__box,
+.kui-text-field[data-multiline] > .kui-text-field__body > .kui-text-field__box {
   align-items: stretch;
   padding: 0;
 }

@@ -1,5 +1,70 @@
 import { expect, test } from '@playwright/test';
 
+test('field label accessories operate independently at desktop and phone widths', async ({
+  page,
+}) => {
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?component=form');
+    const example = page.locator('[data-demo-field-accessories]');
+    const select = example.getByRole('combobox', {
+      name: 'Visibility',
+      exact: true,
+    });
+    const on = example.getByRole('switch', {
+      name: 'Email Notifications',
+      exact: true,
+    });
+    const end = example.getByRole('switch', {
+      name: 'Compact Layout',
+      exact: true,
+    });
+    const checkbox = example.getByRole('checkbox', {
+      name: 'Subscribe to Summaries',
+      exact: true,
+    });
+    const text = example.getByRole('textbox', {
+      name: 'Display Name',
+      exact: true,
+    });
+    const notes = example.getByRole('textbox', {
+      name: 'Project Notes',
+      exact: true,
+    });
+    await expect(notes).toBeVisible();
+    for (const button of await example
+      .getByRole('button', { name: /^Change scope:/ })
+      .all()) {
+      await button.click();
+      await expect(page.locator('.catalog-log')).toHaveText(
+        'More actions requested',
+      );
+    }
+    await expect(select).toHaveAttribute('aria-expanded', 'false');
+    for (const input of [on, end, checkbox])
+      await expect(input).not.toBeChecked();
+    await example.getByText('Email Notifications', { exact: true }).click();
+    await expect(on).toBeChecked();
+    await example.getByText('Compact Layout', { exact: true }).click();
+    await expect(end).toBeChecked();
+    await example.getByText('Subscribe to Summaries', { exact: true }).click();
+    await expect(checkbox).toBeChecked();
+    await example.getByText('Display Name', { exact: true }).click();
+    await expect(text).toBeFocused();
+    await example.getByText('Visibility', { exact: true }).click();
+    await expect(select).toBeFocused();
+    await select.click();
+    await expect(select).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(select).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      await example.evaluate(
+        (node) => node.scrollWidth <= node.clientWidth + 1,
+      ),
+    ).toBe(true);
+  }
+});
+
 // KF-XX4Y95: a Form submits by Enter or its submit Button, runs native
 // validation first unless noValidate is set, and never navigates the page.
 test('Form submits to its action without navigating', async ({
