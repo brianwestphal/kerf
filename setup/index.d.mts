@@ -29,6 +29,7 @@ export function planKerfSetup(options?: {
   package?: string;
   mode?: 'core' | 'ui';
   version?: string;
+  eslintMajor?: 9 | 10;
   guidanceSource?: string;
   resolutions?: Record<string, 'keep' | 'kerf' | 'skip'>;
 }): Promise<KerfSetupPlan>;

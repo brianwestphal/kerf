@@ -699,6 +699,10 @@ describe('AI-first setup planner', () => {
       /^prettier .* && eslint .*--max-warnings 0$/,
     );
     expect(manifest.devDependencies).toHaveProperty('typescript-eslint');
+    expect(manifest.devDependencies).toMatchObject({
+      eslint: '^10.0.0',
+      '@eslint/js': '^10.0.0',
+    });
     expect(
       JSON.parse(await readFile(join(root, '.kerf-ui-doctor.json'), 'utf8')),
     ).toMatchObject({
@@ -722,6 +726,30 @@ describe('AI-first setup planner', () => {
     expect(
       changed.actions.some(({ path }) => path === 'src/app/main.tsx'),
     ).toBe(false);
+  });
+
+  it('persists the UI ESLint 9 choice and can upgrade the managed pair to ESLint 10', async () => {
+    const root = await fixture({ name: '@acme/legacy-ui', private: true });
+    const options = { root, mode: 'ui', version: '4.4.1' } as const;
+    await applyKerfSetup(await planKerfSetup({ ...options, eslintMajor: 9 }), {
+      install: false,
+    });
+    const readManifest = async () =>
+      JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+    expect((await readManifest()).devDependencies).toMatchObject({
+      eslint: '^9.0.0',
+      '@eslint/js': '^9.0.0',
+    });
+    expect((await planKerfSetup(options)).actions).toEqual([]);
+
+    const upgrade = await planKerfSetup({ ...options, eslintMajor: 10 });
+    expect(upgrade.conflicts).toEqual([]);
+    await applyKerfSetup(upgrade, { install: false });
+    expect((await readManifest()).devDependencies).toMatchObject({
+      eslint: '^10.0.0',
+      '@eslint/js': '^10.0.0',
+    });
+    expect((await planKerfSetup(options)).actions).toEqual([]);
   });
 
   it('discovers pnpm workspaces and requires an exact package selection', async () => {

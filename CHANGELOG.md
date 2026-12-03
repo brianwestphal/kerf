@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **UI setup defaults to ESLint 10 (KF-77BV10).** Kerf sets matching `eslint` and `@eslint/js` majors. Projects that need ESLint 9 for linting can save that choice with `--eslint-major 9`.
+
 - **Workbench help tags close when a rail returns inline (KF-WHPWK9).** Removing the focused restore control dismisses its help tag, and the inline control still shows its own hint on keyboard focus.
 
 - **Workbench rails return inline without a WebKit resize error (KF-9G8WRX).** The overlay wiring applies resize-driven presentation changes for numeric breakpoints in the next animation frame, keeping the rail contents and keyboard focus behavior intact.

@@ -69,6 +69,8 @@ function validateSetupState(state) {
       value.packagePath !== key ||
       typeof value.package !== 'string' ||
       !['core', 'ui'].includes(value.mode) ||
+      (value.eslintMajor !== undefined &&
+        (value.mode !== 'ui' || ![9, 10].includes(value.eslintMajor))) ||
       !value.managed ||
       typeof value.managed !== 'object' ||
       !value.resolutions ||
@@ -602,7 +604,7 @@ async function planAiFiles(plan, aiManifest, guidanceSource) {
  * catalog configuration. Returns the next manifest plus the facts later
  * phases share.
  */
-async function planManifest(plan, priorPackageState, packageKey) {
+async function planManifest(plan, priorPackageState, packageKey, eslintMajor) {
   const {
     root,
     selected,
@@ -614,6 +616,7 @@ async function planManifest(plan, priorPackageState, packageKey) {
     context,
   } = plan;
   const packagePath = resolve(selected.directory, 'package.json');
+  const eslintRange = `^${mode === 'ui' ? (eslintMajor ?? 10) : 9}.0.0`;
   const nextManifest = JSON.parse(JSON.stringify(selected.manifest));
   const freshUiApp =
     mode === 'ui' &&
@@ -672,12 +675,12 @@ async function planManifest(plan, priorPackageState, packageKey) {
     {
       'eslint-plugin-kerfjs': setupVersion,
       '@typescript-eslint/parser': '^8.0.0',
-      eslint: '^9.0.0',
+      eslint: eslintRange,
       typescript: '^5.0.0 || ^6.0.0',
       ...(mode === 'ui' ? { 'create-kerf-component': setupVersion } : {}),
       ...(mode === 'ui'
         ? {
-            '@eslint/js': '^9.0.0',
+            '@eslint/js': eslintRange,
             '@stylistic/eslint-plugin': '^5.0.0',
             'eslint-plugin-simple-import-sort': '^12.1.1',
             prettier: '^3.0.0',
@@ -1093,6 +1096,7 @@ export async function planKerfSetup({
   package: selector,
   mode: requestedMode,
   version,
+  eslintMajor,
   resolutions = {},
   guidanceSource,
 } = {}) {
@@ -1105,6 +1109,11 @@ export async function planKerfSetup({
     throw new Error(
       `Requested ${requestedMode} conflicts with detected ${detectedMode} usage.`,
     );
+  if (
+    eslintMajor !== undefined &&
+    (mode !== 'ui' || ![9, 10].includes(eslintMajor))
+  )
+    throw new Error('--eslint-major requires 9 or 10 and UI setup mode.');
   const ownManifest = await readJson(resolve(packageRoot, 'package.json'));
   const setupVersion = version ?? ownManifest.version;
   const statePath = resolve(root, '.kerf-ai-setup.json');
@@ -1115,6 +1124,8 @@ export async function planKerfSetup({
     priorState.packagePath === packageKey ? priorState : {};
   const priorPackageState =
     priorState.packages?.[packageKey] ?? legacyPackageState;
+  const selectedEslintMajor =
+    mode === 'ui' ? (eslintMajor ?? priorPackageState.eslintMajor) : undefined;
   guidanceSource = await validatedGuidanceSource(
     root,
     guidanceSource ?? priorPackageState.guidanceSource,
@@ -1137,7 +1148,12 @@ export async function planKerfSetup({
   const aiManifest = await readJson(resolve(packageRoot, 'ai/manifest.json'));
   await planKerfVersion(plan);
   await planAiFiles(plan, aiManifest, guidanceSource);
-  const manifestPlan = await planManifest(plan, priorPackageState, packageKey);
+  const manifestPlan = await planManifest(
+    plan,
+    priorPackageState,
+    packageKey,
+    selectedEslintMajor,
+  );
   const { nextManifest } = manifestPlan;
   await planTsconfig(plan);
   await planEslint(plan, nextManifest);
@@ -1165,6 +1181,9 @@ export async function planKerfSetup({
       mode,
       package: nextManifest.name ?? packageKey,
       packagePath: packageKey,
+      ...(selectedEslintMajor === undefined
+        ? {}
+        : { eslintMajor: selectedEslintMajor }),
       ...(guidanceSource ? { guidanceSource } : {}),
       managed: plan.managedAfter,
       resolutions: Object.fromEntries(

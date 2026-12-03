@@ -500,6 +500,13 @@ describe(
           readFile(resolve(app, 'index.html'), 'utf8'),
         ).rejects.toMatchObject({ code: 'ENOENT' });
         await run(cli, ['--ui', '--write', '--yes', '--no-install'], app);
+        const manifest = JSON.parse(
+          await readFile(resolve(app, 'package.json'), 'utf8'),
+        );
+        expect(manifest.devDependencies).toMatchObject({
+          eslint: '^10.0.0',
+          '@eslint/js': '^10.0.0',
+        });
         expect(
           await readFile(resolve(app, 'src/ux-demo/main.tsx'), 'utf8'),
         ).toContain('<Catalog');

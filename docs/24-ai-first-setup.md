@@ -60,6 +60,11 @@ declaration order, including `**`, braces, exclusions, and later re-inclusions.
 Results are deduplicated and sorted, symlink/path escapes are rejected, and a
 duplicate package name must be selected by its unambiguous relative path.
 
+UI setup defaults to ESLint 10, which requires Node `^20.19.0 || ^22.13.0 || >=24`
+for linting. For a UI package that needs to lint on an older Node version, use
+`npx kerfjs setup --ui --eslint-major 9`. Apply the plan to save the choice for
+that package. Use `--eslint-major 10` when the package is ready to upgrade.
+
 Authored values are not silently overwritten. Every conflict has a stable id
 and requires an explicit, repeatable choice:
 
@@ -169,9 +174,10 @@ authored difference becomes a conflict):
   the package's fail threshold, ownership rules, and enabled stages remain in
   force under the workspace root.
 - **`package.json` devDependencies** — `eslint-plugin-kerfjs` (the setup
-  version), `@typescript-eslint/parser` `^8.0.0`, `eslint` `^9.0.0`,
-  `typescript` `^5.0.0 || ^6.0.0`, and, in UI mode, `create-kerf-component`
-  (the setup version).
+  version), `@typescript-eslint/parser` `^8.0.0`, and `typescript`
+  `^5.0.0 || ^6.0.0`. Core setup uses `eslint` `^9.0.0`. UI setup uses
+  `eslint` and `@eslint/js` `^10.0.0` by default, or both at `^9.0.0` when
+  selected, and adds `create-kerf-component` at the setup version.
 - **`package.json` dependencies** — `kerfjs` (and `@kerfjs/ui` in UI mode) at
   the setup version, unless the existing declaration already allows it; an
   existing entry in `devDependencies` / `peerDependencies` stays in that

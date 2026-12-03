@@ -32,6 +32,8 @@ Options:
   --guidance-source <path>
                        Use shared workspace guidance, e.g. AGENTS.md
   --core | --ui       Choose a mode when it cannot be detected
+  --eslint-major <9|10>
+                       Select the UI linting major (default: 10)
   --resolve <id>=<choice>
                        Resolve a conflict with keep or kerf, or decline a
                        value proposal with skip (repeatable)
@@ -52,6 +54,9 @@ Options:
   const root = take('--root');
   const packageSelector = take('--package');
   const guidanceSource = take('--guidance-source');
+  const eslintMajor = take('--eslint-major');
+  if (eslintMajor !== undefined && eslintMajor !== '9' && eslintMajor !== '10')
+    throw new Error('--eslint-major requires 9 or 10.');
   const resolutions = {};
   for (const entry of takeAll('--resolve')) {
     const index = entry.lastIndexOf('=');
@@ -77,6 +82,7 @@ Options:
     root,
     package: packageSelector,
     mode: ui ? 'ui' : core ? 'core' : undefined,
+    eslintMajor: eslintMajor === undefined ? undefined : Number(eslintMajor),
     resolutions,
     guidanceSource,
   });
