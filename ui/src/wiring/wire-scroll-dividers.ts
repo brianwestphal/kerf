@@ -138,11 +138,30 @@ function activeScene(scaffold: Element): HTMLElement | undefined {
     : undefined;
 }
 
+/** A sole PagedView scrolls within its selected page, inside the Pane slot. */
+function paneScroller(pane: Element): HTMLElement | undefined {
+  const content = directChild(pane, '.kui-pane__content');
+  if (!content || content.children.length !== 1) return content;
+  const paged = directChild(content, '.kui-paged-view');
+  if (!paged || paged.dataset.page === undefined) return content;
+  const page = paged.dataset.page;
+  const viewport = directChild(paged, '.kui-paged-view__viewport');
+  return (
+    (viewport &&
+      [...viewport.children].find(
+        (child): child is HTMLElement =>
+          child.matches('.kui-paged-view__page') &&
+          child.getAttribute('data-paged-view-page') === page,
+      )) ??
+    content
+  );
+}
+
 /**
  * The elements that may scroll against a layout region's `edge` (the top or
  * bottom of a NavStack view or a TabNavigator scene): the region itself, then,
  * through a sole child that puts no chrome of its own on that edge, a Pane's
- * content slot or a nested NavStack's or TabNavigator's active region. Every
+ * scroller or a nested NavStack's or TabNavigator's active region. Every
  * candidate is paired with the layout's chrome; one that does not overflow
  * reports nothing, so the chrome keys on whichever element actually scrolls.
  * A sole child with chrome on that edge (a Pane header, a nested NavStack's
@@ -159,7 +178,7 @@ function regionScrollers(region: HTMLElement, edge: 't' | 'b'): HTMLElement[] {
     if (child.matches('.kui-pane')) {
       current = directChild(child, PANE_CHROME[edge])
         ? undefined
-        : directChild(child, '.kui-pane__content');
+        : paneScroller(child);
       if (current) found.push(current);
       break;
     }
@@ -239,7 +258,8 @@ function write(element: Element, name: StateAttribute, value: string) {
  * (the sides to draw) on each paired chrome element:
  *
  * - every `Pane` with a header or footer: its header shows a bottom divider and
- *   its footer a top divider (drawn by the Pane, per its `chromeDividers`);
+ *   its footer a top divider (drawn by the Pane, per its `chromeDividers`).
+ *   The scroller is the content slot or the selected page of its sole PagedView;
  * - every `NavStack`'s top chrome and bottom toolbar around its active view,
  *   and every `TabNavigator`'s bar under its active scene: the chrome shows a
  *   bottom (top chrome) or top (bottom toolbar, bar) divider. The scroller is
@@ -301,6 +321,9 @@ const STRUCTURAL_CLASSES = [
   'kui-pane__header',
   'kui-pane__toolbar',
   'kui-pane__footer',
+  'kui-paged-view',
+  'kui-paged-view__viewport',
+  'kui-paged-view__page',
   'kui-nav-stack',
   'kui-nav-stack__viewport',
   'kui-nav-stack__view',
@@ -342,7 +365,7 @@ function collectPairings(registrations: ReadonlySet<Registration>): Pairing[] {
   const found: Pairing[] = [];
   for (const { root, targets } of registrations) {
     for (const pane of within<HTMLElement>(root, '.kui-pane')) {
-      const scroller = directChild(pane, '.kui-pane__content');
+      const scroller = paneScroller(pane);
       const header = directChild(pane, PANE_CHROME.t);
       const footer = directChild(pane, PANE_CHROME.b);
       if (scroller && (header || footer))
@@ -641,8 +664,8 @@ function syncRootListeners(
       attributes: true,
       // Old values tell a class or id that stopped being structural.
       attributeOldValue: true,
-      // The shown NavStack view and TabNavigator scene change by attribute,
-      // and a Pane's header presentation by its attributes.
+      // NavStack, TabNavigator, and PagedView select their active region by
+      // attribute. A Pane's header presentation can also change by attribute.
       attributeFilter: [
         'data-header-presentation',
         'data-chrome-placement',
@@ -653,6 +676,8 @@ function syncRootListeners(
         'data-nav-active',
         'data-nav-exiting',
         'data-active',
+        'data-page',
+        'data-paged-view-page',
       ],
     });
 }

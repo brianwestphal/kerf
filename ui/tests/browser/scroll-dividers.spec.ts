@@ -126,6 +126,57 @@ const rects = (locator: Locator, selectors: string[]) =>
   );
 
 test.describe('scroll dividers', () => {
+  test('Pane chrome follows the selected PagedView page and preserves its offset', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const width of [1100, 390]) {
+      await mountFixture(page, width);
+      const region = page.locator('[data-case="pane-paged"]');
+      const header = region.locator('.kui-pane__header');
+      const footer = region.locator('.kui-pane__footer');
+      const paged = region.locator('#sidebar-pages');
+      const project = paged.locator('[data-paged-view-page="project"]');
+      const stats = paged.locator('[data-paged-view-page="stats"]');
+      const statsDot = paged.getByRole('tab', { name: /Host Stats/ });
+      await region.scrollIntoViewIfNeeded();
+      await expect(header).not.toHaveAttribute('data-scroll-divider');
+      await expect(footer).toHaveAttribute('data-scroll-divider', 't');
+      await scroll(project, 'middle');
+      await expect(header).toHaveAttribute('data-scroll-divider', 'b');
+      await expect(footer).toHaveAttribute('data-scroll-divider', 't');
+      const saved = await project.evaluate((node) => node.scrollTop);
+      if (browserName === 'chromium') {
+        await expect.poll(() => shows(header)).toBe(true);
+        await expect.poll(() => shows(footer)).toBe(true);
+        await region.screenshot({
+          path: testInfo.outputPath(`pane-paged-dividers-${width}.png`),
+        });
+      }
+
+      await statsDot.click();
+      await expect(paged).toHaveAttribute('data-page', 'stats');
+      await expect(header).not.toHaveAttribute('data-scroll-divider');
+      await expect(footer).toHaveAttribute('data-scroll-divider', 't');
+      await expect(project).not.toHaveAttribute('data-scroll-overflow');
+      await scroll(stats, 'end');
+      await expect(header).toHaveAttribute('data-scroll-divider', 'b');
+      await expect(footer).not.toHaveAttribute('data-scroll-divider');
+
+      await statsDot.press('ArrowLeft');
+      await expect(paged).toHaveAttribute('data-page', 'project');
+      await expect(footer).toHaveAttribute('data-scroll-divider', 't');
+      expect(await project.evaluate((node) => node.scrollTop)).toBe(saved);
+      const viewport = paged.locator('.kui-paged-view__viewport');
+      await viewport.hover();
+      await page.mouse.wheel(width, 0);
+      await expect(paged).toHaveAttribute('data-page', 'stats');
+      await expect(header).toHaveAttribute('data-scroll-divider', 'b');
+      await expect(footer).not.toHaveAttribute('data-scroll-divider');
+    }
+  });
+
   test('duplicate registration keeps the page responsive and survives either disposer', async ({
     page,
   }) => {

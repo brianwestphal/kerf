@@ -10,6 +10,7 @@ import { ChoiceChips } from '../../src/components/forms/choice-chips/choice-chip
 import { Pane } from '../../src/components/layout/pane/pane.js';
 import { SplitView } from '../../src/components/layout/split-view/split-view.js';
 import { NavStack } from '../../src/components/navigation/nav-stack/nav-stack.js';
+import { PagedView } from '../../src/components/navigation/paged-view/paged-view.js';
 import { TabBar } from '../../src/components/navigation/tab-bar/tab-bar.js';
 import { TabBarItem } from '../../src/components/navigation/tab-bar-item/tab-bar-item.js';
 import { TabNavigator } from '../../src/components/navigation/tab-navigator/tab-navigator.js';
@@ -376,6 +377,70 @@ describe('NavStack and TabScaffold chromeDividers', () => {
 });
 
 describe('wireScrollDividers — Pane chrome (vertical transition matrix)', () => {
+  it('pairs only a sole PagedView’s selected page and follows replacement', async () => {
+    const { root, header, footer, content } = pane();
+    content.innerHTML = String(
+      PagedView({
+        id: 'pages',
+        label: 'Pages',
+        page: 'first',
+        pages: [
+          { id: 'first', label: 'First', content: body },
+          { id: 'next', label: 'Next', content: body },
+        ],
+      }),
+    );
+    const paged = content.firstElementChild as HTMLElement;
+    const viewport = paged.firstElementChild!;
+    const [first, next] = [...viewport.children];
+    const firstState = geometry(first!, { scrollHeight: 300 });
+    const nextState = geometry(next!, { scrollHeight: 300, scrollTop: 200 });
+    geometry(content, { scrollHeight: 500, scrollTop: 5 });
+    const dispose = wireScrollDividers(root);
+    expect(divider(header)).toBeNull();
+    expect(divider(footer)).toBe('t');
+    expect(overflow(content)).toBeNull();
+    expect(overflow(next!)).toBeNull();
+
+    scrollTo(first!, firstState, { scrollTop: 50 });
+    expect(divider(header)).toBe('b');
+    paged.dataset.page = 'next';
+    await laidOut();
+    expect(divider(header)).toBe('b');
+    expect(divider(footer)).toBeNull();
+    expect(overflow(first!)).toBeNull();
+    scrollTo(first!, firstState, { scrollTop: 0 });
+    expect(divider(footer)).toBeNull();
+    scrollTo(first!, firstState, { scrollTop: 50 });
+    expect(overflow(first!)).toBeNull();
+
+    paged.dataset.page = 'first';
+    await laidOut();
+    expect(firstState.scrollTop).toBe(50);
+    expect(divider(footer)).toBe('t');
+    expect(nextState.scrollTop).toBe(200);
+    const replacement = first!.cloneNode(true) as HTMLElement;
+    const replacementState = geometry(replacement);
+    first!.replaceWith(replacement);
+    await laidOut();
+    expect(divider(header)).toBeNull();
+    expect(divider(footer)).toBeNull();
+    replacementState.scrollHeight = 222;
+    FakeResizeObserver.instances[0]!.fire(replacement);
+    expect(divider(footer)).toBe('t');
+
+    const sibling = document.createElement('p');
+    content.append(sibling);
+    await laidOut();
+    expect(overflow(content)).toBe('tb');
+    expect(overflow(replacement)).toBeNull();
+    sibling.remove();
+    replacement.dataset.pagedViewPage = 'other';
+    await laidOut();
+    expect(overflow(content)).toBe('tb');
+    dispose();
+  });
+
   it('walks fits → overflows → middle → end → start → fits → grows again', () => {
     const { root, header, footer, content } = pane();
     const state = geometry(content, { scrollHeight: 100, clientHeight: 100 });

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 477300,
-  "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 477287,
+  "totalJavaScriptGzip": 477500,
+  "measuredLargestJavaScriptGzip": 164546,
+  "measuredTotalJavaScriptGzip": 477432,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8019,6 +8019,22 @@
         "measuredTotalJavaScriptGzip": 477287,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 477300
+      }
+    },
+    {
+      "at": "2026-12-04T09:07:55.459Z",
+      "reason": "Follow the selected PagedView scroll owner for Pane dividers",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 477287,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477300
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 477432,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477500
       }
     }
   ]

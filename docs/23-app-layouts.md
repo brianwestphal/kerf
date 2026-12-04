@@ -1257,8 +1257,10 @@ targets? })` follows the established wire pattern (delegated, returns an
   idempotent disposer). Registrations in one document share a single attribute
   writer, even when roots overlap; each disposer removes only its own root and
   targets, and the last disposer removes the wiring-owned attributes.
-  It pairs, by structure, every `.kui-pane` content slot with its header and
-  footer and every `TabBar` strip, plus app-owned `targets` (`{ scroller, top?,
+  It pairs each Pane's header and footer with its content slot. When the
+  slot's only child is a `PagedView`, the dividers follow the selected page's
+  vertical scroll position. The wiring also pairs every `TabBar` strip and
+  app-owned `targets` (`{ scroller, top?,
 right?, bottom?, left? }` element ids, resolved on each refresh). It writes
   two wiring-owned attributes, declared in the catalog's
   `wiring.stateAttributes`: `data-scroll-overflow` on each scroller (the

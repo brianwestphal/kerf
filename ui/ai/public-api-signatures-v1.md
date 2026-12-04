@@ -2128,7 +2128,8 @@ type Root = HTMLElement | Document;
  * (the sides to draw) on each paired chrome element:
  *
  * - every `Pane` with a header or footer: its header shows a bottom divider and
- *   its footer a top divider (drawn by the Pane, per its `chromeDividers`);
+ *   its footer a top divider (drawn by the Pane, per its `chromeDividers`).
+ *   The scroller is the content slot or the selected page of its sole PagedView;
  * - every `NavStack`'s top chrome and bottom toolbar around its active view,
  *   and every `TabNavigator`'s bar under its active scene: the chrome shows a
  *   bottom (top chrome) or top (bottom toolbar, bar) divider. The scroller is

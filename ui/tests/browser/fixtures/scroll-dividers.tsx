@@ -12,12 +12,14 @@ import '@kerfjs/ui/tab-bar.css';
 import '@kerfjs/ui/resizable-region.css';
 import '@kerfjs/ui/workbench.css';
 import '@kerfjs/ui/nav-stack.css';
+import '@kerfjs/ui/paged-view.css';
 import '@kerfjs/ui/tab-navigator.css';
 
 import { ContentItem } from '@kerfjs/ui/content-item';
 import { List } from '@kerfjs/ui/list';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { NavStack, type NavStackView } from '@kerfjs/ui/nav-stack';
+import { PagedView } from '@kerfjs/ui/paged-view';
 import { Pane } from '@kerfjs/ui/pane';
 import { TabBar, type TabBarPresentation } from '@kerfjs/ui/tab-bar';
 import {
@@ -29,6 +31,7 @@ import { Toolbar } from '@kerfjs/ui/toolbar';
 import { ToolbarControlGroup } from '@kerfjs/ui/toolbar-control-group';
 import { ToolbarText } from '@kerfjs/ui/toolbar-text';
 import { wireNavStack } from '@kerfjs/ui/wire-nav-stack';
+import { wirePagedViews } from '@kerfjs/ui/wire-paged-views';
 import { wireScrollDividers } from '@kerfjs/ui/wire-scroll-dividers';
 import { wireTabNavigator } from '@kerfjs/ui/wire-tab-navigator';
 import { Workbench } from '@kerfjs/ui/workbench';
@@ -149,6 +152,7 @@ const SUNKEN_SEPARATOR_VIEW: NavStackView = {
 };
 const separatorStackViews = signal<NavStackView[]>([FLAT_SEPARATOR_VIEW]);
 const scaffoldTab = signal<'feed' | 'about'>('feed');
+const panePage = signal<'project' | 'stats'>('project');
 
 const root = document.querySelector<HTMLElement>('[data-fixture-root]')!;
 mount(root, () => (
@@ -157,6 +161,35 @@ mount(root, () => (
     {pane('pane-fits', 1)}
     {pane('pane-always', 1, 'always')}
     {pane('pane-none', 16, 'none')}
+    <div
+      data-case="pane-paged"
+      style="width: min(100%, 420px); height: 360px; display: grid"
+    >
+      <Pane
+        header={
+          <Toolbar
+            label="Project sidebar"
+            leading={<ToolbarText text="Project Sidebar" />}
+          />
+        }
+        footer={
+          <Toolbar
+            label="Project status"
+            leading={<ToolbarText text="Project Status" />}
+          />
+        }
+      >
+        <PagedView
+          id="sidebar-pages"
+          label="Sidebar Pages"
+          page={panePage.value}
+          pages={[
+            { id: 'project', label: 'Project', content: items(24) },
+            { id: 'stats', label: 'Host Stats', content: items(16) },
+          ]}
+        />
+      </Pane>
+    </div>
     <div data-case="workbench" style="height: 360px; display: grid">
       <Workbench
         id="bench"
@@ -379,6 +412,11 @@ const targets = root.querySelector<HTMLElement>('[data-case="targets"]')!;
 targets.querySelector('[data-component="toolbar"]')!.id = 'target-top';
 targets.querySelector('[data-component="list"]')!.id = 'target-bottom';
 
+wirePagedViews(root, {
+  onPageChange: (page) => {
+    if (page === 'project' || page === 'stats') panePage.value = page;
+  },
+});
 wireNavStack(root.querySelector<HTMLElement>('#stack')!, {
   duration: 0,
   onBack: () => {
