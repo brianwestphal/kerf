@@ -21,6 +21,9 @@ column only, so Kerf block content, which brings the shared 1px + 8px inset
 (`Text`, a `List`, a `ValueTable`), lands on the title's text column. Wrap
 prose in `Text` rather than passing a bare string.
 
+When the title and detail do not fit side by side, the full detail wraps
+below the title on the same text column.
+
 - `appearance="plain"` (default) sits on the surrounding surface.
 - `appearance="framed"` draws the standard neutral border. Frame one only when
   it marks a real distinction.

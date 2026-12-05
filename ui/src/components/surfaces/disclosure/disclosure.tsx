@@ -120,10 +120,12 @@ export function Disclosure({
           open={open}
           size={size === 'compact' ? rem(0.875) : undefined}
         />
-        <span class="kui-disclosure__title">{title}</span>
-        {detail === undefined ? null : (
-          <span class="kui-disclosure__detail">{detail}</span>
-        )}
+        <span>
+          <span class="kui-disclosure__title">{title}</span>
+          {detail === undefined ? null : (
+            <span class="kui-disclosure__detail">{detail}</span>
+          )}
+        </span>
       </summary>
       <div class="kui-disclosure__content">{children}</div>
     </details>

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 477500,
-  "measuredLargestJavaScriptGzip": 164546,
-  "measuredTotalJavaScriptGzip": 477432,
+  "totalJavaScriptGzip": 477700,
+  "measuredLargestJavaScriptGzip": 164545,
+  "measuredTotalJavaScriptGzip": 477675,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8035,6 +8035,22 @@
         "measuredTotalJavaScriptGzip": 477432,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 477500
+      }
+    },
+    {
+      "at": "2026-12-05T05:27:47.956Z",
+      "reason": "Render Disclosure summary text in a wrapping group and demonstrate a long detail",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 477432,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477500
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 477675,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477700
       }
     }
   ]

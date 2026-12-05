@@ -1,9 +1,11 @@
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
 import { ContentItem } from '@kerfjs/ui/content-item';
 import { Disclosure } from '@kerfjs/ui/disclosure';
+import { Grid } from '@kerfjs/ui/grid';
 import { List } from '@kerfjs/ui/list';
 import { Pane } from '@kerfjs/ui/pane';
 import { Text } from '@kerfjs/ui/text';
+import { TextField } from '@kerfjs/ui/text-field';
 
 const FAQ = [
   {
@@ -52,6 +54,35 @@ export function DisclosureDemo() {
           </Disclosure>
           <Disclosure title="Build Log" detail="412 lines" appearance="sunken">
             <Text font="monospace">npm run build — completed in 18.4s</Text>
+          </Disclosure>
+          <Disclosure
+            title="Time Range"
+            detail="From Feb 15, 2027 at 02:00 · ends Jun 30, 2027 · max 12 runs · 5 excluded dates · UTC"
+            appearance="framed"
+            rootAttributes={{ 'data-demo-item': 'time-range-disclosure' }}
+            open
+          >
+            <Grid columns={2} gap="s">
+              <TextField label="Starts" type="date" value="2027-02-15" />
+              <TextField
+                label="Start Time"
+                value="02:00"
+                hint="24-hour HH:mm"
+              />
+              <TextField
+                label="Ends On"
+                type="date"
+                value="2027-06-30"
+                hint="Empty never ends."
+              />
+              <TextField label="Time Zone" value="UTC" />
+              <TextField label="Max Runs" value="12" />
+              <TextField
+                label="Exclude Dates"
+                value="2027-04-05 – 2027-04-09"
+                hint="Optional dates or ranges."
+              />
+            </Grid>
           </Disclosure>
         </List>
       </CatalogExample>

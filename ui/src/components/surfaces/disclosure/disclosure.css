@@ -31,13 +31,14 @@
 }
 
 .kui-disclosure__summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   min-height: remify(42px);
   box-sizing: border-box;
   margin: 0;
   padding: var(--kui-layout-item-padding, remify(8px));
-  align-items: center;
-  justify-content: flex-start;
+  align-items: start;
+  align-content: center;
   gap: var(--kui-space-xs);
   border-radius: inherit;
   font-weight: var(--kui-font-weight-semibold, 500);
@@ -45,6 +46,13 @@
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.kui-disclosure__summary > :first-child {
+  margin-block-start: max(
+    0px,
+    calc((1lh - var(--_kui-disclosure-marker-box)) / 2)
+  );
 }
 
 /* The DisclosureArrow is the marker; drop the platform's, and any marker a
@@ -77,14 +85,23 @@
   outline-offset: -3px;
 }
 
+/* Keep the wrapping text group in the title column beside the arrow. */
+.kui-disclosure__summary > :last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--kui-space-2xs, remify(4px)) var(--kui-space-xs);
+}
+
 .kui-disclosure__title {
-  min-width: 0;
-  flex: 1;
-  overflow-wrap: anywhere;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
 }
 
 .kui-disclosure__detail {
-  flex: none;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   color: var(--kui-color-text-quiet);
   font-weight: normal;
 }

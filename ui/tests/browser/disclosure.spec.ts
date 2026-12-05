@@ -1,5 +1,49 @@
 import { expect, test } from '@playwright/test';
 
+test('Disclosure wraps a long detail without squeezing the title', async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?component=disclosure');
+    const details = page.locator('[data-demo-item="time-range-disclosure"]');
+    const summary = details.locator('summary');
+    await details.evaluate((element) => {
+      element.style.maxInlineSize = '528px';
+      if (window.innerWidth <= 390)
+        element.querySelector('.kui-disclosure__detail')!.textContent =
+          'Starts now · never ends · max 3 runs';
+    });
+    const layout = await summary.evaluate((element) => {
+      const text = (selector: string) => {
+        const range = document.createRange();
+        range.selectNodeContents(element.querySelector(selector)!);
+        return range;
+      };
+      const title = text('.kui-disclosure__title');
+      const titleBox = title.getBoundingClientRect();
+      const detailBox = text('.kui-disclosure__detail').getBoundingClientRect();
+      return {
+        titleLines: title.getClientRects().length,
+        titleLeft: titleBox.left,
+        titleBottom: titleBox.bottom,
+        detailLeft: detailBox.left,
+        detailTop: detailBox.top,
+        detailRight: detailBox.right,
+        summaryRight: element.getBoundingClientRect().right,
+      };
+    });
+    expect(layout.titleLines).toBe(1);
+    expect(layout.detailTop).toBeGreaterThan(layout.titleBottom);
+    expect(layout.detailLeft).toBeCloseTo(layout.titleLeft, 0);
+    expect(layout.detailRight).toBeLessThan(layout.summaryRight);
+    await summary.press('Enter');
+    await expect(details).toHaveJSProperty('open', false);
+    await summary.press('Space');
+    await expect(details).toHaveJSProperty('open', true);
+  }
+});
+
 test('Disclosure toggles natively, aligns its content, and forms an accordion', async ({
   page,
 }) => {
