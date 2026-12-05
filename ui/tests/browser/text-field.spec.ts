@@ -1,5 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { Grid } from '../../dist/grid.js';
 import { TextField } from '../../dist/text-field.js';
 
 // TextField is a native input or textarea inside a labeled box: its label
@@ -324,6 +325,111 @@ test('date fields keep native values, picker API, events, and focus', async ({
     const received = demo.locator('input[name="receivedOn"]');
     await expect(received).toHaveValue('2026-10-18');
     await expect(received).toHaveJSProperty('readOnly', true);
+  }
+});
+
+// WebKit's date segments live in user-agent shadow DOM. Measure the first
+// digits as painted, excluding the separators and the trailing picker area.
+async function dateDigitContrast(page: Page, field: Locator) {
+  const png = await field.screenshot({ scale: 'css' });
+  return page.evaluate(
+    async (source) => {
+      const image = new window.Image();
+      image.src = source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const background = context.getImageData(0, 0, 1, 1).data[0]!;
+      const digits = context.getImageData(4, 0, 14, canvas.height).data;
+      let contrast = 0;
+      for (let index = 0; index < digits.length; index += 4) {
+        contrast = Math.max(contrast, Math.abs(digits[index]! - background));
+      }
+      return contrast;
+    },
+    `data:image/png;base64,${png.toString('base64')}`,
+  );
+}
+
+test('an optional date looks empty until a date is entered', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  const scheduleDates = String(
+    Grid({
+      columns: 2,
+      gap: 's',
+      children: [
+        TextField({
+          label: 'Starts',
+          type: 'date',
+          value: '2027-03-01',
+          required: true,
+        }),
+        TextField({
+          label: 'Every (days)',
+          type: 'number',
+          value: '1',
+          required: true,
+        }),
+        TextField({ label: 'Ends On', type: 'date', name: 'endsOn' }),
+        TextField({ label: 'After Runs', type: 'number' }),
+      ],
+    }),
+  );
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const demo = await openDemo(page, 390);
+    const example = demo.getByRole('region', { name: 'Native Date' });
+    await example
+      .locator('[data-component="list"]')
+      .evaluate((list, markup) => {
+        const fixture = document.createElement('div');
+        fixture.dataset.scheduleDateFields = '';
+        fixture.style.backgroundColor = 'var(--kui-color-surface)';
+        fixture.style.padding = '8px';
+        fixture.innerHTML = markup;
+        list.replaceWith(fixture);
+      }, scheduleDates);
+    const fields = example.locator('[data-schedule-date-fields]');
+    const endsOn = fields.locator('input[name="endsOn"]');
+    await expect(endsOn).toHaveValue('');
+    expect(
+      await endsOn.evaluate((input: HTMLInputElement) => input.validity.valid),
+    ).toBe(true);
+
+    const emptyContrast =
+      browserName === 'webkit' ? await dateDigitContrast(page, endsOn) : 0;
+    if (browserName === 'webkit' || browserName === 'chromium') {
+      await fields.screenshot({
+        path: testInfo.outputPath(
+          `ends-on-${browserName}-390-${colorScheme}.png`,
+        ),
+        animations: 'disabled',
+      });
+    }
+
+    await endsOn.fill('2027-03-01');
+    await endsOn.blur();
+    await expect(endsOn).toHaveValue('2027-03-01');
+    if (browserName === 'webkit') {
+      expect(await dateDigitContrast(page, endsOn)).toBeGreaterThan(
+        emptyContrast + 25,
+      );
+    }
+
+    await endsOn.fill('');
+    await endsOn.blur();
+    await expect(endsOn).toHaveValue('');
+    if (browserName === 'webkit') {
+      expect(await dateDigitContrast(page, endsOn)).toBeCloseTo(
+        emptyContrast,
+        0,
+      );
+    }
   }
 });
 

@@ -112,6 +112,11 @@
   color: var(--kui-color-text-quiet);
   opacity: 1;
 }
+/* WebKit derives the native date placeholder color from the input's own
+   background. Give it the same surface as the surrounding field box. */
+.kui-text-field__input[type="date"] {
+  background-color: var(--kui-color-surface);
+}
 /* A multi-line field: the box holds only the textarea, which pads itself so
    its scrollbar reaches the border. */
 .kui-text-field[data-multiline] > .kui-text-field__box,
