@@ -109,13 +109,20 @@
 /* Kerf block content (Text, a List, a ValueTable) brings the shared 1px +
    8px inset, so the content area adds only what puts that inset on the
    title's text column: the arrow and the summary gap, less the 1px border
-   the content draws. Its own bottom inset closes the item. */
+   the content draws. */
 .kui-disclosure__content {
   padding-inline: calc(
       var(--_kui-disclosure-marker-box) + var(--kui-space-xs) -
         var(--kui-layout-item-border-width, 1px)
     )
     0;
+}
+
+/* A visible frame also insets content that has no end padding of its own. */
+.kui-disclosure:is([data-appearance="framed"], [data-appearance="sunken"])
+  > .kui-disclosure__content {
+  padding-inline-end: var(--kui-layout-item-padding, remify(8px));
+  padding-block-end: var(--kui-layout-item-padding, remify(8px));
 }
 
 /* Compact: a small, quiet in-content disclosure. The summary takes the

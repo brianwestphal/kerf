@@ -2,13 +2,17 @@ import { expect, test } from '@playwright/test';
 
 test('Disclosure wraps a long detail without squeezing the title', async ({
   page,
-}) => {
+  browserName,
+}, testInfo) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?component=disclosure');
     const details = page.locator('[data-demo-item="time-range-disclosure"]');
     const summary = details.locator('summary');
     await details.evaluate((element) => {
+      element
+        .closest('[data-catalog-stage]')
+        ?.setAttribute('data-background-style', 'surface');
       element.style.maxInlineSize = '528px';
       if (window.innerWidth <= 390)
         element.querySelector('.kui-disclosure__detail')!.textContent =
@@ -37,10 +41,66 @@ test('Disclosure wraps a long detail without squeezing the title', async ({
     expect(layout.detailTop).toBeGreaterThan(layout.titleBottom);
     expect(layout.detailLeft).toBeCloseTo(layout.titleLeft, 0);
     expect(layout.detailRight).toBeLessThan(layout.summaryRight);
+    if (browserName === 'chromium' && width === 1280)
+      await details.screenshot({
+        animations: 'disabled',
+        path: testInfo.outputPath('disclosure-framed-desktop-after.png'),
+      });
     await summary.press('Enter');
     await expect(details).toHaveJSProperty('open', false);
+    if (browserName === 'chromium' && width === 390) {
+      await summary.evaluate((element) => element.blur());
+      await details.screenshot({
+        animations: 'disabled',
+        path: testInfo.outputPath('disclosure-detail-390-after.png'),
+      });
+    }
     await summary.press('Space');
     await expect(details).toHaveJSProperty('open', true);
+  }
+});
+
+test('Framed and sunken Disclosure content keeps logical end insets', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/?component=disclosure');
+  const details = page.locator('[data-demo-item="time-range-disclosure"]');
+  await details.evaluate((element) => {
+    element
+      .closest('[data-catalog-stage]')
+      ?.setAttribute('data-background-style', 'surface');
+    element.style.maxInlineSize = '528px';
+  });
+  const content = details.locator('.kui-disclosure__content');
+  const expectInsets = async () => {
+    await expect(content).toHaveCSS('padding-inline-end', '8px');
+    await expect(content).toHaveCSS('padding-block-end', '8px');
+    const space = await content.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const grid = element.firstElementChild!.getBoundingClientRect();
+      const rtl = window.getComputedStyle(element).direction === 'rtl';
+      return [
+        rtl ? grid.left - box.left : box.right - grid.right,
+        box.bottom - grid.bottom,
+      ];
+    });
+    for (const inset of space) expect(inset).toBeCloseTo(8, 0);
+  };
+  for (const appearance of ['framed', 'sunken']) {
+    await details.evaluate((element, variant) => {
+      element.setAttribute('data-appearance', variant);
+      element.setAttribute('dir', 'ltr');
+    }, appearance);
+    await expectInsets();
+    if (browserName === 'chromium' && appearance === 'sunken')
+      await details.screenshot({
+        animations: 'disabled',
+        path: testInfo.outputPath('disclosure-sunken-desktop-after.png'),
+      });
+    await details.evaluate((element) => element.setAttribute('dir', 'rtl'));
+    await expectInsets();
   }
 });
 

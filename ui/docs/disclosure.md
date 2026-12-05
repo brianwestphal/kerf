@@ -16,10 +16,12 @@ import { Disclosure } from "@kerfjs/ui/disclosure";
 
 The root takes the content-item geometry: an 8px inline margin, a 1px border
 (transparent unless framed), and the rounded radius. The summary row has the
-8px inset and a 42px minimum height. The content area is offset by the arrow
-column only, so Kerf block content, which brings the shared 1px + 8px inset
+8px inset and a 42px minimum height. The content area's start follows the arrow
+column, so Kerf block content, which brings the shared 1px + 8px inset
 (`Text`, a `List`, a `ValueTable`), lands on the title's text column. Wrap
 prose in `Text` rather than passing a bare string.
+Framed and sunken appearances add an 8px inline-end and block-end inset inside
+the frame, including for full-width layouts such as a form Grid.
 
 When the title and detail do not fit side by side, the full detail wraps
 below the title on the same text column.
