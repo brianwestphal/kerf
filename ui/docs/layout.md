@@ -1130,6 +1130,20 @@ several children share the row with an 8px gap; stack controls vertically with
 a `List` using `controlInsets` instead. Pass `sides="rl"` for tight text that
 keeps the horizontal inset without adding vertical box space.
 
+### Form choice alignment
+
+Place bare checkbox squares and radio circles on the same inline-start column
+as the value inside a TextField. With the default geometry they start 17px
+from the list edge, while the field border starts 8px from that edge. In a
+mixed form, use sibling layouts with `controlInsets="rl"` for bordered fields
+and `textInsets="rl"` for the choice controls. Apply each inset once from the
+shared parent. Choice labels keep their existing gap from the mark. Framed
+choices, such as RadioGroup tiles, use the control column.
+
+The Form UX catalog route (`?component=form`) demonstrates the alignment.
+
+### Spacing tokens
+
 `--kui-space-s` (12px) and `--kui-space-xl` (32px) exist but are **off the
 canonical rhythm** — reach for them only as a deliberate exception, never as a
 default step. Prefer the five canonical tokens so spacing stays legible and

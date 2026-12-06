@@ -79,6 +79,10 @@ and a border is decoration, never the alignment anchor — a bordered surface
 extends to the pane gutter rather than being indented so its border lines up
 with a heading's text.
 
+In a form, the leading edge of a bare checkbox square or radio circle sits on
+the text column. Match it to the start of the value inside the adjacent field.
+Keep the choice label at its usual distance from the mark.
+
 Use the package composition so the geometry has one owner:
 
 ```tsx

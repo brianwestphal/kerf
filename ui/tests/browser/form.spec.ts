@@ -1,5 +1,51 @@
 import { expect, test } from '@playwright/test';
 
+test('form radio and checkbox marks align with the field value', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?component=form');
+    const example = page.getByRole('region', { name: 'Native Validation' });
+    const field = example.getByRole('textbox', { name: 'Project Name' });
+    await field.fill('Atlas');
+    await field.blur();
+    for (const direction of ['ltr', 'rtl']) {
+      await example.evaluate(
+        (element, dir) => element.setAttribute('dir', dir),
+        direction,
+      );
+      const positions = await example.evaluate((element) => {
+        const edge = (node: Element) => {
+          const rect = node.getBoundingClientRect();
+          return element.getAttribute('dir') === 'rtl' ? rect.right : rect.left;
+        };
+        const find = (selector: string) => element.querySelector(selector)!;
+        return {
+          value: edge(find('.kui-text-field__input')),
+          border: edge(find('.kui-text-field__box')),
+          marks: [
+            ...element.querySelectorAll(
+              '.kui-radio-group__circle, .kui-checkbox__box',
+            ),
+          ].map(edge),
+        };
+      });
+      expect(positions.marks).toHaveLength(3);
+      expect(Math.abs(positions.value - positions.border)).toBeCloseTo(9);
+      for (const mark of positions.marks)
+        expect(mark).toBeCloseTo(positions.value);
+      if (direction === 'ltr' && browserName === 'chromium') {
+        await example.locator('[data-catalog-example-viewport]').screenshot({
+          path: testInfo.outputPath(`form-choice-alignment-${width}.png`),
+          animations: 'disabled',
+        });
+      }
+    }
+  }
+});
+
 test('field label accessories operate independently at desktop and phone widths', async ({
   page,
 }) => {

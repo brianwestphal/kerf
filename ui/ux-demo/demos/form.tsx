@@ -4,6 +4,7 @@ import { Checkbox } from '@kerfjs/ui/checkbox';
 import { Chip } from '@kerfjs/ui/chip';
 import { Form } from '@kerfjs/ui/form';
 import { List } from '@kerfjs/ui/list';
+import { RadioGroup } from '@kerfjs/ui/radio-group';
 import { Row } from '@kerfjs/ui/row';
 import { Select } from '@kerfjs/ui/select';
 import { Spacer } from '@kerfjs/ui/spacer';
@@ -31,17 +32,31 @@ export function FormDemo() {
       <CatalogExample
         label="Native Validation"
         note="Save or Enter in the field submits the form; the browser checks the required field first, and the page never navigates. The submit handler reads the field with FormData."
-        viewport={{ width: 'compact' }}
+        viewport={{ width: 'compact', surface: 'default' }}
       >
         <Form id="form-demo-native" action="form-demo">
-          <List gap="xs" controlInsets="rl">
-            <TextField
-              name="project"
-              label="Project Name"
-              hint="Required. Press Enter or Save."
-              required
-            />
-            <Row gap="xs">
+          <List gap="s">
+            <List controlInsets="rl">
+              <TextField
+                name="project"
+                label="Project Name"
+                hint="Required. Press Enter or Save."
+                required
+              />
+            </List>
+            <List gap="xs" textInsets="rl">
+              <RadioGroup
+                ariaLabel="Project Visibility"
+                name="visibility"
+                value="private"
+                choices={[
+                  { value: 'private', label: 'Private Project' },
+                  { value: 'shared', label: 'Shared Project' },
+                ]}
+              />
+              <Checkbox name="summary" label="Include in weekly summary" />
+            </List>
+            <Row gap="xs" controlInsets="rl">
               <Spacer flex />
               <Button type="submit" tone="brand">
                 Save

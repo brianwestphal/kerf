@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 477700,
+  "totalJavaScriptGzip": 477900,
   "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 477675,
+  "measuredTotalJavaScriptGzip": 477804,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8051,6 +8051,22 @@
         "measuredTotalJavaScriptGzip": 477675,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 477700
+      }
+    },
+    {
+      "at": "2026-12-06T05:48:23.549Z",
+      "reason": "Show bare form choices on the field text column",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 477675,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 477804,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 477900
       }
     }
   ]
