@@ -117,6 +117,18 @@
 .kui-text-field__input[type="date"] {
   background-color: var(--kui-color-surface);
 }
+/* WebKit's segmented editor applies a 66% lightness adjustment to its
+   placeholder digits but leaves the formatting separators at the value color.
+   Match the placeholder shade for the separators themselves. */
+@supports selector(::-webkit-datetime-edit-text) and
+  (not selector(::-webkit-calendar-picker-indicator)) {
+  .kui-text-field__input[type="date"]::-webkit-datetime-edit-text {
+    color: light-dark(
+      hsl(from currentColor h s calc(l + (100 - l) * 0.66)),
+      hsl(from currentColor h s calc(l * 0.66))
+    );
+  }
+}
 /* A multi-line field: the box holds only the textarea, which pads itself so
    its scrollbar reaches the border. */
 .kui-text-field[data-multiline] > .kui-text-field__box,

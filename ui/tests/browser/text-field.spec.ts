@@ -3,6 +3,8 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { Grid } from '../../dist/grid.js';
 import { TextField } from '../../dist/text-field.js';
 
+test.use({ locale: 'en-US' });
+
 // TextField is a native input or textarea inside a labeled box: its label
 // names it, its hint and error describe it, the box shows the focus ring, a
 // clearable field clears itself, a counted field counts, and a growing
@@ -328,9 +330,9 @@ test('date fields keep native values, picker API, events, and focus', async ({
   }
 });
 
-// WebKit's date segments live in user-agent shadow DOM. Measure the first
-// digits as painted, excluding the separators and the trailing picker area.
-async function dateDigitContrast(page: Page, field: Locator) {
+// WebKit's date digits and separators live in user-agent shadow DOM. Measure
+// the painted value column, which holds the entire en-US date at this size.
+async function dateInkContrast(page: Page, field: Locator) {
   const png = await field.screenshot({ scale: 'css' });
   return page.evaluate(
     async (source) => {
@@ -343,10 +345,10 @@ async function dateDigitContrast(page: Page, field: Locator) {
       const context = canvas.getContext('2d')!;
       context.drawImage(image, 0, 0);
       const background = context.getImageData(0, 0, 1, 1).data[0]!;
-      const digits = context.getImageData(4, 0, 14, canvas.height).data;
+      const value = context.getImageData(0, 0, 115, canvas.height).data;
       let contrast = 0;
-      for (let index = 0; index < digits.length; index += 4) {
-        contrast = Math.max(contrast, Math.abs(digits[index]! - background));
+      for (let index = 0; index < value.length; index += 4) {
+        contrast = Math.max(contrast, Math.abs(value[index]! - background));
       }
       return contrast;
     },
@@ -354,7 +356,7 @@ async function dateDigitContrast(page: Page, field: Locator) {
   );
 }
 
-test('an optional date looks empty until a date is entered', async ({
+test('mutes the entire empty date placeholder', async ({
   page,
   browserName,
 }, testInfo) => {
@@ -402,7 +404,7 @@ test('an optional date looks empty until a date is entered', async ({
     ).toBe(true);
 
     const emptyContrast =
-      browserName === 'webkit' ? await dateDigitContrast(page, endsOn) : 0;
+      browserName === 'webkit' ? await dateInkContrast(page, endsOn) : 0;
     if (browserName === 'webkit' || browserName === 'chromium') {
       await fields.screenshot({
         path: testInfo.outputPath(
@@ -416,7 +418,7 @@ test('an optional date looks empty until a date is entered', async ({
     await endsOn.blur();
     await expect(endsOn).toHaveValue('2027-03-01');
     if (browserName === 'webkit') {
-      expect(await dateDigitContrast(page, endsOn)).toBeGreaterThan(
+      expect(await dateInkContrast(page, endsOn)).toBeGreaterThan(
         emptyContrast + 25,
       );
     }
@@ -425,10 +427,7 @@ test('an optional date looks empty until a date is entered', async ({
     await endsOn.blur();
     await expect(endsOn).toHaveValue('');
     if (browserName === 'webkit') {
-      expect(await dateDigitContrast(page, endsOn)).toBeCloseTo(
-        emptyContrast,
-        0,
-      );
+      expect(await dateInkContrast(page, endsOn)).toBeCloseTo(emptyContrast, 0);
     }
   }
 });
