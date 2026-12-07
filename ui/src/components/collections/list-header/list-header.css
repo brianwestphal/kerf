@@ -209,6 +209,19 @@
   inset: calc(var(--_kui-list-header-action-hit-outset) - 1px);
 }
 
+/* Inline headers have no trailing gutter. Use their explicit leading action
+   margin for the full extension, bounded by the available gap. */
+.kui-list-header[data-inline="true"] > .kui-list-header__action::before {
+  inset-inline-start: calc(
+    -1px -
+      min(
+        var(--kui-layout-item-gap, remify(8px)),
+        -2 * var(--_kui-list-header-action-hit-outset)
+      )
+  );
+  inset-inline-end: -1px;
+}
+
 /* Compact headers are 36px tall like the rest of the compact List family, so the
    hit area widens to 44px but never reaches past the header into a neighboring
    row or header. */
