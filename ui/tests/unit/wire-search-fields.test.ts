@@ -1103,7 +1103,7 @@ describe('wireSearchFields', () => {
     stop();
   });
 
-  it('leaves a non-delete input untouched even if it carries a <br>', () => {
+  it('leaves an insertText event without inserted data untouched', () => {
     const root = document.createElement('div');
     document.body.append(root);
     root.innerHTML =
@@ -1115,10 +1115,53 @@ describe('wireSearchFields', () => {
 
     editor.dispatchEvent(inputEvent('input', 'insertText'));
 
-    // Only delete inputs are normalized; other input types are left alone.
     expect(editor.querySelectorAll('br')).toHaveLength(1);
     stop();
   });
+
+  it.each([
+    { html: 'tag:cl<br><br>', data: 'tag:cl', caret: 0, query: 'tag:cl' },
+    { html: 'tag:cl <br><br>', data: 'tag:cl ', caret: 0, query: 'tag:cl ' },
+    {
+      html: 'note<br>tag:cl<br>',
+      data: 'tag:cl',
+      caret: 2,
+      query: 'note tag:cl',
+    },
+    { html: 'note<br>tag:cl', data: 'tag:cl', caret: 2, query: 'note tag:cl' },
+    { html: 'tag:cl<br>', data: 'tag:cl', caret: 2, query: 'tag:cl ' },
+    { html: 'tag:cl<br>', data: 'tag:cl\n', caret: 0, query: 'tag:cl ' },
+    { html: 'tag:cl<br>', data: 'tag:cl', caret: null, query: 'tag:cl ' },
+  ])(
+    'reads the text input $html with the caret at child $caret',
+    ({ html, data, caret, query }) => {
+      const root = document.createElement('div');
+      document.body.append(root);
+      root.innerHTML =
+        '<div data-component="search-field" data-search-field-id="tickets" data-disabled="false"><div data-search-field-editor="tickets" contenteditable="true"></div></div>';
+      const editor = root.querySelector<HTMLElement>(
+        '[data-search-field-editor]',
+      )!;
+      editor.innerHTML = `${html}<span data-search-field-text data-empty="true"></span>`;
+      if (caret !== null) {
+        const text = editor.childNodes[caret]!;
+        focusAt(editor, text, text.textContent!.length);
+      } else document.getSelection()!.removeAllRanges();
+      const onEdit = vi.fn(({ editor }) => readSearchField(editor).query);
+      const stop = wireSearchFields(root, { onEdit });
+
+      editor.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          inputType: 'insertText',
+          data,
+        }),
+      );
+
+      expect(onEdit).toHaveReturnedWith(query);
+      stop();
+    },
+  );
 
   it('does not steal focus when deletion is not controlled or focus moves elsewhere', async () => {
     const root = document.createElement('div');

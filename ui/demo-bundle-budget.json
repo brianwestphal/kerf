@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 478700,
-  "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 478602,
+  "totalJavaScriptGzip": 478800,
+  "measuredLargestJavaScriptGzip": 164546,
+  "measuredTotalJavaScriptGzip": 478772,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8115,6 +8115,22 @@
         "measuredTotalJavaScriptGzip": 478602,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 478700
+      }
+    },
+    {
+      "at": "2026-12-07T02:31:03.833Z",
+      "reason": "Preserve pending SearchField tokens on text replacement",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 478602,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 478772,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478800
       }
     }
   ]

@@ -255,6 +255,35 @@ function isBlankText(node: Node): boolean {
   );
 }
 
+/** WebKit can leave line breaks before the empty text span after replacing
+ * a full selection. Remove only those after the new caret so they don't count
+ * as spaces when the editor value is read.
+ */
+function normalizeInsertedText(editor: HTMLElement, input: InputEvent): void {
+  if (
+    input.inputType !== 'insertText' ||
+    !input.data ||
+    /[\r\n]/.test(input.data)
+  )
+    return;
+  const placeholder = editor.lastChild;
+  if (
+    !(placeholder instanceof HTMLElement) ||
+    !placeholder.matches(`${TEXT_SELECTOR}[data-empty="true"]`) ||
+    !isBlankText(placeholder)
+  )
+    return;
+  let lineBreak = placeholder.previousSibling;
+  if (lineBreak?.nodeName !== 'BR') return;
+  const caret = collapsedCaret(editor);
+  if (!caret) return;
+  while (lineBreak?.nodeName === 'BR' && caret.comparePoint(lineBreak, 0) > 0) {
+    const previous: ChildNode | null = lineBreak.previousSibling;
+    lineBreak.remove();
+    lineBreak = previous;
+  }
+}
+
 /** The nearest sibling block on `direction`, skipping blank text spacers. */
 function meaningfulSibling(
   block: Node,
@@ -596,11 +625,13 @@ function createDeletionController(
     const editor = editorFromEvent(root, event);
     if (!editor) return;
     const editorId = intentId(editor);
-    const inputType = (event as InputEvent).inputType ?? '';
+    const input = event as InputEvent;
+    const inputType = input.inputType ?? '';
     if (!inputType.startsWith('delete')) selectAllIntents.delete(editor);
     const deletion = pending.get(editorId);
     if (inputType.startsWith('delete'))
       normalizeEmptiedEditor(editor, deletion?.selectedAll);
+    else normalizeInsertedText(editor, input);
     const restore =
       deletion &&
       (deletion.selectedAll ||
@@ -630,7 +661,6 @@ function createDeletionController(
       if (model) {
         const before = editor.querySelectorAll(TOKEN_SELECTOR).length;
         const current = readSearchField(editor, model.state.value.tokens);
-        const input = event as InputEvent;
         const commit =
           (typeof input.data === 'string' && /\s$/.test(input.data)) ||
           (input.inputType === 'insertFromPaste' && /\s$/.test(current.query));
@@ -640,7 +670,7 @@ function createDeletionController(
       }
       if (onEdit) {
         if (!restore && !model && !deleting.has(id)) handOffAppEdit(editor, id);
-        onEdit({ id, editor, event: event as InputEvent });
+        onEdit({ id, editor, event: input });
       }
     }
     pending.delete(editorId);

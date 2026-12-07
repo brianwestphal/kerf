@@ -425,3 +425,22 @@ test('an app helper replaces DOM-owned draft text from saved search state', asyn
     await expect(editor).toHaveText('');
   }
 });
+
+test('replacing the whole query keeps an unfinished token in the editor', async ({
+  page,
+}) => {
+  await page.goto('/?component=search-field');
+  const editor = page.getByRole('searchbox', { name: 'Search with Filters' });
+  const field = page.locator('[data-search-field-id="grammar-search"]');
+  const chips = field.locator('[data-component="search-field-token"]');
+  await editor.pressSequentially('parser tag:');
+  await editor.fill('parser tag:cl');
+
+  await expect(chips).toHaveCount(0);
+  await expect(editor).toHaveText('parser tag:cl');
+  await expect(field.getByRole('button', { name: 'tag:client' })).toBeVisible();
+
+  await editor.press('Space');
+  await expect(chips).toHaveCount(1);
+  await expect(chips.first()).toHaveAttribute('data-token-value', 'tag:cl');
+});
