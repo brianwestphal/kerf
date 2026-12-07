@@ -104,6 +104,38 @@ describe('TabBar wiring', () => {
     stop();
   });
 
+  it.each([
+    { pending: true },
+    { pending: true, draggable: true, disabled: true },
+    { pending: true, draggable: true, placeholder: true },
+  ])(
+    'keeps unavailable or non-opted-in pending tabs undraggable (%j)',
+    (props) => {
+      const root = bar();
+      const strip = root.querySelector('[data-kui-tab-list]')!;
+      strip.firstElementChild!.outerHTML = String(
+        TabBarItem({ id: 'one', name: 'One', ...props }),
+      );
+      const tab = strip.firstElementChild!;
+      const button = tab.querySelector<HTMLButtonElement>('[role="tab"]')!;
+      expect(tab.getAttribute('draggable')).toBe('false');
+      expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
+
+      const onReorder = vi.fn();
+      const stop = wireTabBars(root, { onReorder });
+      button.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowRight',
+          altKey: true,
+          shiftKey: true,
+          bubbles: true,
+        }),
+      );
+      expect(onReorder).not.toHaveBeenCalled();
+      stop();
+    },
+  );
+
   it('reorders immutably before and after and leaves invalid requests unchanged', () => {
     const items = ['one', 'two', 'three'];
     expect(

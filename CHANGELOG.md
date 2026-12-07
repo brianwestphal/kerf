@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Reorder pending tabs (KF-0X86ZV).** Pass `draggable` to let users reorder a named tab with the pointer or keyboard while it opens. Its close control stays unavailable until it loads.
+
 - **Quiet toggle SplitButton (KF-MC9HXC).** Use `emphasis="plain"` or `"secondary"`, an icon with `accessibleLabel`, and a controlled `pressed` state for a joined toggle and options trigger.
 
 - **Disabled TabBarItem close controls (KF-M6YVD5).** Pass `closeDisabledReason` to keep the close affordance in place, explain its unavailable state, and prevent pointer and keyboard closure.

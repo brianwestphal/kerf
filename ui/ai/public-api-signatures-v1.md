@@ -1871,6 +1871,7 @@ interface TabBarItemProps {
     closable?: boolean;
     /** Keep close mounted but unavailable, with this explanation on the close control and tab. */
     closeDisabledReason?: string;
+    /** Enable pointer and keyboard reordering, including while the tab is pending. */
     draggable?: boolean;
     leading?: KerfUiContent;
     trailing?: KerfUiContent;
@@ -1913,8 +1914,9 @@ interface TabBarItemProps {
      * name, shows `trailing` (for example a `LoadingSpinner`), and marks the
      * tab `aria-busy`. Unlike `placeholder` it stays selectable — the
      * application shows placeholder content in its panel until loading
-     * completes — while close and dragging stay disabled. Same pill geometry
-     * as the live tab, so swapping it in place does not shift the bar.
+     * completes. Close stays disabled. Pass `draggable` to enable reordering
+     * while pending. The pill keeps its live geometry, so swapping it in place
+     * does not shift the bar.
      * `placeholder` wins when both are set.
      */
     pending?: boolean;

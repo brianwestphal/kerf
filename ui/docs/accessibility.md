@@ -491,9 +491,10 @@ still opening) keeps its visible name as the tab button's accessible name, so a
 trailing spinner's own label is not folded into it. It is `aria-busy` and stays
 selectable (in the roving tab order like a live tab), so the application can
 show placeholder content in its panel until loading completes; its close
-button is disabled and hidden and it is not draggable. A `placeholder` tab
-(unknown) is instead disabled, out of the tab order, and not draggable. These props own
-component appearance only; the application still owns the bar's outer placement.
+button stays disabled and hidden. Set `draggable` to enable pointer dragging
+and Alt+Shift+Arrow reordering on a pending tab. A `placeholder` tab (unknown)
+is disabled, out of the tab order, and cannot be reordered. The application
+still owns the tab order and the bar's outer placement.
 Set `disabled` for a known tab that must keep its visible name while unavailable.
 It leaves controlled `selected` state intact but disables selection, closing,
 dragging, and roving keyboard focus; it does not imply loading or `aria-busy`.

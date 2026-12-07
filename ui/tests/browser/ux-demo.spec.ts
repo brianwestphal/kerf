@@ -9342,7 +9342,7 @@ test('keeps added tab IDs unique after another tab closes', async ({
   const secondAdded = bar.locator('[data-demo-tab-id="new-9"]');
   await expect(firstAdded).toHaveCount(1);
   await expect(secondAdded).toHaveCount(1);
-  // Added tabs open pending; reordering and closing wait for them to load.
+  // Added tabs open pending and can be closed once they load.
   for (const tab of [firstAdded, secondAdded])
     await expect(tab).not.toHaveAttribute('data-pending');
   await expect(secondAdded.getByRole('tab')).toHaveAttribute(

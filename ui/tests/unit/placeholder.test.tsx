@@ -360,12 +360,14 @@ describe('component placeholder mode', () => {
     expect(html).toContain('data-pending="true"');
     expect(html).not.toContain('data-placeholder');
     expect(html).toContain('aria-busy="true"');
-    expect(html).toContain('draggable="false"');
-    // Selectable, so the application can show its panel's placeholders while
-    // the tab opens; close and reordering stay dormant.
+    expect(html).toContain('draggable="true"');
+    // The application can show panel placeholders while the tab opens.
+    // Dragging was opted in, but close remains dormant.
     expect(html).toContain('data-action="pick"');
     expect(html).not.toContain('data-action="drop"');
-    expect(html).not.toContain('aria-keyshortcuts');
+    expect(html).toContain(
+      'aria-keyshortcuts="Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"',
+    );
     expect(html).not.toContain('kui-skeleton');
     // The visible label stays, and names the tab so a spinner label is not
     // folded into its accessible name.

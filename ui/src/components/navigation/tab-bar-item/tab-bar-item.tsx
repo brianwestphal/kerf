@@ -82,6 +82,7 @@ export interface TabBarItemProps {
   closable?: boolean;
   /** Keep close mounted but unavailable, with this explanation on the close control and tab. */
   closeDisabledReason?: string;
+  /** Enable pointer and keyboard reordering, including while the tab is pending. */
   draggable?: boolean;
   leading?: KerfUiContent;
   trailing?: KerfUiContent;
@@ -124,8 +125,9 @@ export interface TabBarItemProps {
    * name, shows `trailing` (for example a `LoadingSpinner`), and marks the
    * tab `aria-busy`. Unlike `placeholder` it stays selectable — the
    * application shows placeholder content in its panel until loading
-   * completes — while close and dragging stay disabled. Same pill geometry
-   * as the live tab, so swapping it in place does not shift the bar.
+   * completes. Close stays disabled. Pass `draggable` to enable reordering
+   * while pending. The pill keeps its live geometry, so swapping it in place
+   * does not shift the bar.
    * `placeholder` wins when both are set.
    */
   pending?: boolean;
@@ -181,15 +183,15 @@ export function TabBarItem({
   rootAttributes = {},
   slot,
 }: TabBarItemProps) {
-  // Both loading states disable close and dragging; a `placeholder` (unknown
-  // tab) is also unselectable and hides its name, while a `pending` (known,
-  // still opening) tab stays selectable so its panel can show placeholders.
+  // Both loading states disable close. A `placeholder` hides its name and
+  // disables selection and dragging. A named `pending` tab stays selectable
+  // and can reorder when the application opts in.
   const dormant = placeholder || pending;
   const unavailable = disabled || placeholder;
   const closeReason =
     closable && !dormant ? closeDisabledReason?.trim() || undefined : undefined;
   const closeUnavailable = disabled || dormant || closeReason !== undefined;
-  const canDrag = draggable && !disabled && !dormant;
+  const canDrag = draggable && !unavailable;
   const named = pending && !placeholder;
   const detail = placeholder ? undefined : description?.trim() || undefined;
   const accessibleDescription =
