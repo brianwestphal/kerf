@@ -54,6 +54,11 @@ scope chip or menu trigger. The field owns spacing and label wrapping. The
 field keeps the accessible name supplied by its label, and the accessory has
 its own name and activation behavior.
 
+On a `Switch`, a compact `labelAccessory` centers on the track without
+adding height between the label and its hint. The supporting text wraps in
+the label column alongside the command's overhang. Settings rows with
+`labelPlacement="start"` keep their tracks on the same trailing edge.
+
 ## Select
 
 Supply a visible `label`, or `ariaLabel` when the surrounding interface already

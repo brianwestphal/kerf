@@ -102,6 +102,20 @@ export function Switch({
       <span class="kui-switch__label">{label}</span>
     </label>
   );
+  const supportingText = (
+    <>
+      {hint === undefined ? null : (
+        <span class="kui-switch__hint" id={hintId} aria-hidden="true">
+          {hint}
+        </span>
+      )}
+      {hintDetail ? (
+        <em class="kui-switch__hint-detail" id={detailId} aria-hidden="true">
+          {hintDetail}
+        </em>
+      ) : null}
+    </>
+  );
   return (
     <div
       {...filterDataAttributes(rootAttributes, SWITCH_PROTECTED)}
@@ -115,20 +129,14 @@ export function Switch({
         <div class="kui-switch__label-line">
           {row}
           <div class="kui-switch__label-accessory">{labelAccessory}</div>
+          {supportingText}
         </div>
       ) : (
-        row
+        <>
+          {row}
+          {supportingText}
+        </>
       )}
-      {hint === undefined ? null : (
-        <span class="kui-switch__hint" id={hintId} aria-hidden="true">
-          {hint}
-        </span>
-      )}
-      {hintDetail ? (
-        <em class="kui-switch__hint-detail" id={detailId} aria-hidden="true">
-          {hintDetail}
-        </em>
-      ) : null}
     </div>
   );
 }

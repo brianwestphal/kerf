@@ -115,8 +115,12 @@
   grid-area: 1 / 2;
 }
 .kui-switch__label-accessory {
+  /* The visible command can overhang the track-height first line. */
+  display: flex;
+  block-size: var(--_kui-switch-height);
   grid-area: 1 / 3;
   min-inline-size: 0;
+  align-items: center;
 }
 .kui-switch[data-label-placement="start"] .kui-switch__label-line {
   grid-template-columns: minmax(0, 1fr) fit-content(60%) auto;
@@ -165,6 +169,16 @@
 .kui-switch__hint-detail {
   font-style: italic;
   overflow-wrap: anywhere;
+}
+.kui-switch__label-line > :is(.kui-switch__hint, .kui-switch__hint-detail) {
+  grid-column: 2;
+  padding-inline: 0;
+}
+.kui-switch[data-label-placement="start"]
+  .kui-switch__label-line
+  > :is(.kui-switch__hint, .kui-switch__hint-detail) {
+  grid-column: 1;
+  padding-inline: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .kui-switch__thumb {

@@ -6626,7 +6626,7 @@
           "border": "self",
           "padding": "none",
           "notes": [
-            "By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement=\"start\" aligns the label at the inline start and the track at the inline end. Both placements align the hint and optional quiet italic hintDetail under the label."
+            "By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement=\"start\" aligns the label at the inline start and the track at the inline end. Both placements align the hint and optional quiet italic hintDetail under the label. A labelAccessory centers on the track without adding height to the label line, and the supporting lines wrap clear of the accessory."
           ]
         }
       },

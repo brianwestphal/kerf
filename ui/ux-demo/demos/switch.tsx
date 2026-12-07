@@ -1,6 +1,10 @@
+import { Button } from '@kerfjs/ui/button';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
 import { List } from '@kerfjs/ui/list';
+import { LucideIcon } from '@kerfjs/ui/lucide-icon';
+import { PopupMenu } from '@kerfjs/ui/popup-menu';
 import { Switch } from '@kerfjs/ui/switch';
+import { Ellipsis } from 'lucide';
 
 import { switchLiveUpdates } from './state.js';
 
@@ -66,6 +70,42 @@ export function SwitchDemo() {
           hintDetail="Early design concept, available for limited testing while the settings flow is refined."
           action="switch-demo"
         />
+      </CatalogExample>
+      <CatalogExample label="Setting Commands" viewport={{ width: 'full' }}>
+        <List gap="m">
+          <Switch
+            label="Group Tickets"
+            labelPlacement="start"
+            hint="Keep related tickets together as they arrive."
+            action="switch-demo"
+          />
+          <Switch
+            label="Review Rules"
+            labelPlacement="start"
+            hint="Review matching tickets before the rules run."
+            labelAccessory={
+              <PopupMenu
+                label="Rule Actions"
+                icon={<LucideIcon icon={Ellipsis} name="ellipsis" />}
+                caret={false}
+                size="compact"
+                items={[{ label: 'Inspect Rule', action: 'log-more' }]}
+              />
+            }
+            action="switch-demo"
+          />
+          <Switch
+            label="Remember Disk"
+            labelPlacement="start"
+            hint="Keep this disk listed when it is disconnected."
+            labelAccessory={
+              <Button size="compact" emphasis="secondary" action="log-more">
+                Forget
+              </Button>
+            }
+            action="switch-demo"
+          />
+        </List>
       </CatalogExample>
     </CatalogExampleStack>
   );

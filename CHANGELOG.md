@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Trailing Switch accessories align with the track (KF-X0ZDR2).** Compact commands no longer enlarge the label line or push the hint down.
+
 - **ListHeader title actions align with list content (KF-3S0215).** A title action starts its label on the same column as passive headings and list rows.
 
 - **Expanded SearchField respects `disabled` changes (KF-2E7BPX).** The retained editor and token buttons stop accepting edits while disabled. Re-enabling keeps the query, tokens, and existing focus destination.

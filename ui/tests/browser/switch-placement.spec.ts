@@ -137,3 +137,82 @@ test('a trailing switch keeps its native label, description, keyboard action and
   await expect(managed).toBeDisabled();
   await expect(managed).toBeChecked();
 });
+
+test('settings commands center on the track without opening the label-to-hint gap', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('/?component=switch');
+  const region = page.getByRole('region', {
+    name: 'Setting Commands',
+    exact: true,
+  });
+  const menu = region.getByRole('button', { name: 'Rule Actions' });
+  const forget = region.getByRole('button', { name: 'Forget' });
+  const geometry = () =>
+    region.evaluate((element) =>
+      [...element.querySelectorAll('.kui-switch')].map((root) => {
+        const rect = (part: string) =>
+          root.querySelector(part)!.getBoundingClientRect();
+        const track = rect('.kui-switch__track');
+        const label = rect('.kui-switch__label');
+        const hint = rect('.kui-switch__hint');
+        const button = root.querySelector('button')?.getBoundingClientRect();
+        const rtl = window.getComputedStyle(root).direction === 'rtl';
+        return {
+          trackEnd: rtl ? track.left : track.right,
+          hintGap: hint.top - label.bottom,
+          centerOffset: button
+            ? button.top + button.height / 2 - (track.top + track.height / 2)
+            : 0,
+          separatesHint: button
+            ? rtl
+              ? hint.left >= button.right
+              : hint.right <= button.left
+            : true,
+        };
+      }),
+    );
+  for (const [width, colorScheme] of [
+    [1100, 'light'],
+    [320, 'dark'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme });
+    for (const direction of ['ltr', 'rtl']) {
+      await region.evaluate(
+        (el, dir) => el.setAttribute('dir', dir),
+        direction,
+      );
+      const [plain, ...withCommand] = await geometry();
+      for (const command of withCommand) {
+        expect(command.trackEnd).toBeCloseTo(plain!.trackEnd, 0);
+        expect(command.hintGap).toBeCloseTo(plain!.hintGap, 0);
+        expect(command.centerOffset).toBeCloseTo(0, 0);
+        expect(command.separatesHint).toBe(true);
+      }
+      if (browserName === 'chromium' && direction === 'ltr')
+        await region.screenshot({
+          path: info.outputPath(
+            `kf-x0zdr2-commands-${width}-${colorScheme}.png`,
+          ),
+          animations: 'disabled',
+        });
+    }
+  }
+  const review = region.getByRole('switch', { name: 'Review Rules' });
+  const remember = region.getByRole('switch', { name: 'Remember Disk' });
+  await menu.click();
+  await expect(
+    page.getByRole('menuitem', { name: 'Inspect Rule' }),
+  ).toBeVisible();
+  await expect(review).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await forget.click();
+  await expect(page.locator('.catalog-log')).toHaveText(
+    'More actions requested',
+  );
+  await expect(remember).not.toBeChecked();
+});

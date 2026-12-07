@@ -57,7 +57,7 @@ No wiring helper.
 
 Margin: none · border: self · padding: none (layout role: controls). `self` means the component already owns it — do not add wrapper padding, margin, or borders around it.
 
-- By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement="start" aligns the label at the inline start and the track at the inline end. Both placements align the hint and optional quiet italic hintDetail under the label.
+- By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement="start" aligns the label at the inline start and the track at the inline end. Both placements align the hint and optional quiet italic hintDetail under the label. A labelAccessory centers on the track without adding height to the label line, and the supporting lines wrap clear of the accessory.
 
 ## Accessibility
 
