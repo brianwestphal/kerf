@@ -257,7 +257,9 @@ test('snap end room stops at the padded last tab without a false overflow edge',
         { dir, padding },
       );
       expect(Math.abs(end.remaining)).toBeLessThanOrEqual(1);
-      expect(Math.abs(end.paddingDelta)).toBeLessThanOrEqual(1);
+      // Scroll extents are integer CSS pixels while the tab bounds and
+      // percentage padding can be fractional.
+      expect(Math.abs(end.paddingDelta)).toBeLessThanOrEqual(1.5);
       if (browserName === 'chromium' && padding === '4px')
         await bar.screenshot({
           path: testInfo.outputPath(`tab-bar-padded-end-${dir}.png`),
