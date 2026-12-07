@@ -492,6 +492,10 @@ for (const width of [1280, 390]) {
         const detailText =
           detailElement.querySelector<HTMLElement>(':scope > span')!;
         const detail = detailElement.getBoundingClientRect();
+        range.selectNodeContents(detailText);
+        const detailLines = new Set(
+          [...range.getClientRects()].map((line) => Math.round(line.top)),
+        );
         return {
           titleLineCount: titleLineTops.size,
           badgeGap: Math.round(badge.left - lastLine.right),
@@ -503,7 +507,8 @@ for (const width of [1280, 390]) {
           detailLeftOffset: Math.round(detail.left - copy.left),
           detailWidth: Math.round(detail.width),
           copyWidth: Math.round(copy.width),
-          detailTruncated: detailText.scrollWidth > detailText.clientWidth,
+          detailLineCount: detailLines.size,
+          detailOverflows: detailText.scrollWidth > detailText.clientWidth,
         };
       });
     // The badge follows the title's last word by one item gap, on that line,
@@ -515,14 +520,15 @@ for (const width of [1280, 390]) {
     // The title wraps only when it cannot fit the copy column on its own.
     expect(layout.titleLineCount).toBe(width === 1280 ? 1 : 2);
     // Too long to sit beside the title, the detail takes its own line from
-    // the copy's start instead of truncating in the space the title left: it
-    // shows whole when it fits the copy width, and otherwise truncates at
-    // that full width.
+    // the copy's start and wraps across the full width as needed.
     expect(layout.detailTop).toBeGreaterThanOrEqual(layout.lastLineBottom - 1);
     expect(layout.detailLeftOffset).toBe(0);
-    expect(layout.detailTruncated).toBe(width !== 1280);
-    if (layout.detailTruncated) {
+    expect(layout.detailOverflows).toBe(false);
+    if (width === 390) {
+      expect(layout.detailLineCount).toBeGreaterThan(1);
       expect(layout.detailWidth).toBe(layout.copyWidth);
+    } else {
+      expect(layout.detailLineCount).toBe(1);
     }
   });
 }

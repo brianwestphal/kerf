@@ -206,12 +206,13 @@
 /* The copy is inline flow, not flex: a wrapping title lays out as text, so the
    badge follows the title's last word instead of the right edge of a
    flex-shrunk title box, and the detail stays beside them only while it fits
-   whole. Otherwise it moves to its own line and truncates at the full copy
+   whole. Otherwise it moves to its own line and wraps at the full copy
    width. Flex shrank the title and detail together, which left a gap before
    the badge and cut the detail early. Each item's trailing margin is the item
    gap, so no margin lands at the start of a wrapped line. */
 .kui-state-banner__copy {
   min-width: 0;
+  overflow-wrap: anywhere;
   /* The copy's minimum readable width before a trailing action wraps below
      it; the copy grows to fill whatever its line leaves. */
   flex: 1 1 remify(192px);
@@ -235,14 +236,6 @@
   > .kui-state-banner__copy
   > .kui-state-banner__detail {
   flex-basis: 100%;
-  white-space: normal;
-}
-.kui-state-banner[data-copy-layout="stacked"]
-  > .kui-state-banner__copy
-  > .kui-state-banner__detail
-  > span {
-  overflow: visible;
-  text-overflow: clip;
 }
 /* `below` always gives the action its own end-aligned trailing row. */
 .kui-state-banner[data-action-placement="below"] > .kui-state-banner__action {
@@ -252,24 +245,17 @@
   margin-inline-end: var(--kui-layout-item-gap, remify(8px));
   font-size: var(--kui-font-xs);
 }
-/* The clip lives on an inner span, not on the detail itself. WebKit still
-   applies the CSS 2.1 rule that an inline-block whose overflow is not
-   `visible` takes its baseline from its bottom margin edge, so a clipped
-   inline-block detail rose off the title's baseline there and pushed the
-   title and badge down. An inline flex container's baseline is its first
-   item's text baseline in every engine, whatever that item's overflow. */
+/* Inline flex keeps the detail on the title's baseline while it fits. It
+   moves as a unit before its text wraps across the full copy column. */
 .kui-state-banner__detail {
   display: inline-flex;
   max-width: 100%;
   color: var(--_kui-state-banner-detail);
   font-size: var(--kui-font-2xs);
   vertical-align: baseline;
-  white-space: nowrap;
 }
 .kui-state-banner__detail > span {
   min-width: 0;
-  overflow: clip;
-  text-overflow: ellipsis;
 }
 /* A horizontal list of controls (Buttons, a spinner, a Row of them),
    content-sized and end-aligned on whichever line it lands. On its own line

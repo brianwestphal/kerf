@@ -1,16 +1,88 @@
 import { expect, test } from '@playwright/test';
 
+import { StateBanner, type StateBannerTone } from '../../dist/state-banner.js';
+
+test('unbroken titles and paths wrap in both StateBanner copy layouts', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/?component=state-banner');
+  const tones: StateBannerTone[] = [
+    'neutral',
+    'info',
+    'pop',
+    'success',
+    'warning',
+    'danger',
+  ];
+  const banners = (['inline', 'stacked'] as const)
+    .flatMap((copyLayout) =>
+      tones.map((tone) =>
+        StateBanner({
+          title: 'ImportFailedBecauseTheArchiveCouldNotBeRead'.repeat(2),
+          detail:
+            '/workspace/imports/' +
+            'UnreadableArchiveDirectory'.repeat(3) +
+            '/archive.zip',
+          copyLayout,
+          tone,
+        }).toString(),
+      ),
+    )
+    .join('');
+  const fixture = page.locator('[data-demo="state-banner"]');
+  await fixture.evaluate((node, html) => {
+    node.innerHTML = html;
+  }, banners);
+  for (const dir of ['ltr', 'rtl']) {
+    await fixture.evaluate(
+      (node, value) => node.setAttribute('dir', value),
+      dir,
+    );
+    const geometry = await fixture
+      .locator('.kui-state-banner__copy')
+      .evaluateAll((copies) =>
+        copies.flatMap((copy) => {
+          const box = copy.getBoundingClientRect();
+          return [
+            ...copy.querySelectorAll(
+              'strong, .kui-state-banner__detail > span',
+            ),
+          ].map((text) => {
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const lines = [...range.getClientRects()];
+            return {
+              fits: lines.every(
+                (line) =>
+                  line.left >= box.left - 1 && line.right <= box.right + 1,
+              ),
+              wraps: new Set(lines.map((line) => line.top)).size > 1,
+            };
+          });
+        }),
+      );
+    expect(geometry).toHaveLength(24);
+    expect(geometry.every(({ fits, wraps }) => fits && wraps)).toBe(true);
+    if (browserName === 'chromium')
+      await fixture
+        .locator('[data-copy-layout="stacked"][data-tone="danger"]')
+        .screenshot({
+          path: testInfo.outputPath(`state-banner-path-390-${dir}.png`),
+          animations: 'disabled',
+        });
+  }
+});
+
 /**
  * A StateBanner's title, badge, and detail sit on one text line, so the title
  * and detail must share a baseline, and the copy, icon, and action must share
  * the banner's vertical center.
  *
- * The detail truncates, and WebKit takes the baseline of an inline-block
- * whose overflow is not `visible` from its bottom margin edge: a clipped
- * inline-block detail rose about 2px off the title's baseline there and
- * pushed the title and badge down, which read as misaligned contents. The
- * other engines use the text baseline, so this must run in WebKit to guard
- * the regression.
+ * WebKit used to take the baseline of a clipped inline-block detail from
+ * its bottom margin edge. This moved the detail about 2px above the title's
+ * baseline. The inline flex detail keeps the text baselines aligned.
  *
  * Baselines are read from zero-size inline-block probes: an empty
  * inline-block's bottom edge sits exactly on its line's baseline. The spec
