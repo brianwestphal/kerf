@@ -29,6 +29,16 @@ export function TabsDemo() {
           />
         </TabBar>
       </CatalogExample>
+      <CatalogExample label="Close Disabled" align="none">
+        <TabBar id="tab-bar-item-close-disabled" label="Read-Only Session">
+          <TabBarItem
+            id="shared-terminal"
+            name="Shared Terminal"
+            selected
+            closeDisabledReason="This session is read-only."
+          />
+        </TabBar>
+      </CatalogExample>
       <CatalogExample label="Compact and Segmented" align="none">
         <TabBar
           id="tab-bar-item-compact"

@@ -1869,6 +1869,8 @@ interface TabBarItemProps {
     dropTarget?: boolean;
     /** Show the tab's close button (default `true`); `false` makes a fixed tab. */
     closable?: boolean;
+    /** Keep close mounted but unavailable, with this explanation on the close control and tab. */
+    closeDisabledReason?: string;
     draggable?: boolean;
     leading?: KerfUiContent;
     trailing?: KerfUiContent;
@@ -1920,7 +1922,7 @@ interface TabBarItemProps {
     /** Native named-slot assignment when composed inside a web component. */
     slot?: string;
 }
-declare function TabBarItem({ id, name, description, selected, disabled, tabId, panelId, attention, dropTarget, closable, draggable, leading, trailing, presentation, size, labelMaxWidth, nameOverflow, nameTruncate, nameTruncateKeep, nameTruncatePriority, closeIcon, selectAction, closeAction, className, placeholder, pending, rootAttributes, slot, }: TabBarItemProps): SafeHtml;
+declare function TabBarItem({ id, name, description, selected, disabled, tabId, panelId, attention, dropTarget, closable, closeDisabledReason, draggable, leading, trailing, presentation, size, labelMaxWidth, nameOverflow, nameTruncate, nameTruncateKeep, nameTruncatePriority, closeIcon, selectAction, closeAction, className, placeholder, pending, rootAttributes, slot, }: TabBarItemProps): SafeHtml;
 
 export { TabBarItem, type TabBarItemNameOverflow, type TabBarItemNameTruncate, type TabBarItemNameTruncateKeep, type TabBarItemNameTruncatePriority, type TabBarItemPresentation, type TabBarItemProps, type TabBarItemSize };
 ```

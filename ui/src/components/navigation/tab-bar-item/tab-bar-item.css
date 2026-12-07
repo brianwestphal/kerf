@@ -598,8 +598,14 @@
   flex: none;
   place-items: center;
 }
-.kui-tab-bar-item__close:hover {
+.kui-tab-bar-item__close:enabled:hover {
   color: var(--kui-color-text);
+}
+.kui-tab-bar-item__close[aria-disabled="true"] {
+  cursor: default;
+}
+.kui-tab-bar-item__close[aria-disabled="true"] .kui-tab-bar-item__close-icon {
+  opacity: 0.55;
 }
 /* A dormant tab keeps its close button's space, so it matches the live tab's
    geometry, but never shows a control it has disabled. */

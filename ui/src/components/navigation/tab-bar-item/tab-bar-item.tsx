@@ -80,6 +80,8 @@ export interface TabBarItemProps {
   dropTarget?: boolean;
   /** Show the tab's close button (default `true`); `false` makes a fixed tab. */
   closable?: boolean;
+  /** Keep close mounted but unavailable, with this explanation on the close control and tab. */
+  closeDisabledReason?: string;
   draggable?: boolean;
   leading?: KerfUiContent;
   trailing?: KerfUiContent;
@@ -159,6 +161,7 @@ export function TabBarItem({
   attention = false,
   dropTarget = false,
   closable = true,
+  closeDisabledReason,
   draggable = false,
   leading,
   trailing,
@@ -183,9 +186,16 @@ export function TabBarItem({
   // still opening) tab stays selectable so its panel can show placeholders.
   const dormant = placeholder || pending;
   const unavailable = disabled || placeholder;
-  const closeUnavailable = disabled || dormant;
+  const closeReason =
+    closable && !dormant ? closeDisabledReason?.trim() || undefined : undefined;
+  const closeUnavailable = disabled || dormant || closeReason !== undefined;
+  const canDrag = draggable && !disabled && !dormant;
   const named = pending && !placeholder;
   const detail = placeholder ? undefined : description?.trim() || undefined;
+  const accessibleDescription =
+    detail && closeReason
+      ? `${detail}\n${closeReason}`
+      : (detail ?? closeReason);
   // A named, ellipsizing tab gives up width before its strip scrolls: the
   // label sizes itself from this copy of the name (hidden CSS generated
   // content) so its minimum is a few characters, not the whole name.
@@ -214,9 +224,7 @@ export function TabBarItem({
   const truncate = shrinkable ? nameTruncate : 'end';
   const keyshortcuts = [
     closable && !closeUnavailable ? 'Delete Backspace' : '',
-    draggable && !closeUnavailable
-      ? 'Alt+Shift+ArrowLeft Alt+Shift+ArrowRight'
-      : '',
+    canDrag ? 'Alt+Shift+ArrowLeft Alt+Shift+ArrowRight' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -245,7 +253,7 @@ export function TabBarItem({
       data-placeholder={placeholder ? 'true' : undefined}
       data-pending={named ? 'true' : undefined}
       data-disabled={disabled ? 'true' : undefined}
-      draggable={closeUnavailable ? 'false' : draggable ? 'true' : 'false'}
+      draggable={canDrag ? 'true' : 'false'}
       aria-busy={dormant ? 'true' : undefined}
       style={
         labelMaxWidth === undefined
@@ -262,8 +270,10 @@ export function TabBarItem({
           data-action={closeUnavailable ? undefined : closeAction}
           data-tab-id={id}
           disabled={closeUnavailable || undefined}
+          aria-disabled={closeReason ? 'true' : undefined}
           aria-label={`Close ${name}`}
-          title={`Close ${name}`}
+          aria-description={closeReason}
+          title={closeReason ?? `Close ${name}`}
         >
           <span class="kui-tab-bar-item__close-icon" aria-hidden="true">
             {closeIcon ?? <CloseIcon />}
@@ -282,7 +292,7 @@ export function TabBarItem({
             ? name
             : undefined
         }
-        aria-description={detail}
+        aria-description={accessibleDescription}
         aria-keyshortcuts={keyshortcuts || undefined}
         data-action={unavailable ? undefined : selectAction}
         data-tab-id={id}

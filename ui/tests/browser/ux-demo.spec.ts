@@ -6075,7 +6075,7 @@ test('catalog supports its stateful controls', async ({
   );
   await expect(
     page.locator('[data-demo="tabs"] [data-catalog-example]'),
-  ).toHaveCount(7);
+  ).toHaveCount(8);
   if (browserName === 'chromium')
     await page
       .locator('[data-demo="tabs"]')
@@ -8700,10 +8700,10 @@ test('separates focused TabBarItem and TabBar specimens from the application-tab
   await page.setViewportSize({ width: 1100, height: 760 });
   await page.goto('/?component=tabs');
   const tabBarItems = page.locator('[data-demo="tabs"]');
-  await expect(tabBarItems.locator('[data-catalog-example]')).toHaveCount(7);
+  await expect(tabBarItems.locator('[data-catalog-example]')).toHaveCount(8);
   await expect(
     tabBarItems.locator('[data-component="tab-bar-item"]'),
-  ).toHaveCount(13);
+  ).toHaveCount(14);
   await expect(
     tabBarItems
       .getByRole('tablist', { name: 'Mixed Project Tabs' })

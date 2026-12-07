@@ -58,6 +58,52 @@ afterEach(() => {
 });
 
 describe('TabBar wiring', () => {
+  it('exposes the disabled close reason and skips close shortcuts without disabling reorder', () => {
+    const root = bar();
+    const strip = root.querySelector('[data-kui-tab-list]')!;
+    strip.firstElementChild!.outerHTML = String(
+      TabBarItem({
+        id: 'one',
+        name: 'One',
+        description: 'Workspace',
+        closeDisabledReason: ' Read-only access. ',
+        draggable: true,
+      }),
+    );
+    const tab = strip.firstElementChild!;
+    const button = tab.querySelector<HTMLButtonElement>('[role="tab"]')!;
+    const close = tab.querySelector<HTMLButtonElement>(
+      '.kui-tab-bar-item__close',
+    )!;
+    expect(close.disabled).toBe(true);
+    expect(close.getAttribute('aria-disabled')).toBe('true');
+    expect(close.getAttribute('aria-description')).toBe('Read-only access.');
+    expect(close.title).toBe('Read-only access.');
+    expect(close.hasAttribute('data-action')).toBe(false);
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-description')).toBe(
+      'Workspace\nRead-only access.',
+    );
+    expect(button.getAttribute('aria-keyshortcuts')).toBe(
+      'Alt+Shift+ArrowLeft Alt+Shift+ArrowRight',
+    );
+    expect(tab.getAttribute('draggable')).toBe('true');
+
+    const stop = wireTabBars(root, { onReorder: vi.fn() });
+    const click = vi.spyOn(close, 'click');
+    for (const key of ['Delete', 'Backspace']) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+      });
+      button.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(click).not.toHaveBeenCalled();
+    stop();
+  });
+
   it('reorders immutably before and after and leaves invalid requests unchanged', () => {
     const items = ['one', 'two', 'three'];
     expect(

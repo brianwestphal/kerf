@@ -543,6 +543,12 @@ routing, and persistence. On `onReorder`, synchronously render the reported
 order so the helper can restore focus to the moved tab. Pair tabs with
 `tabpanel` elements and keep exactly one selected tab at `tabindex="0"`.
 
+Use `TabBarItem closeDisabledReason` to keep the close affordance in place
+when closing is temporarily unavailable. The reason is the close button's
+tooltip and accessible description. It is also announced from the tab's
+keyboard focus. Delete and Backspace do not request a close while the reason
+is set. Use `closable={false}` for a permanently fixed tab.
+
 ## SegmentedControl
 
 `SegmentedControl` labels its native-button group and projects the controlled

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 480300,
-  "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 480241,
+  "totalJavaScriptGzip": 480400,
+  "measuredLargestJavaScriptGzip": 164546,
+  "measuredTotalJavaScriptGzip": 480375,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8243,6 +8243,22 @@
         "measuredTotalJavaScriptGzip": 480241,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 480300
+      }
+    },
+    {
+      "at": "2026-12-07T23:45:50.727Z",
+      "reason": "Show unavailable close actions with their explanation",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 480241,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480300
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 480375,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480400
       }
     }
   ]

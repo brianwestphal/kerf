@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Disabled TabBarItem close controls (KF-M6YVD5).** Pass `closeDisabledReason` to keep the close affordance in place, explain its unavailable state, and prevent pointer and keyboard closure.
+
 - **Reorderable settings rows (KF-WYGJVF).** Set `draggable` and `itemId` on a FramedListRow to reorder it by pointer or keyboard while its switches and commands stay operable.
 
 - **Pill-shaped TextField (KF-ZX3DK7).** Pass `shape="pill"` to round the ends of a single-line field and its focus ring. It works with the compact size and native search inputs.

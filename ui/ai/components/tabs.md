@@ -34,6 +34,7 @@ Exact prop names and types: [`@kerfjs/ui/tab-bar-item`](../public-api-signatures
 
 - selected
 - closable
+- close disabled with an explanation
 - draggable
 - leading
 - trailing
@@ -79,6 +80,7 @@ Margin: none · border: self · padding: self (layout role: navigation). `self` 
 - Compose in a tablist and pair with an application-owned tabpanel using tabId on the tab button and panelId for aria-controls; the panel uses role=tabpanel and aria-labelledby=tabId.
 - Use description for the optional second line. The full name remains the accessible name, and the full description is exposed separately, including with icon-only presentation.
 - Use disabled for a known named tab that cannot be selected, focused, closed, or reordered; placeholder and pending keep their distinct loading semantics.
+- Use closeDisabledReason when only closing is unavailable. The close button keeps its space and exposes the explanation in its title and accessible description, including on the tab's keyboard focus.
 - Keep closeIcon decorative and free of interactive descendants; the owning close button supplies its accessible name and interaction.
 - Use rootAttributes only for application data-\* metadata; component-owned identity, state, action, and role semantics are protected at runtime.
 

@@ -725,7 +725,7 @@ export function wireTabBars(
       );
       if (!close) return;
       keyboardEvent.preventDefault();
-      close.click();
+      if (!close.disabled) close.click();
       return;
     }
     const tabs = tabsIn(bar);
