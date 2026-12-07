@@ -75,7 +75,7 @@ const truncated = (tab: Geometry['tabs'][number]) =>
   tab.nameScrollWidth > tab.nameWidth;
 /** At its floor: the name is no wider than the floor, or is short and whole. */
 const atFloor = (tab: Geometry['tabs'][number]) =>
-  tab.nameWidth <= FLOOR_PX + 1 || !truncated(tab);
+  tab.nameWidth <= Math.min(tab.textWidth, FLOOR_PX) + 1;
 
 const open = async (page: Page, id: string) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -199,6 +199,41 @@ test('many tabs ellipsize before the strip scrolls; short names never widen', as
   // Wide again: unchanged.
   await setBarWidth(bar, barWidth);
   expect(await geometry(bar)).toEqual(wide);
+});
+
+test('an intrinsic strip preserves a visible name beside an ellipsizing tab', async ({
+  page,
+}) => {
+  await page.goto('/?component=tabs');
+  const bar = page.getByRole('navigation', { name: 'Mixed Project Tabs' });
+  const renderTabs = (nameOverflow?: 'visible') =>
+    String(
+      TabBarItem({
+        id: 'project',
+        name: 'Project tab',
+        selected: true,
+        nameOverflow,
+      }),
+    ) + String(TabBarItem({ id: 'terminal', name: 'Terminal tab' }));
+  const render = (nameOverflow?: 'visible') =>
+    bar.getByRole('tablist').evaluate((strip, markup) => {
+      strip.innerHTML = markup;
+    }, renderTabs(nameOverflow));
+
+  await render('visible');
+  await setBarWidth(bar, 650);
+  const wide = await geometry(bar);
+  const narrowWidth = Math.ceil(wide.tabs[0]!.width) + 30;
+  await setBarWidth(bar, narrowWidth);
+  const mixed = await geometry(bar);
+  expect(mixed.stripOverflow).toBe(true);
+  expect(mixed.tabs[0]!.nameWidth).toBe(wide.tabs[0]!.nameWidth);
+  expect(atFloor(mixed.tabs[1]!)).toBe(true);
+
+  await render();
+  const ellipsizing = await geometry(bar);
+  expect(ellipsizing.stripOverflow).toBe(true);
+  expect(ellipsizing.tabs.every(atFloor)).toBe(true);
 });
 
 // KF-SDNA0Z: start and middle ellipses keep a name's distinguishing tail
