@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 480500,
-  "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 480453,
+  "totalJavaScriptGzip": 481100,
+  "measuredLargestJavaScriptGzip": 164544,
+  "measuredTotalJavaScriptGzip": 481016,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8275,6 +8275,22 @@
         "measuredTotalJavaScriptGzip": 480453,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 480500
+      }
+    },
+    {
+      "at": "2026-12-07T23:50:35.823Z",
+      "reason": "Add quiet icon-only SplitButton toggles and a destination menu example",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 480453,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480500
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 481016,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 481100
       }
     }
   ]

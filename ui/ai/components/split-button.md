@@ -4,13 +4,14 @@
 
 `@kerfjs/ui:split-button` · Kerf UI · component · Controls
 
-A primary action with an attached options trigger on one loud semantic fill.
+A joined action or toggle and an attached options trigger, with filled, outlined, or plain emphasis.
 
 ## When to use
 
-Render a prominent primary action plus an options trigger (provider, model, target) as one control with a semantic tone, full-width sizing, a rounded or pill shape, a busy presentation, and native aria-expanded on the trigger, outside any Toolbar.
+Render an action or toggle plus an options trigger as one joined control, with native button semantics and app-owned menu state.
 
 - A prominent primary action has a closely related set of options chosen from an attached trigger, such as Drive with a provider menu or Deploy with targets.
+- A quiet toggle selects whether to apply the option chosen from its own menu, such as a new ticket destination.
 
 **Not when:**
 
@@ -36,6 +37,9 @@ Exact prop names and types: [`@kerfjs/ui/split-button`](../public-api-signatures
 **Variants (configure, do not restyle):**
 
 - brand, neutral, success, warning, or danger tone
+- filled primary, outlined secondary, or borderless plain emphasis
+- visible primary label or named icon-only primary
+- controlled pressed state on the primary half
 - content width or fill
 - rounded or pill shape
 - busy
@@ -51,7 +55,7 @@ Exact prop names and types: [`@kerfjs/ui/split-button`](../public-api-signatures
 
 ## State and wiring
 
-**The app owns:** the primary and options actions; the options menu and its open state; the running state, tone switch, and copy.
+**The app owns:** the primary and options actions; the options menu and its open state; the primary toggle state; the running state, tone switch, and copy.
 
 No wiring helper.
 
@@ -61,7 +65,7 @@ Margin: none · border: self · padding: self (layout role: controls). `self` me
 
 ## Accessibility
 
-- Both halves are native buttons in a group; the options trigger exposes aria-haspopup, aria-expanded, and optional aria-controls, and needs optionsLabel. busy sets aria-busy on the primary.
+- Both halves are native buttons in a group. Supply icon and accessibleLabel when the primary has no visible label. pressed sets aria-pressed and busy sets aria-busy on the primary only. The options trigger needs optionsLabel and exposes aria-haspopup, aria-expanded, and optional aria-controls.
 - Each half draws the focus ring 1px outside its box; with focusRingInset it is drawn inside, two-tone with a surface-colored line inside the ring color, so it keeps 3:1 contrast on every loud fill.
 
 The component renders controls inside it, so it cannot sit in the zones of a component whose root is a control or link. (`KUI-V014`)
@@ -70,11 +74,11 @@ The component renders controls inside it, so it cannot sit in the zones of a com
 
 The component owns its own styles. Configure it through its props and variants; do not override its internals.
 
-Public class hooks (select for layout placement only, never to change the component's look): `kui-split-button`, `kui-split-button__options`, `kui-split-button__icon`, `kui-split-button__label`.
+Public class hooks (select for layout placement only, never to change the component's look): `kui-split-button`, `kui-split-button__primary`, `kui-split-button__options`, `kui-split-button__icon`, `kui-split-button__label`.
 
-Never put `kui-split-button`, `kui-split-button__options`, `kui-split-button__icon`, `kui-split-button__label` on an element you write; render `SplitButton` instead (`KUI-L103`).
+Never put `kui-split-button`, `kui-split-button__primary`, `kui-split-button__options`, `kui-split-button__icon`, `kui-split-button__label` on an element you write; render `SplitButton` instead (`KUI-L103`).
 
-Public tokens it reads: `--kui-color-brand-fill-loud`, `--kui-color-brand-on-loud`, `--kui-color-neutral-fill-loud`, `--kui-color-neutral-on-loud`, `--kui-color-success-fill-loud`, `--kui-color-success-on-loud`, `--kui-color-warning-fill-loud`, `--kui-color-warning-on-loud`, `--kui-color-danger-fill-loud`, `--kui-color-danger-on-loud`, `--kui-focus-ring`, `--kui-font-weight-semibold`, `--kui-layout-pill-radius`, `--kui-layout-rounded-radius`, `--kui-space-s`, `--kui-space-xs`. Set a token only where its public contract allows; prefer a prop.
+Public tokens it reads: `--kui-color-brand-fill-loud`, `--kui-color-brand-on-loud`, `--kui-color-brand-fill-quiet`, `--kui-color-brand-on-quiet`, `--kui-color-brand-border-loud`, `--kui-color-neutral-fill-loud`, `--kui-color-neutral-on-loud`, `--kui-color-neutral-fill-quiet`, `--kui-color-neutral-on-quiet`, `--kui-color-neutral-border-loud`, `--kui-color-success-fill-loud`, `--kui-color-success-on-loud`, `--kui-color-success-fill-quiet`, `--kui-color-success-on-fill`, `--kui-color-success-border-loud`, `--kui-color-warning-fill-loud`, `--kui-color-warning-on-loud`, `--kui-color-warning-fill-quiet`, `--kui-color-warning-on-fill`, `--kui-color-warning-border-loud`, `--kui-color-danger-fill-loud`, `--kui-color-danger-on-loud`, `--kui-color-danger-fill-quiet`, `--kui-color-danger-on-quiet`, `--kui-color-danger-border-loud`, `--kui-focus-ring`, `--kui-font-weight-semibold`, `--kui-layout-pill-radius`, `--kui-layout-rounded-radius`, `--kui-space-s`, `--kui-space-xs`. Set a token only where its public contract allows; prefer a prop.
 
 Everything else is internal: `kerf-ui-analyze` reports private or unknown `.kui-*` selectors (`KUI-L001`, `KUI-L010`), unknown or private tokens (`KUI-L002`, `KUI-L012`), and any application rule that restyles the component, forced dimensions included (`KUI-L019`).
 

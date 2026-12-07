@@ -1,11 +1,15 @@
-/* One loud semantic fill split into a primary half and a narrow options
-   trigger, with a hairline divider in the foreground color. Both halves are
-   native buttons on the shared fill; each brightens on its own hover. The
-   outer corners take the shared control radius, or full round ends as a
-   pill; the divider seam between the halves stays square. */
+/* Joined action and options buttons share their tone and outer radius.
+   Each half handles its own hover, focus, and disabled state. */
 .kui-split-button {
   --_kui-split-button-fill: var(--kui-color-brand-fill-loud);
   --_kui-split-button-on: var(--kui-color-brand-on-loud);
+  --_kui-split-button-quiet: var(--kui-color-brand-fill-quiet);
+  --_kui-split-button-brand-on-quiet: light-dark(
+    oklch(from var(--kui-color-brand-on-quiet) min(l, 0.38) c h),
+    var(--kui-color-brand-on-quiet)
+  );
+  --_kui-split-button-on-quiet: var(--_kui-split-button-brand-on-quiet);
+  --_kui-split-button-outline: var(--kui-color-brand-border-loud);
   --_kui-split-button-radius: var(
     --kui-layout-rounded-radius,
     calc(1px + remify(11px))
@@ -30,21 +34,42 @@
 .kui-split-button[data-tone="neutral"] {
   --_kui-split-button-fill: var(--kui-color-neutral-fill-loud);
   --_kui-split-button-on: var(--kui-color-neutral-on-loud);
+  --_kui-split-button-quiet: var(--kui-color-neutral-fill-quiet);
+  --_kui-split-button-on-quiet: var(--kui-color-neutral-on-quiet);
+  --_kui-split-button-outline: var(--kui-color-neutral-border-loud);
 }
 
 .kui-split-button[data-tone="success"] {
   --_kui-split-button-fill: var(--kui-color-success-fill-loud);
   --_kui-split-button-on: var(--kui-color-success-on-loud);
+  --_kui-split-button-quiet: var(--kui-color-success-fill-quiet);
+  --_kui-split-button-on-quiet: var(--kui-color-success-on-fill);
+  --_kui-split-button-outline: var(--kui-color-success-border-loud);
 }
 
 .kui-split-button[data-tone="warning"] {
   --_kui-split-button-fill: var(--kui-color-warning-fill-loud);
   --_kui-split-button-on: var(--kui-color-warning-on-loud);
+  --_kui-split-button-quiet: var(--kui-color-warning-fill-quiet);
+  --_kui-split-button-on-quiet: var(--kui-color-warning-on-fill);
+  --_kui-split-button-outline: var(--kui-color-warning-border-loud);
 }
 
 .kui-split-button[data-tone="danger"] {
   --_kui-split-button-fill: var(--kui-color-danger-fill-loud);
   --_kui-split-button-on: var(--kui-color-danger-on-loud);
+  --_kui-split-button-quiet: var(--kui-color-danger-fill-quiet);
+  --_kui-split-button-on-quiet: var(--kui-color-danger-on-quiet);
+  --_kui-split-button-outline: var(--kui-color-danger-border-loud);
+}
+
+.kui-split-button[data-emphasis] {
+  color: var(--_kui-split-button-on-quiet);
+  background: transparent;
+}
+
+.kui-split-button[data-icon-only] {
+  grid-template-columns: remify(44px) remify(40px);
 }
 
 .kui-split-button[data-fill="true"] {
@@ -65,6 +90,7 @@
   appearance: none;
   color: inherit;
   background: transparent;
+  box-shadow: var(--_kui-split-button-pressed-ring, none);
   cursor: pointer;
   align-items: center;
   justify-content: center;
@@ -80,6 +106,76 @@
 
 .kui-split-button > button:hover:not(:disabled) {
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.kui-split-button[data-icon-only] > .kui-split-button__primary {
+  padding-inline: 0;
+}
+
+.kui-split-button[data-emphasis] > .kui-split-button__primary {
+  border: 1px solid transparent;
+}
+
+.kui-split-button[data-emphasis] > button:hover:not(:disabled) {
+  background: var(--_kui-split-button-quiet);
+}
+
+.kui-split-button[data-emphasis="secondary"] > button {
+  border: 1px solid var(--_kui-split-button-outline);
+}
+
+.kui-split-button[data-emphasis="secondary"] > .kui-split-button__primary {
+  border-inline-end-color: transparent;
+}
+
+/* Neutral toggles take the brand accent, as on Button. */
+.kui-split-button[data-tone="neutral"]
+  > .kui-split-button__primary[aria-pressed="true"] {
+  --_kui-split-button-fill: var(--kui-color-brand-fill-loud);
+  --_kui-split-button-on: var(--kui-color-brand-on-loud);
+  --_kui-split-button-quiet: var(--kui-color-brand-fill-quiet);
+  --_kui-split-button-on-quiet: var(--_kui-split-button-brand-on-quiet);
+  --_kui-split-button-outline: var(--kui-color-brand-border-loud);
+}
+
+.kui-split-button > .kui-split-button__primary[aria-pressed="true"] {
+  --_kui-split-button-pressed-ring: inset 0 0 0 2px
+    color-mix(in oklab, var(--_kui-split-button-on) 45%, transparent);
+  color: var(--_kui-split-button-on);
+  background: var(--_kui-split-button-fill);
+}
+
+.kui-split-button[data-emphasis]
+  > .kui-split-button__primary[aria-pressed="true"] {
+  --_kui-split-button-pressed-ring: inset 0 0 0 1px
+    var(--_kui-split-button-outline);
+  border-color: var(--_kui-split-button-outline);
+  color: var(--_kui-split-button-on-quiet);
+  background: var(--_kui-split-button-quiet);
+}
+
+@media (hover: hover) {
+  .kui-split-button[data-emphasis]
+    > .kui-split-button__primary[aria-pressed="true"]:hover:not(:disabled) {
+    background: color-mix(
+      in oklab,
+      var(--_kui-split-button-quiet),
+      var(--_kui-split-button-outline) 12%
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .kui-split-button > .kui-split-button__primary[aria-pressed="true"],
+  .kui-split-button[data-tone="neutral"]
+    > .kui-split-button__primary[aria-pressed="true"] {
+    --_kui-split-button-fill: Highlight;
+    --_kui-split-button-on: HighlightText;
+    --_kui-split-button-quiet: Highlight;
+    --_kui-split-button-on-quiet: HighlightText;
+    --_kui-split-button-outline: Highlight;
+    forced-color-adjust: none;
+  }
 }
 
 /* Each half rounds its outer corners with the group, so its hover fill and

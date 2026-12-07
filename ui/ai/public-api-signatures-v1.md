@@ -8396,13 +8396,17 @@ export { Button, type ButtonContent, type ButtonEmphasis, type ButtonLabel, type
 ```ts
 import { SafeHtml } from 'kerfjs';
 
-/** The loud fill the whole split button paints. */
+/** The color family used by the two halves. */
 type SplitButtonTone = 'brand' | 'neutral' | 'success' | 'warning' | 'danger';
+/** A filled, outlined, or borderless split control. */
+type SplitButtonEmphasis = 'primary' | 'secondary' | 'plain';
 /** Corner shape: the shared `rounded` control radius (default) or a full `pill`, as on `Button`. */
 type SplitButtonShape = 'rounded' | 'pill';
 type SplitButtonRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
     'data-component'?: never;
     'data-tone'?: never;
+    'data-emphasis'?: never;
+    'data-icon-only'?: never;
     'data-fill'?: never;
     'data-busy'?: never;
     'data-shape'?: never;
@@ -8427,8 +8431,12 @@ interface SplitButtonProps {
     optionsPopup?: 'menu' | 'dialog' | 'listbox';
     /** Element id the options trigger controls, exposed as `aria-controls`. */
     optionsControls?: string;
-    /** The loud fill; defaults to `brand`. Switch it (for example to `neutral`) while running. */
+    /** The tone defaults to `brand`. Switch it (for example to `neutral`) while running. */
     tone?: SplitButtonTone;
+    /** A filled primary action (default), a quiet outline, or a quiet borderless control. */
+    emphasis?: SplitButtonEmphasis;
+    /** The app-owned toggle state of the primary half, exposed as `aria-pressed`. */
+    pressed?: boolean;
     /** Span the full width of the parent instead of sizing to the label. */
     fill?: boolean;
     /** Corner shape (default `rounded`); `pill` fully rounds both outer ends. */
@@ -8453,16 +8461,20 @@ interface SplitButtonProps {
     /** Native named-slot assignment when composed inside a web component. */
     slot?: string;
 }
+/** An icon-only primary half still needs its own accessible name. */
+interface SplitButtonIconProps extends Omit<SplitButtonProps, 'label' | 'icon' | 'accessibleLabel'> {
+    label?: undefined;
+    icon: SafeHtml;
+    accessibleLabel: string;
+}
 /**
- * A primary action with an attached options trigger on one loud, semantic
- * fill (a "Drive" button with a provider menu). Both halves are native
- * buttons, so `aria-expanded` and the accessible names reach assistive
- * technology directly; the application opens its own menu from the options
- * action and owns the running state.
+ * An action or toggle with an attached options trigger. Both halves are
+ * native buttons, and the application owns the options menu, toggle state,
+ * and running state.
  */
-declare function SplitButton({ label, action, icon, accessibleLabel, optionsLabel, optionsAction, optionsExpanded, optionsPopup, optionsControls, tone, fill, shape, focusRingInset, busy, disabled, optionsDisabled, title, className, rootAttributes, slot, }: SplitButtonProps): SafeHtml;
+declare function SplitButton({ label, action, icon, accessibleLabel, optionsLabel, optionsAction, optionsExpanded, optionsPopup, optionsControls, tone, emphasis, pressed, fill, shape, focusRingInset, busy, disabled, optionsDisabled, title, className, rootAttributes, slot, }: SplitButtonProps | SplitButtonIconProps): SafeHtml;
 
-export { SplitButton, type SplitButtonProps, type SplitButtonShape, type SplitButtonTone };
+export { SplitButton, type SplitButtonEmphasis, type SplitButtonIconProps, type SplitButtonProps, type SplitButtonShape, type SplitButtonTone };
 ```
 
 ## `@kerfjs/ui/file-picker`

@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Quiet toggle SplitButton (KF-MC9HXC).** Use `emphasis="plain"` or `"secondary"`, an icon with `accessibleLabel`, and a controlled `pressed` state for a joined toggle and options trigger.
+
 - **Disabled TabBarItem close controls (KF-M6YVD5).** Pass `closeDisabledReason` to keep the close affordance in place, explain its unavailable state, and prevent pointer and keyboard closure.
 
 - **Reorderable settings rows (KF-WYGJVF).** Set `draggable` and `itemId` on a FramedListRow to reorder it by pointer or keyboard while its switches and commands stay operable.

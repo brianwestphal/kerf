@@ -1,15 +1,25 @@
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
 import { ListInsetControl } from '@kerfjs/ui/list-inset-control';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
+import { PopupMenu } from '@kerfjs/ui/popup-menu';
 import { Row } from '@kerfjs/ui/row';
 import { SplitButton } from '@kerfjs/ui/split-button';
 import { SunkenPanel } from '@kerfjs/ui/sunken-panel';
-import { Download, Play, Rocket } from 'lucide';
+import { Clock, Download, Play, Rocket, Star } from 'lucide';
 
-import { splitButtonOptionsOpen, splitButtonRunning } from './state.js';
+import {
+  splitButtonDestination,
+  splitButtonDestinationMenuOpen,
+  splitButtonDestinationPressed,
+  splitButtonOptionsOpen,
+  splitButtonRunning,
+} from './state.js';
+
+const destinationMenuId = 'split-button-destination-menu';
 
 export function SplitButtonDemo() {
   const running = splitButtonRunning.value;
+  const upNext = splitButtonDestination.value === 'up-next';
   return (
     <CatalogExampleStack rootAttributes={{ 'data-demo': 'split-button' }}>
       <CatalogExample
@@ -30,6 +40,46 @@ export function SplitButtonDemo() {
             fill
           />
         </ListInsetControl>
+      </CatalogExample>
+      <CatalogExample label="Ticket Destination" align="inline-control">
+        <SplitButton
+          emphasis="secondary"
+          tone="neutral"
+          icon={
+            <LucideIcon
+              icon={upNext ? Star : Clock}
+              name={upNext ? 'star' : 'clock'}
+            />
+          }
+          accessibleLabel={upNext ? 'Add to Up Next' : 'Add to Backlog'}
+          action="toggle-split-button-destination"
+          pressed={splitButtonDestinationPressed.value}
+          optionsLabel="Choose Destination"
+          optionsAction="open-split-button-destination-menu"
+          optionsExpanded={splitButtonDestinationMenuOpen.value}
+          optionsControls={destinationMenuId}
+        />
+        <div id={destinationMenuId}>
+          <PopupMenu
+            context
+            label="Ticket Destination"
+            placement="bottom-end"
+            items={[
+              {
+                kind: 'radio',
+                label: 'Up Next',
+                action: 'choose-split-button-up-next',
+                checked: upNext,
+              },
+              {
+                kind: 'radio',
+                label: 'Backlog',
+                action: 'choose-split-button-backlog',
+                checked: !upNext,
+              },
+            ]}
+          />
+        </div>
       </CatalogExample>
       <CatalogExample label="Tones and States" align="inline-control">
         <Row wrap>

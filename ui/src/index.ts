@@ -37,6 +37,8 @@ export {
 } from './components/actions/popup-menu/popup-menu.js';
 export {
   SplitButton,
+  type SplitButtonEmphasis,
+  type SplitButtonIconProps,
   type SplitButtonProps,
   type SplitButtonShape,
   type SplitButtonTone,

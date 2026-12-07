@@ -27,7 +27,13 @@ import {
 import { catalogResources } from '@kerfjs/ui/catalog-resources';
 import { LoadingSpinner } from '@kerfjs/ui/loading-spinner';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
-import { openPopupMenuAt, type PopupMenuElement } from '@kerfjs/ui/popup-menu';
+import {
+  closedPopupMenuRoot,
+  closePopupMenu,
+  isPopupMenuOpen,
+  openPopupMenuAt,
+  type PopupMenuElement,
+} from '@kerfjs/ui/popup-menu';
 import { readSearchField } from '@kerfjs/ui/search-field';
 import { applySelection, selectionGesture } from '@kerfjs/ui/selection';
 import { closeDialog, openDialog } from '@kerfjs/ui/surface-scaffold';
@@ -256,6 +262,9 @@ import {
   selectedChoice,
   selectViewTitle,
   sizedDisclosureOpen,
+  splitButtonDestination,
+  splitButtonDestinationMenuOpen,
+  splitButtonDestinationPressed,
   splitButtonOptionsOpen,
   splitButtonRunning,
   summaryRowSectionOpen,
@@ -1099,6 +1108,30 @@ const stopActions = delegateActions(app, 'click', {
     actionLog.value = splitButtonOptionsOpen.value
       ? 'Drive options opened'
       : 'Drive options closed';
+  },
+  'toggle-split-button-destination': () => {
+    splitButtonDestinationPressed.value = !splitButtonDestinationPressed.value;
+  },
+  'open-split-button-destination-menu': (_event, element) => {
+    const menu = app.querySelector<PopupMenuElement>(
+      '#split-button-destination-menu > [data-component="popup-menu"]',
+    );
+    if (!menu) return;
+    if (isPopupMenuOpen(menu)) closePopupMenu(menu);
+    else {
+      const opener = element as HTMLElement;
+      const { right, bottom } = opener.getBoundingClientRect();
+      openPopupMenuAt(menu, right, bottom, { opener, anchorTo: 'opener' });
+    }
+    splitButtonDestinationMenuOpen.value = isPopupMenuOpen(menu);
+  },
+  'choose-split-button-up-next': () => {
+    splitButtonDestination.value = 'up-next';
+    splitButtonDestinationMenuOpen.value = false;
+  },
+  'choose-split-button-backlog': () => {
+    splitButtonDestination.value = 'backlog';
+    splitButtonDestinationMenuOpen.value = false;
   },
   'select-summary-row-demo': (_event, element) => {
     const id = element.getAttribute('data-item-id');
@@ -2392,6 +2425,15 @@ const stopPopupMenuContextDemo = delegate(
     openPopupMenuAt(menu, clientX, clientY, { opener: element as HTMLElement });
   },
 );
+const stopSplitButtonDestinationMenu = delegateCapture(
+  app,
+  'toggle',
+  '#split-button-destination-menu [role="menu"]',
+  (event) => {
+    if (closedPopupMenuRoot(event))
+      splitButtonDestinationMenuOpen.value = false;
+  },
+);
 const stopAnchoredSurfaceDemo = delegate(
   app,
   'click',
@@ -2728,6 +2770,7 @@ window.addEventListener(
     stopListActionRowDoubleClick();
     stopListActionRowContextMenu();
     stopPopupMenuContextDemo();
+    stopSplitButtonDestinationMenu();
     stopAnchoredSurfaceDemo();
     stopAnchoredSurfaceContextDemo();
     stopAnchoredSurfaceOpenModal();

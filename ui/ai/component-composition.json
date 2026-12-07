@@ -6997,6 +6997,11 @@
           "required": false
         },
         {
+          "id": "the primary toggle state",
+          "owner": "application",
+          "required": false
+        },
+        {
           "id": "the running state, tone switch, and copy",
           "owner": "application",
           "required": false
@@ -7015,7 +7020,7 @@
       },
       "accessibility": {
         "obligations": [
-          "Both halves are native buttons in a group; the options trigger exposes aria-haspopup, aria-expanded, and optional aria-controls, and needs optionsLabel. busy sets aria-busy on the primary.",
+          "Both halves are native buttons in a group. Supply icon and accessibleLabel when the primary has no visible label. pressed sets aria-pressed and busy sets aria-busy on the primary only. The options trigger needs optionsLabel and exposes aria-haspopup, aria-expanded, and optional aria-controls.",
           "Each half draws the focus ring 1px outside its box; with focusRingInset it is drawn inside, two-tone with a surface-colored line inside the ring color, so it keeps 3:1 contrast on every loud fill."
         ]
       },
@@ -7025,6 +7030,7 @@
         "rootClass": "kui-split-button",
         "publicClasses": [
           "kui-split-button",
+          "kui-split-button__primary",
           "kui-split-button__options",
           "kui-split-button__icon",
           "kui-split-button__label"
@@ -7033,14 +7039,29 @@
         "publicTokens": [
           "--kui-color-brand-fill-loud",
           "--kui-color-brand-on-loud",
+          "--kui-color-brand-fill-quiet",
+          "--kui-color-brand-on-quiet",
+          "--kui-color-brand-border-loud",
           "--kui-color-neutral-fill-loud",
           "--kui-color-neutral-on-loud",
+          "--kui-color-neutral-fill-quiet",
+          "--kui-color-neutral-on-quiet",
+          "--kui-color-neutral-border-loud",
           "--kui-color-success-fill-loud",
           "--kui-color-success-on-loud",
+          "--kui-color-success-fill-quiet",
+          "--kui-color-success-on-fill",
+          "--kui-color-success-border-loud",
           "--kui-color-warning-fill-loud",
           "--kui-color-warning-on-loud",
+          "--kui-color-warning-fill-quiet",
+          "--kui-color-warning-on-fill",
+          "--kui-color-warning-border-loud",
           "--kui-color-danger-fill-loud",
           "--kui-color-danger-on-loud",
+          "--kui-color-danger-fill-quiet",
+          "--kui-color-danger-on-quiet",
+          "--kui-color-danger-border-loud",
           "--kui-focus-ring",
           "--kui-font-weight-semibold",
           "--kui-layout-pill-radius",

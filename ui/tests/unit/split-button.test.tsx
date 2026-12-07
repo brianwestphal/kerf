@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { SplitButton } from '../../src/components/actions/split-button/split-button.js';
 
@@ -80,6 +80,64 @@ describe('SplitButton', () => {
     ).toContain(
       '<span class="kui-split-button__icon" aria-hidden="true"><svg></svg></span>',
     );
+  });
+
+  it('renders a named icon-only toggle and keeps the options trigger independent', () => {
+    const props = {
+      icon: <svg />,
+      accessibleLabel: 'Add to Up Next',
+      action: 'toggle-destination',
+      optionsLabel: 'Choose Destination',
+      optionsAction: 'destination-menu',
+      optionsControls: 'destinations',
+      emphasis: 'secondary' as const,
+      pressed: false,
+    };
+    const host = document.createElement('div');
+    host.innerHTML = String(SplitButton(props));
+    const group = host.firstElementChild!;
+    const [primary, options] = group.querySelectorAll('button');
+    expect(group.getAttribute('data-emphasis')).toBe('secondary');
+    expect(group.hasAttribute('data-icon-only')).toBe(true);
+    expect(primary!.hasAttribute('aria-pressed')).toBe(true);
+    expect(primary!.getAttribute('aria-pressed')).toBe('false');
+    expect(primary!.getAttribute('aria-label')).toBe(props.accessibleLabel);
+    expect(primary!.querySelector('.kui-split-button__label')).toBeNull();
+    expect(options!.hasAttribute('aria-pressed')).toBe(false);
+    expect(options!.getAttribute('aria-controls')).toBe('destinations');
+    expect(options!.getAttribute('aria-haspopup')).toBe('menu');
+    host.innerHTML = String(SplitButton({ ...props, pressed: true }));
+    expect(host.querySelector('button')!.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+
+    type Props = Parameters<typeof SplitButton>[0];
+    expectTypeOf<
+      Omit<typeof props, 'accessibleLabel'> extends Props ? true : false
+    >().toEqualTypeOf<false>();
+    expectTypeOf<
+      Omit<typeof props, 'icon'> extends Props ? true : false
+    >().toEqualTypeOf<false>();
+  });
+
+  it('allows quiet labeled actions and protects the icon-only and emphasis markers', () => {
+    const html = String(
+      SplitButton({
+        label: 'Deploy',
+        action: 'deploy',
+        optionsLabel: 'Deploy Options',
+        optionsAction: 'options',
+        emphasis: 'plain',
+        rootAttributes: {
+          'data-emphasis': 'secondary',
+          'data-icon-only': '',
+        } as unknown as Record<`data-${string}`, string>,
+      }),
+    );
+    expect(html).toContain('data-emphasis="plain"');
+    expect(html).not.toContain('data-icon-only');
+    expect(html).not.toContain('aria-pressed');
+    expect(html).toContain('>Deploy</span>');
   });
 
   it('marks the pill shape on the group and leaves the default rounded unmarked', () => {

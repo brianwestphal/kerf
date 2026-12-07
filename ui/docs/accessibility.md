@@ -675,7 +675,16 @@ touch screens so focusing a field never zooms the page in iOS.
 
 ## Button and SplitButton focus
 
-A brand `Button` with `secondary` or `plain` emphasis clamps its
+A `SplitButton` has two native buttons. Use a visible primary `label` or
+provide both `icon` and `accessibleLabel`. Pass `pressed` for a primary
+toggle and keep its name stable as it switches on and off. The options
+button has its own `optionsLabel` and reports the menu's open state through
+`optionsExpanded`. Pass `optionsControls` with the controlled element's ID.
+`emphasis="secondary"` gives the split control an outline, and
+`emphasis="plain"` keeps just the seam when idle. The quiet pressed primary
+uses a quiet fill and a doubled outline.
+
+A brand `Button` or `SplitButton` with `secondary` or `plain` emphasis clamps its
 `brand-on-quiet` label to a darker light-theme value. Its quiet hover fill can
 be stronger than the page background, so the unclamped token may be too light
 for the button label. The same label color applies to pressed and focused

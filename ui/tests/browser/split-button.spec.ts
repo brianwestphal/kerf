@@ -65,6 +65,100 @@ test('SplitButton exposes native halves and follows its controlled state', async
   }
 });
 
+test('a quiet icon toggle and its destination menu share one native split control', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('/?component=split-button');
+  const region = page.getByRole('region', {
+    name: 'Ticket Destination',
+    exact: true,
+  });
+  const primary = region.getByRole('button', { name: 'Add to Up Next' });
+  const options = region.getByRole('button', { name: 'Choose Destination' });
+  const group = region.getByRole('group');
+  await expect(primary).toHaveAttribute('aria-pressed', 'false');
+  await expect(options).toHaveAttribute('aria-haspopup', 'menu');
+  await expect(options).toHaveAttribute('aria-expanded', 'false');
+  await expect(options).not.toHaveAttribute('aria-pressed');
+  await expect(group).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const sizes = await group.evaluate((element) =>
+    [...element.querySelectorAll(':scope > button')].map((button) => ({
+      width: button.getBoundingClientRect().width,
+      height: button.getBoundingClientRect().height,
+    })),
+  );
+  expect(sizes).toEqual([
+    { width: 44, height: 44 },
+    { width: 40, height: 44 },
+  ]);
+  await primary.press('Space');
+  await expect(primary).toHaveAttribute('aria-pressed', 'true');
+  await expect(primary).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(primary).not.toHaveCSS('box-shadow', 'none');
+  await expect(options).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  if (browserName === 'chromium') {
+    await primary.blur();
+    await region.screenshot({
+      path: info.outputPath('kf-mc9hxc-toggle-1100-light.png'),
+      animations: 'disabled',
+    });
+  }
+  await options.press('Enter');
+  const menu = page.getByRole('menu', { name: 'Ticket Destination' });
+  await expect(menu).toBeVisible();
+  await expect(options).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.locator('#split-button-destination-menu').getByRole('menu'),
+  ).toBeVisible();
+  await expect(options).toHaveAttribute(
+    'aria-controls',
+    'split-button-destination-menu',
+  );
+  await expect(
+    menu.getByRole('menuitemradio', { name: 'Up Next' }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(options).toHaveAttribute('aria-expanded', 'false');
+  await expect(options).toBeFocused();
+  await expect(primary).toHaveAttribute('aria-pressed', 'true');
+
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await region.evaluate((element) =>
+    element.scrollIntoView({ block: 'center', inline: 'nearest' }),
+  );
+  await options.press('Enter');
+  await expect(menu).toBeVisible();
+  if (browserName === 'chromium')
+    await page.screenshot({
+      path: info.outputPath('kf-mc9hxc-menu-320-dark.png'),
+      animations: 'disabled',
+    });
+  await menu.getByRole('menuitemradio', { name: 'Backlog' }).click();
+  await expect(menu).toBeHidden();
+  await expect(options).toHaveAttribute('aria-expanded', 'false');
+  const backlog = region.getByRole('button', { name: 'Add to Backlog' });
+  await expect(backlog).toHaveAttribute('aria-pressed', 'true');
+  await expect(backlog.locator('[data-lucide="clock"]')).toBeVisible();
+  await backlog.press('Space');
+  await expect(backlog).toHaveAttribute('aria-pressed', 'false');
+
+  await group.evaluate((element) =>
+    element.setAttribute('data-emphasis', 'plain'),
+  );
+  await expect(backlog).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  await backlog.evaluate((button) =>
+    button.setAttribute('aria-pressed', 'true'),
+  );
+  await expect(backlog).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  await expect(backlog).not.toHaveCSS('box-shadow', 'none');
+});
+
 // shape="pill" fully rounds the group's outer ends, as on Button; each half
 // rounds only its outer corners, so the divider seam stays square and the
 // hover fill and focus ring follow the pill end.
