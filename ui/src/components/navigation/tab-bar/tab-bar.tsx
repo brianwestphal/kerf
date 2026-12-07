@@ -50,8 +50,8 @@ export interface TabBarProps {
   iconOnlyAt?: TabBarIconOnlyAt;
   /** Keep a trailing action beside the final tab or at the far edge of the bar. */
   trailingPlacement?: TabBarTrailingPlacement;
-  /** Settle scrolling peers at whole-tab starts; the first visible tab aligns with the strip edge. */
-  snapTabs?: boolean;
+  /** Settle at tab starts. Use `'whole'` with wireTabBars to hide tabs clipped by either edge. */
+  snapTabs?: boolean | 'whole';
   /** Native named-slot assignment when composed inside a web component. */
   slot?: string;
   /** Application `data-*` metadata on the root, such as a row key or a
@@ -69,6 +69,7 @@ const TAB_BAR_PROTECTED = new Set([
   'data-tab-activation',
   'data-tab-bar-id',
   'data-trailing-placement',
+  'data-whole-tabs',
 ]);
 
 /** Render a controlled tab strip. The application owns selection, order, and persistence. */
@@ -114,6 +115,7 @@ export function TabBar({
         aria-label={label}
         data-kui-tab-list
         data-snap-tabs={snapTabs ? 'true' : undefined}
+        data-whole-tabs={snapTabs === 'whole' ? '' : undefined}
       >
         {children}
       </div>

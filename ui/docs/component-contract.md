@@ -964,6 +964,9 @@ strip keeps a proportionally larger share. The share converges within a few
 frames and never pushes `trailing` or `end` out of the bar; keep the trailing
 zone non-shrinking with `snapTabs` to avoid it. The application still owns
 selection and tab order.
+In the opt-in `snapTabs="whole"` mode, the wiring suppresses painting and
+pointer input for any tab clipped at either inline edge. Clipped tabs still
+contribute to the scroll range and remain available to roving keyboard focus.
 ResizeObserver notifications coalesce snap measurements into the next animation
 frame, so geometry writes cannot resize the observed strip during observer delivery.
 `wireTabBars` watches the whole root it is given, but a mutation re-measures only

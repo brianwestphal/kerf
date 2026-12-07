@@ -6241,6 +6241,7 @@
         "far-edge end action",
         "standalone Kerf Button or Web Awesome action in trailing or end",
         "overflow dividers on each side with tabs scrolled out of view (wired by wireScrollDividers)",
+        "snapTabs=\"whole\": clipped tabs do not paint or take pointer input, and keyboard navigation still reaches them",
         "adaptive end action: wireTabBars onFitChange reports overflow and zone widths so the app swaps zone content"
       ],
       "accessibility": [
@@ -6277,6 +6278,11 @@
           "import": "@kerfjs/ui/wire-tab-bars",
           "required": true,
           "stateAttributes": [
+            {
+              "name": "data-tab-clipped",
+              "on": "TabBarItem in a whole-tab strip",
+              "meaning": "Present while any part of the tab is outside the strip's visible inline edges."
+            },
             {
               "name": "data-tab-dragging",
               "on": "TabBarItem (data-component=\"tab-bar-item\")",

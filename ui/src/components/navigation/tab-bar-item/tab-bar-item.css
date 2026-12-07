@@ -68,6 +68,22 @@
 .kui-tab-bar-item[data-tab-dragging="true"] {
   opacity: 0.55;
 }
+.kui-tab-bar__tabs[data-whole-tabs] > .kui-tab-bar-item {
+  max-inline-size: 100%;
+  max-inline-size: max(
+    0px,
+    calc(100% - var(--kui-tab-bar-strip-scroll-padding-inline, 0px))
+  );
+}
+/* Keep the measured space and accessible tab order. The wiring can focus
+   a hidden tab and scroll it fully into view for keyboard navigation. */
+.kui-tab-bar__tabs[data-whole-tabs] > .kui-tab-bar-item[data-tab-clipped] {
+  opacity: 0;
+  pointer-events: none;
+}
+.kui-tab-bar__tabs[data-whole-tabs] > .kui-tab-bar-item[data-tab-clipped] * {
+  pointer-events: none;
+}
 .kui-tab-bar-item[data-tab-drop-position]::after {
   position: absolute;
   z-index: 2;

@@ -496,6 +496,9 @@ Set `snapTabs` when scrolling tabs should settle at whole-tab starts.
 `wireTabBars` aligns the selected tab with the strip's inline-start edge in LTR
 and RTL and reserves enough end scroll room for the final tab to align there.
 A partial tab can still appear at the trailing edge as an overflow cue.
+Use `snapTabs="whole"` when an overflowing strip should show only whole tabs.
+With `wireTabBars`, clipped tabs retain their scroll space and remain
+reachable by keyboard. Use `wireScrollDividers` for the edge cues.
 Keep the trailing zone non-shrinking (the default
 `--kui-tab-bar-trailing-flex`) when using `snapTabs`: the reserved end room
 counts toward the strip's share when both zones shrink.

@@ -47,6 +47,7 @@ Exact prop names and types: [`@kerfjs/ui/tab-bar`](../public-api-signatures-v1.m
 - far-edge end action
 - standalone Kerf Button or Web Awesome action in trailing or end
 - overflow dividers on each side with tabs scrolled out of view (wired by wireScrollDividers)
+- snapTabs="whole": clipped tabs do not paint or take pointer input, and keyboard navigation still reaches them
 - adaptive end action: wireTabBars onFitChange reports overflow and zone widths so the app swaps zone content
 
 ## Composition
@@ -74,6 +75,7 @@ Zones (a zone is bound to JSX only through its listed prop; never assume the zon
 
 **Wiring-owned state attributes** — never render, remove, or branch on these as app state:
 
+- `data-tab-clipped` on `TabBarItem in a whole-tab strip` (`wireTabBars`): Present while any part of the tab is outside the strip's visible inline edges.
 - `data-tab-dragging` on `TabBarItem (data-component="tab-bar-item")` (`wireTabBars`): "true" on the tab being dragged.
 - `data-tab-drop-position` on `TabBarItem (data-component="tab-bar-item")` (`wireTabBars`): "before" or "after" on the tab under the pointer: where the dragged tab would land.
 - `data-tab-autoscroll` on `kui-tab-bar__tabs` (`wireTabBars`): "start" or "end" while a drag near that edge auto-scrolls the strip.

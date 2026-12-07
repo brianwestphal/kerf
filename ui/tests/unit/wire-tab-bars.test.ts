@@ -913,6 +913,70 @@ describe('TabBar wiring', () => {
   });
 
   describe('revealing an application-driven selection', () => {
+    it('updates whole-tab visibility on scroll, focus, morph, and mode changes', async () => {
+      const root = bar('whole-tabs', true);
+      const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
+      const tabs = [
+        ...strip.querySelectorAll<HTMLElement>('.kui-tab-bar-item'),
+      ];
+      const buttons = [...strip.querySelectorAll<HTMLElement>('[role="tab"]')];
+      const clipped = () =>
+        tabs.map((tab) => tab.hasAttribute('data-tab-clipped'));
+      const rect = (left: number, right: number) =>
+        ({ left, right }) as DOMRect;
+      strip.setAttribute('data-whole-tabs', '');
+      Object.defineProperties(strip, {
+        clientWidth: { value: 160 },
+        scrollWidth: { value: 240 },
+      });
+      vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue(rect(0, 160));
+      tabs.forEach((tab, index) => {
+        vi.spyOn(tab, 'getBoundingClientRect').mockImplementation(() =>
+          rect(
+            80 * index - strip.scrollLeft,
+            80 * (index + 1) - strip.scrollLeft,
+          ),
+        );
+      });
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      expect(clipped()).toEqual([false, false, true]);
+
+      strip.scrollLeft = 40;
+      strip.dispatchEvent(new Event('scroll'));
+      expect(clipped()).toEqual([true, false, true]);
+      buttons[1]!.focus();
+      expect(strip.scrollLeft).toBe(40);
+      buttons[2]!.focus();
+      expect(strip.scrollLeft).toBe(160);
+      expect(clipped()).toEqual([true, true, false]);
+
+      const focusFirst = buttons[0]!.focus.bind(buttons[0]);
+      const keyboardFocus = vi.spyOn(buttons[0]!, 'focus');
+      keyboardFocus.mockImplementationOnce(() => {
+        expect(strip.scrollLeft).toBe(0);
+        focusFirst();
+      });
+      buttons[2]!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+      );
+      expect(keyboardFocus).toHaveBeenCalledOnce();
+      expect(document.activeElement).toBe(buttons[0]);
+      expect(clipped()).toEqual([false, false, true]);
+
+      buttons[2]!.focus();
+      tabs[0]!.removeAttribute('data-tab-clipped');
+      await Promise.resolve();
+      expect(clipped()).toEqual([true, true, false]);
+      strip.removeAttribute('data-whole-tabs');
+      await Promise.resolve();
+      expect(clipped()).toEqual([false, false, false]);
+      strip.setAttribute('data-whole-tabs', '');
+      await Promise.resolve();
+      expect(clipped()).toEqual([true, true, false]);
+      stop();
+      expect(clipped()).toEqual([false, false, false]);
+    });
+
     it.each([
       ['4px', 4],
       ['2%', 4],

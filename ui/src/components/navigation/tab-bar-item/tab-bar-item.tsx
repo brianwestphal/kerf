@@ -15,6 +15,7 @@ const PROTECTED_ROOT_DATA_ATTRIBUTES = new Set([
   'data-action',
   'data-tab-id',
   'data-selected',
+  'data-tab-clipped',
   'data-tab-dragging',
   'data-tab-drop-position',
   'data-attention',
@@ -31,6 +32,7 @@ type TabBarItemRootAttributes = Readonly<
     'data-action'?: never;
     'data-tab-id'?: never;
     'data-selected'?: never;
+    'data-tab-clipped'?: never;
     'data-tab-dragging'?: never;
     'data-tab-drop-position'?: never;
     'data-attention'?: never;

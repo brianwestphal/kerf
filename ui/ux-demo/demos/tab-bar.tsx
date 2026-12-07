@@ -361,6 +361,34 @@ export function TabBarDemo() {
           {overflowTabs}
         </TabBar>
       </CatalogExample>
+      <CatalogExample
+        label="Whole-Tab Overflow"
+        viewport={{ width: 'compact', surface: 'default' }}
+      >
+        <TabBar id="whole-tab-bar" label="Whole Tabs" snapTabs="whole">
+          {[
+            'Home',
+            'Queue',
+            'Runs',
+            'Files',
+            'Notes',
+            'Logs',
+            'Plans',
+            'Tasks',
+            'Links',
+            'Teams',
+            'News',
+            'Jobs',
+          ].map((name, index) => (
+            <TabBarItem
+              id={`whole-${index}`}
+              name={name}
+              selected={index === 0}
+              closable={false}
+            />
+          ))}
+        </TabBar>
+      </CatalogExample>
     </CatalogExampleStack>
   );
 }

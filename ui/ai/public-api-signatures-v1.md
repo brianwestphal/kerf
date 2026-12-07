@@ -1824,6 +1824,7 @@ type TabBarItemRootAttributes = Readonly<Record<`data-${string}`, string | undef
     'data-action'?: never;
     'data-tab-id'?: never;
     'data-selected'?: never;
+    'data-tab-clipped'?: never;
     'data-tab-dragging'?: never;
     'data-tab-drop-position'?: never;
     'data-attention'?: never;
@@ -1975,8 +1976,8 @@ interface TabBarProps {
     iconOnlyAt?: TabBarIconOnlyAt;
     /** Keep a trailing action beside the final tab or at the far edge of the bar. */
     trailingPlacement?: TabBarTrailingPlacement;
-    /** Settle scrolling peers at whole-tab starts; the first visible tab aligns with the strip edge. */
-    snapTabs?: boolean;
+    /** Settle at tab starts. Use `'whole'` with wireTabBars to hide tabs clipped by either edge. */
+    snapTabs?: boolean | 'whole';
     /** Native named-slot assignment when composed inside a web component. */
     slot?: string;
     /** Application `data-*` metadata on the root, such as a row key or a

@@ -101,10 +101,6 @@ function tabsIn(bar: TabBarRoot): HTMLButtonElement[] {
   ];
 }
 
-function reveal(tab: HTMLElement | null | undefined): void {
-  tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-
 function scrollPaddingStart(strip: HTMLElement, value: string): number {
   if (value.endsWith('px')) return Number.parseFloat(value);
   if (value.endsWith('%'))
@@ -140,6 +136,46 @@ function snapStartEdge(
     : left + padding;
 }
 
+function scrollportBounds(strip: HTMLElement) {
+  const left = strip.getBoundingClientRect().left + strip.clientLeft;
+  return { left, right: left + strip.clientWidth };
+}
+
+function clippedTab(tab: HTMLElement, left: number, right: number): boolean {
+  const box = tab.getBoundingClientRect();
+  return box.left < left - 0.5 || box.right > right + 0.5;
+}
+
+const TAB_ITEMS = ':scope > .kui-tab-bar-item';
+const CLIPPED_TAB = 'data-tab-clipped';
+
+function paintWholeTabs(strip: HTMLElement): void {
+  const { left, right } = scrollportBounds(strip);
+  const tabs = [...strip.querySelectorAll<HTMLElement>(TAB_ITEMS)];
+  const clipped = tabs.map((tab) => clippedTab(tab, left, right));
+  tabs.forEach((tab, index) =>
+    tab.toggleAttribute(CLIPPED_TAB, clipped[index]),
+  );
+}
+
+function clearClippedTabs(strip: HTMLElement): void {
+  strip
+    .querySelectorAll(`${TAB_ITEMS}[${CLIPPED_TAB}]`)
+    .forEach((tab) => tab.removeAttribute(CLIPPED_TAB));
+}
+
+function reveal(tab: HTMLElement | null | undefined): void {
+  if (!tab) return;
+  const strip = tab.closest<HTMLElement>(TAB_LIST);
+  if (!strip?.hasAttribute('data-whole-tabs')) {
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return;
+  }
+  const { left, right } = scrollportBounds(strip);
+  if (clippedTab(tabRoot(tab) ?? tab, left, right)) revealInStrip(tab);
+  paintWholeTabs(strip);
+}
+
 /**
  * Scroll a tab's own strip, and nothing else, so the tab is fully visible.
  * Used for selection changes the application makes without focus (adding and
@@ -160,6 +196,7 @@ function revealInStrip(tab: HTMLElement): void {
     const edge = snapStartEdge(strip, bounds, style);
     strip.scrollLeft +=
       (style.direction === 'rtl' ? box.right : box.left) - edge;
+    if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
     return;
   }
   if (style.direction === 'rtl') {
@@ -299,7 +336,9 @@ export function wireTabBars(
   });
   const onStripScroll = (event: Event) => {
     const strip = event.target as HTMLElement;
-    if (snapStrips.has(strip)) snapScroll.set(strip, strip.scrollLeft);
+    if (!snapStrips.has(strip)) return;
+    snapScroll.set(strip, strip.scrollLeft);
+    if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
   };
   let snapFrame: number | undefined;
   const scheduleSnapSync = () => {
@@ -329,6 +368,7 @@ export function wireTabBars(
     if (strip.dataset.snapTabs !== 'true') {
       strip.style.removeProperty(SNAP_END_EXTRA);
       snapExtras.delete(strip);
+      clearClippedTabs(strip);
       snapStrips.delete(strip);
       return;
     }
@@ -340,9 +380,7 @@ export function wireTabBars(
       });
     }
     observeSnap(strip);
-    const tabs = [
-      ...strip.querySelectorAll<HTMLElement>(':scope > .kui-tab-bar-item'),
-    ];
+    const tabs = [...strip.querySelectorAll<HTMLElement>(TAB_ITEMS)];
     tabs.forEach(observeSnap);
     const last = tabs.at(-1);
     const bounds = strip.getBoundingClientRect();
@@ -369,6 +407,8 @@ export function wireTabBars(
       // measured during layout is re-measured next frame until it holds.
       scheduleSnapSync();
     }
+    if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
+    else clearClippedTabs(strip);
   };
   /** Release observers and inline geometry of strips that left the root. */
   const releaseDetached = () => {
@@ -380,6 +420,7 @@ export function wireTabBars(
     for (const strip of snapStrips)
       if (!root.contains(strip)) {
         strip.style.removeProperty(SNAP_END_EXTRA);
+        clearClippedTabs(strip);
         snapStrips.delete(strip);
       }
   };
@@ -398,9 +439,7 @@ export function wireTabBars(
       Math.abs(strip.scrollLeft) < 0.5
     )
       return;
-    const peers = [
-      ...strip.querySelectorAll<HTMLElement>(':scope > .kui-tab-bar-item'),
-    ];
+    const peers = [...strip.querySelectorAll<HTMLElement>(TAB_ITEMS)];
     if (!peers.length) return;
     const bounds = strip.getBoundingClientRect();
     const style = view.getComputedStyle(strip);
@@ -694,6 +733,10 @@ export function wireTabBars(
     const mode: TabActivation =
       perBar === 'manual' || perBar === 'automatic' ? perBar : activation;
     const target = tabs[next]!;
+    // In whole-tab mode, reveal before native focus can scroll just enough
+    // to fit the button and snap the strip to a different tab.
+    if (target.closest(TAB_LIST)!.hasAttribute('data-whole-tabs'))
+      reveal(target);
     target.focus();
     // Manual activation moves roving focus only; the user selects with Enter / Space
     // (native on the tab <button>) or click. Automatic also selects the focused tab.
@@ -793,6 +836,8 @@ export function wireTabBars(
       'aria-selected',
       'dir',
       'data-snap-tabs',
+      'data-whole-tabs',
+      CLIPPED_TAB,
       'data-tab-bar-id',
     ],
   });
@@ -806,6 +851,7 @@ export function wireTabBars(
     fit?.dispose();
     for (const strip of snapStrips) {
       strip.style.removeProperty(SNAP_END_EXTRA);
+      clearClippedTabs(strip);
     }
     snapStrips.clear();
     snapObserved.clear();
