@@ -913,6 +913,61 @@ describe('TabBar wiring', () => {
   });
 
   describe('revealing an application-driven selection', () => {
+    it.each([
+      ['4px', 4],
+      ['2%', 4],
+      ['calc(1% + 2px)', 4],
+      ['auto', 0],
+    ] as const)(
+      'reserves end room with inline scroll padding %s',
+      (padding, pixels) => {
+        const root = bar('padded-snap', true);
+        const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
+        const last = strip.querySelector<HTMLElement>(
+          '.kui-tab-bar-item:last-child',
+        )!;
+        strip.style.scrollPaddingInlineStart = padding;
+        Object.defineProperties(strip, {
+          scrollWidth: { value: 260 },
+          clientWidth: { value: 200 },
+        });
+        const append = document.body.append.bind(document.body);
+        const measure = vi
+          .spyOn(document.body, 'append')
+          .mockImplementation((...nodes) => {
+            for (const node of nodes) {
+              const child =
+                node instanceof HTMLElement ? node.firstElementChild : null;
+              if (
+                child instanceof HTMLElement &&
+                child.style.width === 'calc(1% + 2px)'
+              )
+                vi.spyOn(child, 'getBoundingClientRect').mockReturnValue({
+                  width: 4,
+                } as DOMRect);
+            }
+            append(...nodes);
+          });
+        vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue({
+          left: 0,
+          right: 200,
+        } as DOMRect);
+        vi.spyOn(last, 'getBoundingClientRect').mockReturnValue({
+          left: 180,
+          right: 260,
+        } as DOMRect);
+        const stop = wireTabBars(root, { onReorder: vi.fn() });
+        try {
+          expect(
+            strip.style.getPropertyValue('--kui-tab-bar-snap-end-extra'),
+          ).toBe(`${120 - pixels}px`);
+        } finally {
+          stop();
+          measure.mockRestore();
+        }
+      },
+    );
+
     it('updates snap geometry after resize and releases observers when a strip is removed', async () => {
       let frame: FrameRequestCallback | undefined;
       const requestFrame = vi

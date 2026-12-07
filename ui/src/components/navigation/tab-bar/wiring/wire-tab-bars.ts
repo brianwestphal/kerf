@@ -105,6 +105,41 @@ function reveal(tab: HTMLElement | null | undefined): void {
   tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+function scrollPaddingStart(strip: HTMLElement, value: string): number {
+  if (value.endsWith('px')) return Number.parseFloat(value);
+  if (value.endsWith('%'))
+    return (Number.parseFloat(value) * strip.clientWidth) / 100;
+  if (!value || value === 'auto') return 0;
+
+  // Mixed length/percentage expressions can survive computed-style
+  // serialization. Resolve them against the scrollport's exact width.
+  const { ownerDocument } = strip;
+  const probe = ownerDocument.createElement('div');
+  probe.style.cssText = `position:fixed;visibility:hidden;contain:strict;width:${strip.clientWidth}px;height:0`;
+  const padding = ownerDocument.createElement('div');
+  padding.style.width = value;
+  probe.append(padding);
+  ownerDocument.body.append(probe);
+  const width = padding.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
+
+function snapStartEdge(
+  strip: HTMLElement,
+  bounds: DOMRect,
+  style: CSSStyleDeclaration,
+): number {
+  const left = bounds.left + strip.clientLeft;
+  const padding = scrollPaddingStart(
+    strip,
+    style.scrollPaddingInlineStart ?? '',
+  );
+  return style.direction === 'rtl'
+    ? left + strip.clientWidth - padding
+    : left + padding;
+}
+
 /**
  * Scroll a tab's own strip, and nothing else, so the tab is fully visible.
  * Used for selection changes the application makes without focus (adding and
@@ -115,24 +150,27 @@ function revealInStrip(tab: HTMLElement): void {
   const strip = tab.closest<HTMLElement>('[data-kui-tab-list]');
   if (!strip || strip.scrollWidth <= strip.clientWidth) return;
   const bounds = strip.getBoundingClientRect();
+  const style = strip.ownerDocument.defaultView!.getComputedStyle(strip);
   const snap = strip.dataset.snapTabs === 'true';
   const box = snap
     ? (tab.closest<HTMLElement>('.kui-tab-bar-item')?.getBoundingClientRect() ??
       tab.getBoundingClientRect())
     : tab.getBoundingClientRect();
-  if (
-    strip.ownerDocument.defaultView?.getComputedStyle(strip).direction === 'rtl'
-  ) {
+  if (snap) {
+    const edge = snapStartEdge(strip, bounds, style);
+    strip.scrollLeft +=
+      (style.direction === 'rtl' ? box.right : box.left) - edge;
+    return;
+  }
+  if (style.direction === 'rtl') {
     const right = bounds.right;
-    if (snap) strip.scrollLeft += box.right - right;
-    else if (box.right > right) strip.scrollLeft += box.right - right;
+    if (box.right > right) strip.scrollLeft += box.right - right;
     else if (box.left < bounds.left)
       strip.scrollLeft -= Math.min(bounds.left - box.left, right - box.right);
     return;
   }
   const left = bounds.left;
-  if (snap) strip.scrollLeft += box.left - left;
-  else if (box.left < left) strip.scrollLeft -= left - box.left;
+  if (box.left < left) strip.scrollLeft -= left - box.left;
   else if (box.right > bounds.right)
     strip.scrollLeft += Math.min(box.right - bounds.right, box.left - left);
 }
@@ -308,7 +346,8 @@ export function wireTabBars(
     tabs.forEach(observeSnap);
     const last = tabs.at(-1);
     const bounds = strip.getBoundingClientRect();
-    const rtl = view.getComputedStyle(strip).direction === 'rtl';
+    const style = view.getComputedStyle(strip);
+    const rtl = style.direction === 'rtl';
     const baseMaximum = Math.max(
       0,
       strip.scrollWidth - strip.clientWidth - previousExtra,
@@ -316,9 +355,10 @@ export function wireTabBars(
     let extra = 0;
     if (baseMaximum > 0 && last) {
       const lastBox = last.getBoundingClientRect();
+      const edge = snapStartEdge(strip, bounds, style);
       const desired = rtl
-        ? -(strip.scrollLeft + lastBox.right - bounds.right)
-        : strip.scrollLeft + lastBox.left - bounds.left;
+        ? -(strip.scrollLeft + lastBox.right - edge)
+        : strip.scrollLeft + lastBox.left - edge;
       extra = Math.max(0, desired - baseMaximum);
     }
     if (Math.abs(extra - previousExtra) >= 0.5) {
@@ -363,8 +403,9 @@ export function wireTabBars(
     ];
     if (!peers.length) return;
     const bounds = strip.getBoundingClientRect();
-    const rtl = view.getComputedStyle(strip).direction === 'rtl';
-    const edge = rtl ? bounds.right : bounds.left;
+    const style = view.getComputedStyle(strip);
+    const rtl = style.direction === 'rtl';
+    const edge = snapStartEdge(strip, bounds, style);
     const distances = peers.map((peer) => {
       const box = peer.getBoundingClientRect();
       return rtl ? box.right - edge : box.left - edge;

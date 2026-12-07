@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { TabBarItem } from '../../dist/tab-bar-item.js';
+
 // The snap mode reserves end room so the last tab can settle at the strip's
 // start. That room must stay inside the scroll container: it may lengthen the
 // scrollable overflow, never the strip's own box, or an adjacent trailing
@@ -177,6 +179,91 @@ test('snap mode reserves no end room when a few tabs fit', async ({ page }) => {
   const measured = await expectAllocated(bar);
   expect(measured.extra).toBe(0);
   expect(measured.scrollWidth).toBeLessThanOrEqual(measured.clientWidth);
+});
+
+test('snap end room stops at the padded last tab without a false overflow edge', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  for (const dir of ['ltr', 'rtl'] as const) {
+    for (const padding of ['4px', 'calc(1% + 4px)']) {
+      await page.setViewportSize({ width: 1024, height: 900 });
+      await page.goto('/?component=tab-bar');
+      const bar = page.locator('[data-tab-bar-id="overflow-tab-bar"]');
+      const strip = bar.locator('[data-kui-tab-list]');
+      await bar.evaluate(
+        (element, { dir, padding, lastTab }) => {
+          element.setAttribute('dir', dir);
+          element.style.width = '500px';
+          element.style.backgroundColor = 'var(--kui-color-surface)';
+          element.style.setProperty(
+            '--kui-tab-bar-strip-scroll-padding-inline',
+            padding,
+          );
+          const strip = element.querySelector<HTMLElement>(
+            '[data-kui-tab-list]',
+          )!;
+          strip.querySelector('.kui-tab-bar-item:last-child')!.outerHTML =
+            lastTab;
+          strip.dataset.snapTabs = 'true';
+        },
+        {
+          dir,
+          padding,
+          lastTab: TabBarItem({
+            id: 'last',
+            name: 'Files',
+            closable: false,
+          }).toString(),
+        },
+      );
+      await bar.scrollIntoViewIfNeeded();
+      await settle(page);
+      await expect(strip).toHaveAttribute(
+        'data-scroll-overflow',
+        dir === 'ltr' ? 'r' : 'l',
+      );
+      await strip.evaluate((element, direction) => {
+        element.scrollTo({
+          left:
+            direction === 'rtl' ? -element.scrollWidth : element.scrollWidth,
+          behavior: 'instant',
+        });
+      }, dir);
+      await expect(strip).toHaveAttribute(
+        'data-scroll-overflow',
+        dir === 'ltr' ? 'l' : 'r',
+      );
+      const end = await strip.evaluate(
+        (element, { dir, padding }) => {
+          const last = element
+            .querySelector('.kui-tab-bar-item:last-child')!
+            .getBoundingClientRect();
+          const left =
+            element.getBoundingClientRect().left + element.clientLeft;
+          const right = left + element.clientWidth;
+          const expectedPadding =
+            4 + (padding === '4px' ? 0 : element.clientWidth / 100);
+          return {
+            remaining:
+              element.scrollWidth -
+              element.clientWidth -
+              Math.abs(element.scrollLeft),
+            paddingDelta:
+              (dir === 'rtl' ? right - last.right : last.left - left) -
+              expectedPadding,
+          };
+        },
+        { dir, padding },
+      );
+      expect(Math.abs(end.remaining)).toBeLessThanOrEqual(1);
+      expect(Math.abs(end.paddingDelta)).toBeLessThanOrEqual(1);
+      if (browserName === 'chromium' && padding === '4px')
+        await bar.screenshot({
+          path: testInfo.outputPath(`tab-bar-padded-end-${dir}.png`),
+        });
+    }
+  }
 });
 
 // KF-NNSAT8: an application re-render morphs the strip and removes its inline

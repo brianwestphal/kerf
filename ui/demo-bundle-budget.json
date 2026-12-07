@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 478000,
+  "totalJavaScriptGzip": 478200,
   "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 477949,
+  "measuredTotalJavaScriptGzip": 478164,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8083,6 +8083,22 @@
         "measuredTotalJavaScriptGzip": 477949,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 478000
+      }
+    },
+    {
+      "at": "2026-12-07T02:05:51.512Z",
+      "reason": "Resolve TabBar snap geometry against the padded scrollport",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 477949,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 478164,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478200
       }
     }
   ]
