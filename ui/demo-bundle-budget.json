@@ -3,7 +3,7 @@
   "largestJavaScriptGzip": 164600,
   "totalJavaScriptGzip": 479900,
   "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 479811,
+  "measuredTotalJavaScriptGzip": 479834,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8177,6 +8177,22 @@
       "next": {
         "measuredLargestJavaScriptGzip": 164545,
         "measuredTotalJavaScriptGzip": 479811,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 479900
+      }
+    },
+    {
+      "at": "2026-12-07T08:01:21.079Z",
+      "reason": "Keep the selected-tab drawer specimen inside phone stages",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 479811,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 479900
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 479834,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 479900
       }

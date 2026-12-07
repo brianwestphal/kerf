@@ -13,8 +13,10 @@ import { signal } from 'kerfjs';
 import {
   LayoutGrid,
   MessageSquare,
+  PanelBottomClose,
   PanelLeft,
   Plus,
+  Save,
   SquarePlus,
   SquareTerminal,
   TriangleAlert,
@@ -424,8 +426,19 @@ export function TabBarDemo() {
           end={
             <ToolbarControlGroup>
               <ToolbarButton>Model</ToolbarButton>
-              <ToolbarButton>Save</ToolbarButton>
-              <ToolbarButton>Hide</ToolbarButton>
+              <ToolbarButton
+                ariaLabel="Save conversation"
+                icon={<LucideIcon icon={Save} name="save" />}
+              />
+              <ToolbarButton
+                ariaLabel="Hide drawer"
+                icon={
+                  <LucideIcon
+                    icon={PanelBottomClose}
+                    name="panel-bottom-close"
+                  />
+                }
+              />
             </ToolbarControlGroup>
           }
         >
