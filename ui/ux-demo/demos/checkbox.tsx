@@ -76,6 +76,15 @@ export function CheckboxDemo() {
           />
         </List>
       </CatalogExample>
+      <CatalogExample label="Supporting Detail" viewport={{ width: 'full' }}>
+        <Checkbox
+          id="catalog-draft-suggestions"
+          label="Include draft suggestions"
+          hint="Add unreviewed suggestions to this export."
+          hintDetail="Early design concept, available for limited testing while the export flow is refined."
+          action="checkbox-demo"
+        />
+      </CatalogExample>
     </CatalogExampleStack>
   );
 }

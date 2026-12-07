@@ -6362,14 +6362,14 @@
           "border": "self",
           "padding": "none",
           "notes": [
-            "A 20px box (18px compact) 8px (7px) before its label; hint and error sit directly under the label, on its text column, like a grouped choice hint. Stack standalone Checkboxes in a List gap=\"xs\" (8px), the same 28px pitch as RadioGroup choices."
+            "A 20px box (18px compact) 8px (7px) before its label. The hint, optional quiet italic hintDetail, and error sit under the label on its text column. Stack standalone Checkboxes in a List gap=\"xs\" (8px), the same 28px pitch as RadioGroup choices."
           ]
         }
       },
       "accessibility": {
         "obligations": [
           "A native <input type=\"checkbox\"> inside its <label>, invisibly over the drawn box, so the label names it and pointer, keyboard, touch exploration, and forms reach the real control; Space toggles it and focus shows the focus ring on the box.",
-          "The hint and error form the input's aria-description; an error sets aria-invalid=\"true\" and the danger border. indeterminate sets the native indeterminate property through wireCheckboxes, so assistive technology reports a mixed state."
+          "The hint, hintDetail, and error describe the input. Pass an id with hintDetail to link those lines through aria-describedby; otherwise the input uses aria-description. An error sets aria-invalid=\"true\" and the danger border. indeterminate sets the native indeterminate property through wireCheckboxes, so assistive technology reports a mixed state."
         ]
       },
       "content": { "interactive": [{ "kind": "contains" }] },
@@ -6384,6 +6384,7 @@
           "kui-checkbox__box",
           "kui-checkbox__label",
           "kui-checkbox__hint",
+          "kui-checkbox__hint-detail",
           "kui-checkbox__error"
         ],
         "rootElement": "div",
@@ -6610,13 +6611,13 @@
           "border": "self",
           "padding": "none",
           "notes": [
-            "By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement=\"start\" aligns the label and hint at the inline start and the track at the inline end. Both placements align the hint under the label."
+            "By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement=\"start\" aligns the label at the inline start and the track at the inline end. Both placements align the hint and optional quiet italic hintDetail under the label."
           ]
         }
       },
       "accessibility": {
         "obligations": [
-          "A native <input type=\"checkbox\" role=\"switch\"> inside its <label>, invisibly over the drawn track, so the label names it and assistive technology announces on or off; Space toggles it and focus shows the focus ring on the track. The hint is its aria-description. The thumb's slide is skipped when reduced motion is preferred."
+          "A native <input type=\"checkbox\" role=\"switch\"> inside its <label>, invisibly over the drawn track, so the label names it and assistive technology announces on or off; Space toggles it and focus shows the focus ring on the track. The hint and hintDetail describe the input. Pass an id with hintDetail to link both lines through aria-describedby; otherwise the input uses aria-description. The thumb's slide is skipped when reduced motion is preferred."
         ]
       },
       "content": { "interactive": [{ "kind": "contains" }] },
@@ -6631,7 +6632,8 @@
           "kui-switch__track",
           "kui-switch__thumb",
           "kui-switch__label",
-          "kui-switch__hint"
+          "kui-switch__hint",
+          "kui-switch__hint-detail"
         ],
         "rootElement": "div",
         "publicTokens": [

@@ -28,6 +28,8 @@ export interface SwitchProps {
   value?: string;
   /** Supporting text below the label, also the switch's description. */
   hint?: string;
+  /** Quiet italic text below the hint, included in the switch's description. */
+  hintDetail?: string;
   /** Place text after the track (default), or at the row's start with a trailing track. */
   labelPlacement?: 'end' | 'start';
   size?: SwitchSize;
@@ -57,6 +59,7 @@ export function Switch({
   name,
   value,
   hint,
+  hintDetail,
   labelPlacement,
   size = 'default',
   disabled = false,
@@ -67,6 +70,12 @@ export function Switch({
   rootAttributes = {},
   slot,
 }: SwitchProps) {
+  const descriptionId = hintDetail && id ? id : undefined;
+  const hintId = descriptionId && hint ? `${descriptionId}-hint` : undefined;
+  const detailId = descriptionId ? `${descriptionId}-hint-detail` : undefined;
+  const description = hintDetail
+    ? [hint, hintDetail].filter(Boolean).join(' ')
+    : hint;
   const row = (
     <label class="kui-switch__row">
       <span class="kui-switch__control">
@@ -81,7 +90,10 @@ export function Switch({
           checked={checked}
           disabled={disabled}
           data-action={action}
-          aria-description={hint}
+          aria-describedby={
+            detailId ? [hintId, detailId].filter(Boolean).join(' ') : undefined
+          }
+          aria-description={detailId ? undefined : description}
         />
         <span class="kui-switch__track" aria-hidden="true">
           <span class="kui-switch__thumb" />
@@ -108,10 +120,15 @@ export function Switch({
         row
       )}
       {hint === undefined ? null : (
-        <span class="kui-switch__hint" aria-hidden="true">
+        <span class="kui-switch__hint" id={hintId} aria-hidden="true">
           {hint}
         </span>
       )}
+      {hintDetail ? (
+        <em class="kui-switch__hint-detail" id={detailId} aria-hidden="true">
+          {hintDetail}
+        </em>
+      ) : null}
     </div>
   );
 }

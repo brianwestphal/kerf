@@ -54,6 +54,19 @@ export function SwitchDemo() {
           />
         </List>
       </CatalogExample>
+      <CatalogExample
+        label="Experimental Settings"
+        viewport={{ width: 'full' }}
+      >
+        <Switch
+          id="catalog-automatic-suggestions"
+          label="Automatic topic suggestions"
+          labelPlacement="start"
+          hint="Suggest related topics as you write."
+          hintDetail="Early design concept, available for limited testing while the settings flow is refined."
+          action="switch-demo"
+        />
+      </CatalogExample>
     </CatalogExampleStack>
   );
 }

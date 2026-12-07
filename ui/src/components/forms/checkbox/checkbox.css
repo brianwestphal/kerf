@@ -104,6 +104,7 @@
   opacity: 0.5;
 }
 .kui-checkbox__hint,
+.kui-checkbox__hint-detail,
 .kui-checkbox__error {
   display: block;
   padding-inline-start: calc(
@@ -114,8 +115,12 @@
   line-height: 1.6;
 }
 .kui-checkbox[data-size="compact"]
-  :is(.kui-checkbox__hint, .kui-checkbox__error) {
+  :is(.kui-checkbox__hint, .kui-checkbox__hint-detail, .kui-checkbox__error) {
   font-size: var(--kui-font-xs, remify(12px));
+}
+.kui-checkbox__hint-detail {
+  font-style: italic;
+  overflow-wrap: anywhere;
 }
 .kui-checkbox__error {
   color: var(--kui-color-danger-on-quiet);

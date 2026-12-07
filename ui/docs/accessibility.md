@@ -706,8 +706,8 @@ keyboard, touch exploration, and form submission all reach the real input.
 Keyboard focus draws the 3px focus ring with a 1px offset on the drawn shape;
 forced-colors mode paints checked state with `Highlight`.
 
-- `Checkbox` is an `<input type="checkbox">`; Space toggles it. `hint` and
-  `error` form its `aria-description`, and `error` sets `aria-invalid="true"`
+- `Checkbox` is an `<input type="checkbox">`; Space toggles it. `hint`,
+  `hintDetail`, and `error` describe it, and `error` sets `aria-invalid="true"`
   and a danger border. `indeterminate` renders a `data-indeterminate` marker
   that `wireCheckboxes(root)` turns into the native `indeterminate` property
   (the only way to set it), so assistive technology reports a mixed state; a
@@ -729,9 +729,14 @@ forced-colors mode paints checked state with `Highlight`.
   With [list rows](checkbox-group-list-rows.md), each native label fills its
   row and the focused checkbox's ring outlines that label.
 - `Switch` is an `<input type="checkbox" role="switch">`, so assistive
-  technology announces on and off; Space toggles it. Its `hint` is its
-  `aria-description`. The thumb's slide is skipped when reduced motion is
+  technology announces on and off; Space toggles it. Its `hint` and
+  `hintDetail` describe it. The thumb's slide is skipped when reduced motion is
   preferred. Use it only for a setting that applies immediately.
+
+On a `Switch` or `Checkbox`, `hintDetail` renders quiet italic supporting
+text below the hint. Pass a unique input `id` with `hintDetail` to link the
+visible lines through `aria-describedby` in reading order. With either prop
+omitted, the available supporting text is conveyed through `aria-description`.
 
 Hints sit on the label's text column, not under the drawn shape. Safari's
 default Tab order skips checkboxes and radios as it does buttons; the

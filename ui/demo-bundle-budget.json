@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 478800,
-  "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 478795,
+  "totalJavaScriptGzip": 479200,
+  "measuredLargestJavaScriptGzip": 164546,
+  "measuredTotalJavaScriptGzip": 479194,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8147,6 +8147,22 @@
         "measuredTotalJavaScriptGzip": 478795,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 478800
+      }
+    },
+    {
+      "at": "2026-12-07T05:54:44.665Z",
+      "reason": "Add italic supporting detail to Switch and Checkbox",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 478795,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478800
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 479194,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 479200
       }
     }
   ]

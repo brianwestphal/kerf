@@ -97,6 +97,78 @@ describe('Checkbox', () => {
           .getAttribute('aria-hidden'),
       ).toBe('true');
   });
+
+  it('includes the error after the two supporting lines', () => {
+    const root = render(
+      Checkbox({
+        label: 'Include suggestions',
+        id: 'suggestions',
+        hint: 'Adds drafts to the export.',
+        hintDetail: 'Early testing.',
+        error: 'Select a destination first.',
+      }),
+    );
+    const control = root.querySelector('input')!;
+    expect(control.getAttribute('aria-describedby')).toBe(
+      'suggestions-hint suggestions-hint-detail suggestions-error',
+    );
+    expect(root.querySelector('#suggestions-error')!.textContent).toBe(
+      'Select a destination first.',
+    );
+    expect(control.getAttribute('aria-invalid')).toBe('true');
+    const withoutHint = render(
+      Checkbox({
+        label: 'Include drafts',
+        id: 'drafts',
+        hintDetail: 'Early testing.',
+      }),
+    );
+    expect(
+      withoutHint.querySelector('input')!.getAttribute('aria-describedby'),
+    ).toBe('drafts-hint-detail');
+  });
+});
+
+describe.each([
+  ['Checkbox', Checkbox],
+  ['Switch', Switch],
+] as const)('%s supporting detail', (_name, Toggle) => {
+  it('references the two visible lines in order outside the label', () => {
+    const root = render(
+      Toggle({
+        label: 'Experimental setting',
+        id: 'experimental',
+        hint: 'Explains the setting.',
+        hintDetail: 'Early testing.',
+      }),
+    );
+    const control = root.querySelector('input')!;
+    const detail = root.querySelector('em')!;
+    expect(control.getAttribute('aria-describedby')).toBe(
+      'experimental-hint experimental-hint-detail',
+    );
+    expect(control.hasAttribute('aria-description')).toBe(false);
+    expect(control.closest('label')!.textContent).toBe('Experimental setting');
+    expect(detail.id).toBe('experimental-hint-detail');
+    expect(detail.previousElementSibling!.id).toBe('experimental-hint');
+    expect(detail.textContent).toBe('Early testing.');
+  });
+
+  it('preserves the full description when there is no input id', () => {
+    const root = render(
+      Toggle({
+        label: 'Experimental setting',
+        hint: 'Explains the setting.',
+        hintDetail: 'Early testing.',
+      }),
+    );
+    const control = root.querySelector('input')!;
+    expect(control.hasAttribute('aria-describedby')).toBe(false);
+    expect(control.getAttribute('aria-description')).toBe(
+      'Explains the setting. Early testing.',
+    );
+    expect(root.querySelector('em')!.hasAttribute('id')).toBe(false);
+  });
 });
 
 describe('wireCheckboxes', () => {
@@ -338,6 +410,20 @@ describe('Switch', () => {
       'disabled',
     ])
       expect(input.hasAttribute(attribute)).toBe(false);
+    expect(root.querySelector('.kui-switch__hint')).toBe(null);
+  });
+
+  it('uses its detail as the description when no hint is supplied', () => {
+    const root = render(
+      Switch({
+        label: 'Experimental setting',
+        id: 'experimental',
+        hintDetail: 'Early testing.',
+      }),
+    );
+    expect(root.querySelector('input')!.getAttribute('aria-describedby')).toBe(
+      'experimental-hint-detail',
+    );
     expect(root.querySelector('.kui-switch__hint')).toBe(null);
   });
 

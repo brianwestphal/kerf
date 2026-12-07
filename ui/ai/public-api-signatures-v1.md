@@ -7810,6 +7810,8 @@ interface CheckboxProps {
     value?: string;
     /** Supporting text below the label, also the checkbox's description. */
     hint?: string;
+    /** Quiet italic text below the hint, included in the checkbox's description. */
+    hintDetail?: string;
     /** A validation message: shown in the danger color and marking it invalid. */
     error?: string;
     size?: CheckboxSize;
@@ -8020,6 +8022,8 @@ interface SwitchProps {
     value?: string;
     /** Supporting text below the label, also the switch's description. */
     hint?: string;
+    /** Quiet italic text below the hint, included in the switch's description. */
+    hintDetail?: string;
     /** Place text after the track (default), or at the row's start with a trailing track. */
     labelPlacement?: 'end' | 'start';
     size?: SwitchSize;
@@ -8041,7 +8045,7 @@ interface SwitchProps {
  * `role="switch"`, drawn as a track and thumb beside its label, with an
  * optional hint aligned under the label.
  */
-declare function Switch({ label, labelAccessory, checked, name, value, hint, labelPlacement, size, disabled, action, form, id, className, rootAttributes, slot, }: SwitchProps): SafeHtml;
+declare function Switch({ label, labelAccessory, checked, name, value, hint, hintDetail, labelPlacement, size, disabled, action, form, id, className, rootAttributes, slot, }: SwitchProps): SafeHtml;
 
 export { Switch, type SwitchProps, type SwitchRootAttributes, type SwitchSize };
 ```

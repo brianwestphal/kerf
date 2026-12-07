@@ -18,6 +18,76 @@ const box = (locator: Locator) =>
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
   });
 
+for (const { component, regionName, label, hint, detail } of [
+  {
+    component: 'switch',
+    regionName: 'Experimental Settings',
+    label: 'Automatic topic suggestions',
+    hint: 'Suggest related topics as you write.',
+    detail:
+      'Early design concept, available for limited testing while the settings flow is refined.',
+  },
+  {
+    component: 'checkbox',
+    regionName: 'Supporting Detail',
+    label: 'Include draft suggestions',
+    hint: 'Add unreviewed suggestions to this export.',
+    detail:
+      'Early design concept, available for limited testing while the export flow is refined.',
+  },
+] as const) {
+  test(`a ${component} describes its quiet italic detail on the label column`, async ({
+    page,
+    browserName,
+  }, info) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    const demo = await openDemo(page, component);
+    const region = demo.getByRole('region', { name: regionName, exact: true });
+    const control = region.getByRole(component, { name: label, exact: true });
+    const copy = region.getByText(detail, { exact: true });
+    await expect(control).toHaveAccessibleDescription(`${hint} ${detail}`);
+    await expect(copy).toHaveCSS('font-style', 'italic');
+    if (browserName === 'chromium')
+      await region.screenshot({
+        path: info.outputPath(`kf-1n7qd5-${component}-light-1100.png`),
+        animations: 'disabled',
+      });
+
+    await page.setViewportSize({ width: 320, height: 850 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const geometry = await region.evaluate((element, component) => {
+      const lines = (part: string) => {
+        const range = document.createRange();
+        range.selectNodeContents(
+          element.querySelector(`.kui-${component}__${part}`)!,
+        );
+        return Array.from(range.getClientRects());
+      };
+      const [name] = lines('label');
+      const supporting = lines('hint');
+      const maturity = lines('hint-detail');
+      return {
+        nameStart: name!.left,
+        hintStart: supporting[0]!.left,
+        detailStart: maturity[0]!.left,
+        detailTop: maturity[0]!.top,
+        hintBottom: supporting.at(-1)!.bottom,
+        detailLines: new Set(maturity.map(({ top }) => top)).size,
+      };
+    }, component);
+    expect(geometry.detailStart).toBeCloseTo(geometry.nameStart, 0);
+    expect(geometry.detailStart).toBeCloseTo(geometry.hintStart, 0);
+    expect(geometry.detailTop).toBeGreaterThan(geometry.hintBottom);
+    expect(geometry.detailLines).toBeGreaterThan(1);
+    await expect(control).toHaveAccessibleDescription(`${hint} ${detail}`);
+    if (browserName === 'chromium')
+      await region.screenshot({
+        path: info.outputPath(`kf-1n7qd5-${component}-dark-320.png`),
+        animations: 'disabled',
+      });
+  });
+}
+
 test('a Checkbox toggles from its label and the keyboard and shows the ring on its box', async ({
   page,
   browserName,

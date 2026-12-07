@@ -35,6 +35,8 @@ export interface CheckboxProps {
   value?: string;
   /** Supporting text below the label, also the checkbox's description. */
   hint?: string;
+  /** Quiet italic text below the hint, included in the checkbox's description. */
+  hintDetail?: string;
   /** A validation message: shown in the danger color and marking it invalid. */
   error?: string;
   size?: CheckboxSize;
@@ -72,6 +74,7 @@ export function renderCheckbox(
     name,
     value,
     hint,
+    hintDetail,
     error,
     size = 'default',
     disabled = false,
@@ -85,11 +88,16 @@ export function renderCheckbox(
   }: CheckboxProps,
   listRow = false,
 ) {
-  const description = [hint, error].filter(Boolean).join(' ') || undefined;
+  const descriptionId = hintDetail && id ? id : undefined;
+  const hintId = descriptionId && hint ? `${descriptionId}-hint` : undefined;
+  const detailId = descriptionId ? `${descriptionId}-hint-detail` : undefined;
+  const errorId = descriptionId && error ? `${descriptionId}-error` : undefined;
+  const description =
+    [hint, hintDetail, error].filter(Boolean).join(' ') || undefined;
   const labelText = <span class="kui-checkbox__label">{label}</span>;
   const hintText =
     hint === undefined ? null : (
-      <span class="kui-checkbox__hint" aria-hidden="true">
+      <span class="kui-checkbox__hint" id={hintId} aria-hidden="true">
         {hint}
       </span>
     );
@@ -108,7 +116,12 @@ export function renderCheckbox(
           required={required}
           data-action={action}
           data-indeterminate={indeterminate ? '' : undefined}
-          aria-description={description}
+          aria-describedby={
+            detailId
+              ? [hintId, detailId, errorId].filter(Boolean).join(' ')
+              : undefined
+          }
+          aria-description={detailId ? undefined : description}
           aria-invalid={error ? 'true' : undefined}
         />
         <span class="kui-checkbox__box" aria-hidden="true">
@@ -145,8 +158,13 @@ export function renderCheckbox(
         row
       )}
       {listRow ? null : hintText}
+      {hintDetail ? (
+        <em class="kui-checkbox__hint-detail" id={detailId} aria-hidden="true">
+          {hintDetail}
+        </em>
+      ) : null}
       {error === undefined ? null : (
-        <span class="kui-checkbox__error" aria-hidden="true">
+        <span class="kui-checkbox__error" id={errorId} aria-hidden="true">
           {error}
         </span>
       )}

@@ -37,6 +37,7 @@ Exact prop names and types: [`@kerfjs/ui/switch`](../public-api-signatures-v1.md
 
 - on or off
 - hint
+- italic supporting line (hintDetail)
 - disabled
 - default or compact size
 
@@ -56,11 +57,11 @@ No wiring helper.
 
 Margin: none · border: self · padding: none (layout role: controls). `self` means the component already owns it — do not add wrapper padding, margin, or borders around it.
 
-- By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement="start" aligns the label and hint at the inline start and the track at the inline end. Both placements align the hint under the label.
+- By default the 35×20 track (31.5×18 compact) precedes its label by 8px (7px). For a settings row, labelPlacement="start" aligns the label at the inline start and the track at the inline end. Both placements align the hint and optional quiet italic hintDetail under the label.
 
 ## Accessibility
 
-- A native \<input type="checkbox" role="switch"> inside its \<label>, invisibly over the drawn track, so the label names it and assistive technology announces on or off; Space toggles it and focus shows the focus ring on the track. The hint is its aria-description. The thumb's slide is skipped when reduced motion is preferred.
+- A native \<input type="checkbox" role="switch"> inside its \<label>, invisibly over the drawn track, so the label names it and assistive technology announces on or off; Space toggles it and focus shows the focus ring on the track. The hint and hintDetail describe the input. Pass an id with hintDetail to link both lines through aria-describedby; otherwise the input uses aria-description. The thumb's slide is skipped when reduced motion is preferred.
 
 The component renders controls inside it, so it cannot sit in the zones of a component whose root is a control or link. (`KUI-V014`)
 
@@ -68,9 +69,9 @@ The component renders controls inside it, so it cannot sit in the zones of a com
 
 The component owns its own styles. Configure it through its props and variants; do not override its internals.
 
-Public class hooks (select for layout placement only, never to change the component's look): `kui-switch`, `kui-switch__row`, `kui-switch__control`, `kui-switch__input`, `kui-switch__track`, `kui-switch__thumb`, `kui-switch__label`, `kui-switch__hint`.
+Public class hooks (select for layout placement only, never to change the component's look): `kui-switch`, `kui-switch__row`, `kui-switch__control`, `kui-switch__input`, `kui-switch__track`, `kui-switch__thumb`, `kui-switch__label`, `kui-switch__hint`, `kui-switch__hint-detail`.
 
-Never put `kui-switch`, `kui-switch__row`, `kui-switch__control`, `kui-switch__input`, `kui-switch__track`, `kui-switch__thumb`, `kui-switch__label`, `kui-switch__hint` on an element you write; render `Switch` instead (`KUI-L103`).
+Never put `kui-switch`, `kui-switch__row`, `kui-switch__control`, `kui-switch__input`, `kui-switch__track`, `kui-switch__thumb`, `kui-switch__label`, `kui-switch__hint`, `kui-switch__hint-detail` on an element you write; render `Switch` instead (`KUI-L103`).
 
 Public tokens it reads: `--kui-color-brand-fill-loud`, `--kui-color-neutral-border-normal`, `--kui-color-surface`, `--kui-color-text`, `--kui-color-text-quiet`, `--kui-focus-ring`, `--kui-font-m`, `--kui-font-s`, `--kui-font-xs`. Set a token only where its public contract allows; prefer a prop.
 
