@@ -4330,11 +4330,12 @@
       },
       "accessibility": {
         "obligations": [
-          "ListItem uses native button activation and pressed maps to aria-pressed; ListItemLink uses native anchor activation and external opens a new tab with safe rel and an announced default label. Both map selected to aria-current; disabled or loading links omit href and leave the tab order. rootAttributes cannot add role=menuitem or replace owned ARIA; trailing is dormant content and must not contain controls. A draggable row reorders by pointer drag or, with wireListReorder, Alt+Shift+ArrowUp/ArrowDown; a placeholder is never draggable."
+          "With action, ListItem uses native button activation and pressed maps to aria-pressed; ListItemLink uses native anchor activation and external opens a new tab with safe rel and an announced default label. Both map selected to aria-current; disabled or loading links omit href and leave the tab order. rootAttributes cannot add role=menuitem or replace owned ARIA; trailing is dormant content and must not contain controls. A draggable row reorders by pointer drag or, with wireListReorder, Alt+Shift+ArrowUp/ArrowDown; a placeholder is never draggable.",
+          "Without action, ListItem is a non-focusable group named by accessibleLabel or its plain-text label. Its content keeps full contrast with no hover or pressed treatment. Provide accessibleLabel for a rich label when the group needs an explicit name."
         ]
       },
       "content": {
-        "interactive": [{ "kind": "root" }],
+        "interactive": [{ "kind": "root", "whenProps": ["action"] }],
         "exports": { "ListItemLink": { "interactive": [{ "kind": "root" }] } }
       },
       "cssValueProps": [

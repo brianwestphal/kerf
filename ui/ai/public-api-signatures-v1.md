@@ -1461,7 +1461,8 @@ interface ListItemProps {
     density?: 'default' | 'compact' | 'spacious' | /** @deprecated Use default. */ 'standard';
     divider?: 'none' | 'before' | 'after' | 'both';
     selected?: boolean;
-    action: string;
+    /** Delegated action. Omit it for an undimmed, non-interactive display row. */
+    action?: string;
     itemId?: string;
     className?: string;
     pressed?: boolean;

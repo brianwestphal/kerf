@@ -2015,6 +2015,37 @@ describe('production UI primitives', () => {
     ).toContain('data-placement="inline" data-safe-area-insets="true"');
   });
 
+  it('renders a ListItem without an action as named display content', () => {
+    const display = asHtml(
+      ListItem({
+        label: 'Triage Summary',
+        description: 'Needs attention',
+        icon,
+        status: 'Review',
+        trailing: <span>3</span>,
+        accessibleLabel: 'Triage Status',
+        disabled: true,
+        pressed: true,
+        selected: true,
+        tabIndex: 0,
+        draggable: true,
+        dragging: true,
+        dropPosition: 'after',
+      }),
+    );
+    expect(display).toMatch(/^<div role="group" class="kui-list-item"/);
+    expect(display).toContain('aria-label="Triage Status"');
+    expect(display).toContain('kui-list-item__description">Needs attention');
+    expect(display).toContain('kui-list-item__status">Review');
+    expect(display).toContain('Review</span><span>3</span>');
+    expect(display).not.toMatch(
+      /\b(?:data-action|data-kui-disabled|data-dragging|data-drop-position|aria-current|aria-pressed|disabled|tabindex|draggable)=/,
+    );
+    expect(asHtml(ListItem({ label: 'Summary' }))).toContain(
+      'aria-label="Summary"',
+    );
+  });
+
   it('renders menu navigation, toggle, action, disabled, and multiline states', () => {
     const item = asHtml(
       ListItem({

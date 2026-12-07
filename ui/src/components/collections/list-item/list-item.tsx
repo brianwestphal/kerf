@@ -75,7 +75,8 @@ export interface ListItemProps {
     | /** @deprecated Use default. */ 'standard';
   divider?: 'none' | 'before' | 'after' | 'both';
   selected?: boolean;
-  action: string;
+  /** Delegated action. Omit it for an undimmed, non-interactive display row. */
+  action?: string;
   itemId?: string;
   className?: string;
   pressed?: boolean;
@@ -146,14 +147,17 @@ export function ListItem({
     PROTECTED_ROOT_DATA_ATTRIBUTES,
   );
   const tile = icon ? listIconTilePresentation(iconTile, 'list-item') : null;
+  const interactive = action !== undefined;
+  const Root = interactive ? 'button' : 'div';
   return (
-    <button
+    <Root
       {...extensionAttributes}
-      type="button"
+      type={interactive ? 'button' : undefined}
+      role={interactive ? undefined : 'group'}
       class={`kui-list-item ${className}`.trim()}
       title={placeholder ? undefined : title}
-      disabled={disabled || placeholder}
-      tabindex={placeholder ? -1 : tabIndex}
+      disabled={interactive && (disabled || placeholder)}
+      tabindex={interactive ? (placeholder ? -1 : tabIndex) : undefined}
       data-component="list-item"
       data-action={placeholder ? undefined : action}
       data-item-id={itemId}
@@ -167,14 +171,21 @@ export function ListItem({
       data-divider={divider}
       data-busy={busy ? 'true' : undefined}
       data-state={state}
-      data-kui-disabled={disabled ? 'true' : undefined}
+      data-kui-disabled={interactive && disabled ? 'true' : undefined}
       data-placeholder={placeholder ? 'true' : undefined}
-      draggable={nativeDraggable(draggable, placeholder)}
-      data-dragging={dragging ? 'true' : undefined}
-      data-drop-position={dropPosition}
-      aria-label={accessibleLabel}
-      aria-current={selected ? 'page' : undefined}
-      aria-pressed={pressed === undefined ? undefined : String(pressed)}
+      draggable={
+        interactive ? nativeDraggable(draggable, placeholder) : undefined
+      }
+      data-dragging={interactive && dragging ? 'true' : undefined}
+      data-drop-position={interactive ? dropPosition : undefined}
+      aria-label={
+        accessibleLabel ??
+        (!interactive && typeof label === 'string' ? label : undefined)
+      }
+      aria-current={interactive && selected ? 'page' : undefined}
+      aria-pressed={
+        interactive && pressed !== undefined ? String(pressed) : undefined
+      }
       aria-busy={placeholder || busy ? 'true' : undefined}
       slot={slot}
     >
@@ -189,7 +200,7 @@ export function ListItem({
         multiline,
         placeholder,
       })}
-    </button>
+    </Root>
   );
 }
 

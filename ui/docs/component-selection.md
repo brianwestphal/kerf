@@ -409,6 +409,8 @@ geometry while rendering a native anchor. `external` opens a new tab with
 `noopener noreferrer` and announces that behavior in the default accessible
 name. Disabled and loading links omit `href` and leave the tab order. Use
 `ListItem` for an application action dispatched through `action`.
+Omit `action` from a `ListItem` to show live status or metadata at full
+contrast when the row has no available action.
 
 Use `Toolbar responsive="trailing-priority"` for a collapsible search in the
 trailing zone that should take a full second row when expanded. `responsiveAt`

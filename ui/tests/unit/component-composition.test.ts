@@ -142,7 +142,7 @@ describe('component composition catalog contract', () => {
       composition.entries.find((item) => item.id === id)!;
     // KF-0P9WWB: the rules KUI-V014 reads, as the catalog declares them.
     expect(entry('list-item').content).toEqual({
-      interactive: [{ kind: 'root' }],
+      interactive: [{ kind: 'root', whenProps: ['action'] }],
       exports: { ListItemLink: { interactive: [{ kind: 'root' }] } },
     });
     expect(entry('chip').content?.interactive).toEqual([

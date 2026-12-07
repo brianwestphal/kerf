@@ -1,3 +1,4 @@
+import { Badge } from '@kerfjs/ui/badge';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
 import { List } from '@kerfjs/ui/list';
 import { ListItem, ListItemLink } from '@kerfjs/ui/list-item';
@@ -272,6 +273,23 @@ export function ListItemDemo() {
             <LucideIcon icon={CircleQuestionMark} name="circle-question-mark" />
           }
           disabled
+        />
+      </CatalogExample>
+      <CatalogExample
+        label="Display Row"
+        viewport={{ width: 'compact', surface: 'default' }}
+      >
+        <ListItem
+          itemId="triage-summary"
+          label="Triage Summary"
+          description="Unassigned tickets"
+          icon={<LucideIcon icon={Inbox} name="inbox" />}
+          status={
+            <Badge tone="warning" size="compact">
+              Needs Review
+            </Badge>
+          }
+          trailing={<Text variant="span">3</Text>}
         />
       </CatalogExample>
       <CatalogExample align="none">

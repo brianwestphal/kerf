@@ -1,5 +1,43 @@
 import { expect, test } from '@playwright/test';
 
+test('a display ListItem keeps full contrast without an action or focus', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?component=list-item');
+    const example = page.getByRole('region', { name: 'Display Row' });
+    const row = example.getByRole('group', { name: 'Triage Summary' });
+    await expect(row.getByText('Unassigned tickets')).toBeVisible();
+    await expect(row.getByText('Needs Review')).toBeVisible();
+    await expect(row.getByText('3', { exact: true })).toBeVisible();
+    await expect(row.locator('[data-lucide="inbox"]')).toBeVisible();
+    await expect(example.getByRole('button')).toHaveCount(0);
+    expect(
+      await row.evaluate((element: HTMLElement) => {
+        element.focus();
+        return document.activeElement === element;
+      }),
+    ).toBe(false);
+
+    const log = page.locator('.catalog-log');
+    const before = await log.textContent();
+    await row.hover();
+    await expect(row).toHaveCSS('opacity', '1');
+    await expect(row).toHaveCSS('cursor', 'auto');
+    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await row.click();
+    await expect(log).toHaveText(before ?? '');
+    if (browserName === 'chromium') {
+      await example.locator('[data-catalog-example-viewport]').screenshot({
+        path: testInfo.outputPath(`list-item-display-${width}.png`),
+        animations: 'disabled',
+      });
+    }
+  }
+});
+
 test('ListItem uses public resting and state border tones from its list', async ({
   page,
 }, testInfo) => {

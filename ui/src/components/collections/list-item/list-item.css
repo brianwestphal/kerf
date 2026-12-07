@@ -136,8 +136,14 @@
   grid-column: 2;
 }
 
+/* Display rows keep their resting surface and cursor. */
+.kui-list-item[role="group"] {
+  cursor: auto;
+}
+
 /* A selected or current row keeps its selected tint while hovered. */
 .kui-list-item:hover:not(
+    [role="group"],
     [data-placeholder="true"],
     [aria-current="page"],
     [aria-pressed="true"],

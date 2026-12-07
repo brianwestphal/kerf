@@ -579,7 +579,7 @@ export const generatedKerfCatalog = [
     "category": "Navigation",
     "kind": "component",
     "source": "kerf",
-    "description": "Selectable, disabled, trailing, and multiline action or link rows.",
+    "description": "Display, action, and link rows with the same geometry and content slots.",
     "uses": [
       "lucide-icon",
       "loading-spinner"

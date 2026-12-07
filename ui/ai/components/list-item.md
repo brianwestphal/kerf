@@ -4,13 +4,14 @@
 
 `@kerfjs/ui:list-item` · Kerf UI · component · Navigation
 
-Configurable native-button action rows and native-anchor navigation rows with structured labels, status/busy metadata, density, group dividers, protected domain metadata hooks, and rounded-boundary overflow clipping.
+Configurable display, native-button action, and native-anchor navigation rows with structured labels, status/busy metadata, density, group dividers, protected domain metadata hooks, and rounded-boundary overflow clipping.
 
 ## When to use
 
-Selectable, disabled, trailing, and multiline action or link rows.
+Display, action, and link rows with the same geometry and content slots.
 
 - Render a selectable, disabled, trailing, or multiline sidebar action row whose descendants must remain clipped to the rounded row boundary; use ListItemLink when the destination has an href and needs native link activation.
+- Omit action to show live status or metadata at full contrast when the row has no available action.
 - A settings or command row identifies each entry by a colored icon tile (iconTile) instead of a bare glyph.
 
 **Not when:**
@@ -38,6 +39,7 @@ Exact prop names and types: [`@kerfjs/ui/list-item`](../public-api-signatures-v1
 **Variants (configure, do not restyle):**
 
 - native link and external link
+- display row (omit action)
 - selected
 - pressed
 - disabled
@@ -87,9 +89,10 @@ Margin: self · border: self · padding: self (layout role: navigation). `self` 
 
 ## Accessibility
 
-- ListItem uses native button activation and pressed maps to aria-pressed; ListItemLink uses native anchor activation and external opens a new tab with safe rel and an announced default label. Both map selected to aria-current; disabled or loading links omit href and leave the tab order. rootAttributes cannot add role=menuitem or replace owned ARIA; trailing is dormant content and must not contain controls. A draggable row reorders by pointer drag or, with wireListReorder, Alt+Shift+ArrowUp/ArrowDown; a placeholder is never draggable.
+- With action, ListItem uses native button activation and pressed maps to aria-pressed; ListItemLink uses native anchor activation and external opens a new tab with safe rel and an announced default label. Both map selected to aria-current; disabled or loading links omit href and leave the tab order. rootAttributes cannot add role=menuitem or replace owned ARIA; trailing is dormant content and must not contain controls. A draggable row reorders by pointer drag or, with wireListReorder, Alt+Shift+ArrowUp/ArrowDown; a placeholder is never draggable.
+- Without action, ListItem is a non-focusable group named by accessibleLabel or its plain-text label. Its content keeps full contrast with no hover or pressed treatment. Provide accessibleLabel for a rich label when the group needs an explicit name.
 
-The component renders a native control or link as its root, so it cannot sit in another such component's zones, and its own zones cannot hold a control, a link, or a component that renders one. (`KUI-V014`)
+The component renders a native control or link as its root when `action` is set, so it cannot sit in another such component's zones, and its own zones cannot hold a control, a link, or a component that renders one. (`KUI-V014`)
 
 `ListItemLink` renders a native control or link as its root, so it cannot sit in another such component's zones, and its own zones cannot hold a control, a link, or a component that renders one. (`KUI-V014`)
 
