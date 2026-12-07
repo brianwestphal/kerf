@@ -148,6 +148,15 @@ function clippedTab(tab: HTMLElement, left: number, right: number): boolean {
 
 const TAB_ITEMS = ':scope > .kui-tab-bar-item';
 const CLIPPED_TAB = 'data-tab-clipped';
+const PRIORITIZE_SELECTED_TAB = 'data-prioritize-selected-tab';
+
+function prioritizedLastTab(strip: HTMLElement): Element | null {
+  const last = strip.lastElementChild;
+  return strip.hasAttribute(PRIORITIZE_SELECTED_TAB) &&
+    last?.matches('.kui-tab-bar-item[data-selected="true"]')
+    ? last
+    : null;
+}
 
 function paintWholeTabs(strip: HTMLElement): void {
   const { left, right } = scrollportBounds(strip);
@@ -167,6 +176,10 @@ function clearClippedTabs(strip: HTMLElement): void {
 function reveal(tab: HTMLElement | null | undefined): void {
   if (!tab) return;
   const strip = tab.closest<HTMLElement>(TAB_LIST);
+  if (strip && prioritizedLastTab(strip) === tabRoot(tab)) {
+    revealInStrip(tab);
+    return;
+  }
   if (!strip?.hasAttribute('data-whole-tabs')) {
     tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return;
@@ -192,9 +205,13 @@ function revealInStrip(tab: HTMLElement): void {
       tab.getBoundingClientRect())
     : tab.getBoundingClientRect();
   if (snap) {
-    const edge = snapStartEdge(strip, bounds, style);
-    strip.scrollLeft +=
-      (style.direction === 'rtl' ? box.right : box.left) - edge;
+    const rtl = style.direction === 'rtl';
+    if (prioritizedLastTab(strip) === tabRoot(tab)) {
+      strip.scrollLeft = rtl ? -strip.scrollWidth : strip.scrollWidth;
+    } else {
+      const edge = snapStartEdge(strip, bounds, style);
+      strip.scrollLeft += (rtl ? box.right : box.left) - edge;
+    }
     if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
     return;
   }
@@ -313,6 +330,7 @@ export function wireTabBars(
   )!;
   const view = ownerDocument.defaultView!;
   const snapExtras = new WeakMap<HTMLElement, number>();
+  const selectedEndPositions = new WeakMap<HTMLElement, number>();
   const snapStrips = new Set<HTMLElement>();
   const snapObserved = new Set<HTMLElement>();
   // KF-NNSAT8: the end room lives in the strip's inline style, which TabBar
@@ -367,6 +385,7 @@ export function wireTabBars(
     if (strip.dataset.snapTabs !== 'true') {
       strip.style.removeProperty(SNAP_END_EXTRA);
       snapExtras.delete(strip);
+      selectedEndPositions.delete(strip);
       clearClippedTabs(strip);
       snapStrips.delete(strip);
       return;
@@ -385,12 +404,13 @@ export function wireTabBars(
     const bounds = strip.getBoundingClientRect();
     const style = view.getComputedStyle(strip);
     const rtl = style.direction === 'rtl';
+    const endTab = prioritizedLastTab(strip);
     const baseMaximum = Math.max(
       0,
       strip.scrollWidth - strip.clientWidth - previousExtra,
     );
     let extra = 0;
-    if (baseMaximum > 0 && last) {
+    if (baseMaximum > 0 && last && !endTab) {
       const lastBox = last.getBoundingClientRect();
       const edge = snapStartEdge(strip, bounds, style);
       const desired = rtl
@@ -406,6 +426,21 @@ export function wireTabBars(
       // measured during layout is re-measured next frame until it holds.
       scheduleSnapSync();
     }
+    if (endTab) {
+      // A resize can put a previously revealed final tab beyond the nearest
+      // old snap point. Keep the end pinned while it has focus or was at end.
+      const end = (rtl ? -1 : 1) * (strip.scrollWidth - strip.clientWidth);
+      const previous = selectedEndPositions.get(strip);
+      const scrolled = snapScroll.get(strip) ?? strip.scrollLeft;
+      if (
+        previous !== undefined &&
+        end !== previous &&
+        (endTab.contains(ownerDocument.activeElement) ||
+          Math.abs(scrolled - previous) <= 1)
+      )
+        strip.scrollLeft = end;
+      selectedEndPositions.set(strip, end);
+    } else selectedEndPositions.delete(strip);
     if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
     else clearClippedTabs(strip);
   };
@@ -420,6 +455,7 @@ export function wireTabBars(
       if (!root.contains(strip)) {
         strip.style.removeProperty(SNAP_END_EXTRA);
         clearClippedTabs(strip);
+        selectedEndPositions.delete(strip);
         snapStrips.delete(strip);
       }
   };
@@ -444,7 +480,13 @@ export function wireTabBars(
     const style = view.getComputedStyle(strip);
     const rtl = style.direction === 'rtl';
     const edge = snapStartEdge(strip, bounds, style);
+    const endTab = prioritizedLastTab(strip);
     const distances = peers.map((peer) => {
+      if (peer === endTab)
+        return (
+          (rtl ? -1 : 1) * (strip.scrollWidth - strip.clientWidth) -
+          strip.scrollLeft
+        );
       const box = peer.getBoundingClientRect();
       return rtl ? box.right - edge : box.left - edge;
     });
@@ -838,9 +880,12 @@ export function wireTabBars(
     // `data-tab-bar-id`: a morph that renames a bar re-reports its fit.
     attributeFilter: [
       'aria-selected',
+      'data-selected',
+      'data-kui-tab-name',
       'dir',
       'data-snap-tabs',
       'data-whole-tabs',
+      PRIORITIZE_SELECTED_TAB,
       CLIPPED_TAB,
       'data-tab-bar-id',
     ],

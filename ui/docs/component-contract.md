@@ -967,6 +967,11 @@ selection and tab order.
 In the opt-in `snapTabs="whole"` mode, the wiring suppresses painting and
 pointer input for any tab clipped at either inline edge. Clipped tabs still
 contribute to the scroll range and remain available to roving keyboard focus.
+With `prioritizeSelectedTab`, the active intrinsic tab gets its natural width
+first, bounded by the strip. If its name and chrome cannot both fit, text and
+spacing yield first. A selected final tab in snap mode uses the native scroll
+end without synthetic end room. The fit callback reports its measured
+`selectedTabShortfall` so the application can reclaim width from a fixed zone.
 ResizeObserver notifications coalesce snap measurements into the next animation
 frame, so geometry writes cannot resize the observed strip during observer delivery.
 `wireTabBars` watches the whole root it is given, but a mutation re-measures only

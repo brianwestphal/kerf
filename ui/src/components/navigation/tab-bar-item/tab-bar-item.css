@@ -75,6 +75,95 @@
     calc(100% - var(--kui-tab-bar-strip-scroll-padding-inline, 0px))
   );
 }
+/* An active tab can use the strip's width before other tabs claim it. The
+   select button lays out its chrome in intrinsic tracks so the text and
+   spacing can shrink to zero without squeezing the icons. */
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > .kui-tab-bar-item[data-selected="true"] {
+  --_kui-tab-bar-item-active-leading-gap: 0px;
+  --_kui-tab-bar-item-active-trailing-gap: 0px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex-shrink: 0;
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab][data-whole-tabs]
+  > .kui-tab-bar-item[data-selected="true"] {
+  max-inline-size: max(
+    0px,
+    calc(100% - var(--kui-tab-bar-strip-scroll-padding-inline, 0px))
+  );
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > .kui-tab-bar-item[data-selected="true"]:last-child {
+  scroll-snap-align: end;
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > .kui-tab-bar-item[data-selected="true"]:not(
+    [data-presentation="icon-only"]
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > .kui-tab-bar-item[data-selected="true"]:not(
+    [data-presentation="icon-only"]
+  ):has(> .kui-tab-bar-item__close) {
+  grid-template-columns: max-content minmax(0, max-content);
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > .kui-tab-bar-item[data-selected="true"]:not([data-presentation="icon-only"])
+  > .kui-tab-bar-item__close {
+  margin-inline-start: 0;
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > .kui-tab-bar-item[data-selected="true"]:not([data-presentation="icon-only"])
+  > .kui-tab-bar-item__select {
+  --_kui-tab-bar-item-active-padding: var(
+    --kui-layout-item-padding,
+    remify(8px)
+  );
+  --_kui-tab-bar-item-active-gap: var(--kui-layout-item-gap, remify(8px));
+  display: grid;
+  padding-inline: 0;
+  grid-template-columns:
+    minmax(0, var(--_kui-tab-bar-item-active-padding))
+    [leading] max-content minmax(0, var(--_kui-tab-bar-item-active-leading-gap))
+    [label] minmax(0, max-content) minmax(
+      0,
+      var(--_kui-tab-bar-item-active-trailing-gap)
+    )
+    [trailing] max-content minmax(0, var(--_kui-tab-bar-item-active-padding));
+  column-gap: 0;
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > [data-selected="true"]
+  > .kui-tab-bar-item__select:has(
+    > :not(.kui-tab-bar-item__label, .kui-tab-bar-item__trailing)
+  ) {
+  --_kui-tab-bar-item-active-leading-gap: var(--_kui-tab-bar-item-active-gap);
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > [data-selected="true"]
+  > .kui-tab-bar-item__select:has(> .kui-tab-bar-item__trailing) {
+  --_kui-tab-bar-item-active-trailing-gap: var(--_kui-tab-bar-item-active-gap);
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > [data-selected="true"]
+  > .kui-tab-bar-item__select
+  > :not(.kui-tab-bar-item__label, .kui-tab-bar-item__trailing) {
+  grid-column: leading;
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > [data-selected="true"]
+  .kui-tab-bar-item__label {
+  min-inline-size: 0;
+  grid-column: label;
+}
+.kui-tab-bar__tabs[data-prioritize-selected-tab]
+  > [data-selected="true"]
+  .kui-tab-bar-item__trailing {
+  grid-column: trailing;
+}
 /* Keep the measured space and accessible tab order. The wiring can focus
    a hidden tab and scroll it fully into view for keyboard navigation. */
 .kui-tab-bar__tabs[data-whole-tabs] > .kui-tab-bar-item[data-tab-clipped] {

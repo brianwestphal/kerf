@@ -1426,6 +1426,90 @@ describe('TabBar wiring', () => {
       expect(strip.scrollLeft).toBe(0);
       stop();
     });
+
+    it.each(['ltr', 'rtl'])(
+      'snaps a prioritized final tab to the native scroll end (%s)',
+      async (direction) => {
+        const root = bar('prioritized-snap', true);
+        const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
+        const last = strip.lastElementChild as HTMLElement;
+        const unit = direction === 'rtl' ? -1 : 1;
+        strip.dir = direction;
+        strip.style.direction = direction;
+        strip.setAttribute('data-prioritize-selected-tab', '');
+        strip.firstElementChild!.setAttribute('data-selected', 'false');
+        last.setAttribute('data-selected', 'true');
+        select(root, 'three');
+
+        let scroll = 0;
+        let stripWidth = 100;
+        const maximum = () =>
+          240 -
+          stripWidth +
+          (Number.parseFloat(
+            strip.style.getPropertyValue('--kui-tab-bar-snap-end-extra'),
+          ) || 0);
+        Object.defineProperties(strip, {
+          clientWidth: { get: () => stripWidth },
+          scrollWidth: { get: () => stripWidth + maximum() },
+          scrollLeft: {
+            get: () => scroll,
+            set: (value: number) => {
+              scroll = unit * Math.min(Math.abs(value), maximum());
+            },
+          },
+        });
+        const rect = (left: number, right: number) =>
+          ({ left, right }) as DOMRect;
+        vi.spyOn(strip, 'getBoundingClientRect').mockImplementation(() =>
+          rect(0, stripWidth),
+        );
+        [...strip.children].forEach((tab, index) => {
+          vi.spyOn(tab, 'getBoundingClientRect').mockImplementation(() =>
+            direction === 'rtl'
+              ? rect(
+                  stripWidth - 80 - index * 80 - scroll,
+                  stripWidth - index * 80 - scroll,
+                )
+              : rect(index * 80 - scroll, (index + 1) * 80 - scroll),
+          );
+        });
+        const stop = wireTabBars(root, { onReorder: vi.fn() });
+        expect(scroll).toBe(unit * 140);
+        expect(
+          strip.style.getPropertyValue('--kui-tab-bar-snap-end-extra'),
+        ).toBe('');
+
+        scroll = unit * 131;
+        strip.dispatchEvent(new Event('scrollend'));
+        expect(scroll).toBe(unit * 140);
+
+        // The last tab can settle at a different edge after width changes.
+        last.querySelector<HTMLElement>('[role="tab"]')!.focus();
+        stripWidth = 90;
+        scroll = unit * 80;
+        strip.setAttribute('dir', direction);
+        await settle();
+        expect(scroll).toBe(unit * 150);
+
+        last.querySelector<HTMLElement>('[role="tab"]')!.blur();
+        strip.dispatchEvent(new Event('scroll'));
+        stripWidth = 100;
+        strip.setAttribute('dir', direction);
+        await settle();
+        expect(scroll).toBe(unit * 140);
+
+        last.setAttribute('data-selected', 'false');
+        strip.firstElementChild!.setAttribute('data-selected', 'true');
+        select(root, 'one');
+        await settle();
+        expect(Math.abs(scroll)).toBe(0);
+        expect(
+          strip.style.getPropertyValue('--kui-tab-bar-snap-end-extra'),
+        ).toBe('20px');
+        stop();
+      },
+    );
   });
 
   describe('scoping mutation work to the tab bars it touches', () => {

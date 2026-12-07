@@ -1,5 +1,6 @@
 import { Button } from '@kerfjs/ui/button';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
+import { uiColor } from '@kerfjs/ui/css-values';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { TabBar } from '@kerfjs/ui/tab-bar';
 import { TabBarItem } from '@kerfjs/ui/tab-bar-item';
@@ -9,7 +10,15 @@ import {
 } from '@kerfjs/ui/toolbar-control-group';
 import type { TabBarFit } from '@kerfjs/ui/wire-tab-bars';
 import { signal } from 'kerfjs';
-import { LayoutGrid, PanelLeft, Plus, SquarePlus } from 'lucide';
+import {
+  LayoutGrid,
+  MessageSquare,
+  PanelLeft,
+  Plus,
+  SquarePlus,
+  SquareTerminal,
+  TriangleAlert,
+} from 'lucide';
 
 /** The adaptive example's bar id, whose fit `adaptTabBarDemoEnd` follows. */
 export const ADAPTIVE_END_TAB_BAR_ID = 'adaptive-end-tab-bar';
@@ -387,6 +396,66 @@ export function TabBarDemo() {
               closable={false}
             />
           ))}
+        </TabBar>
+      </CatalogExample>
+      <CatalogExample label="Selected Tab Priority" align="none">
+        <TabBar
+          id="selected-priority-tab-bar"
+          label="Terminal Drawer Tabs"
+          snapTabs
+          prioritizeSelectedTab
+          trailingPlacement="adjacent"
+          leading={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton
+                ariaLabel="Project Grid"
+                icon={<LucideIcon icon={LayoutGrid} name="layout-grid" />}
+              />
+            </ToolbarControlGroup>
+          }
+          trailing={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton
+                ariaLabel="New Terminal"
+                icon={<LucideIcon icon={Plus} name="plus" />}
+              />
+            </ToolbarControlGroup>
+          }
+          end={
+            <ToolbarControlGroup>
+              <ToolbarButton>Model</ToolbarButton>
+              <ToolbarButton>Save</ToolbarButton>
+              <ToolbarButton>Hide</ToolbarButton>
+            </ToolbarControlGroup>
+          }
+        >
+          {['Build Terminal', 'Test Terminal', 'Codex Chat'].map(
+            (name, index) => (
+              <TabBarItem
+                id={`drawer-${index}`}
+                name={name}
+                selected={index === 2}
+                size="compact"
+                labelMaxWidth={112}
+                leading={
+                  <LucideIcon
+                    icon={index === 2 ? MessageSquare : SquareTerminal}
+                    name={index === 2 ? 'message-square' : 'square-terminal'}
+                  />
+                }
+                trailing={
+                  index === 2 ? (
+                    <LucideIcon
+                      icon={TriangleAlert}
+                      name="triangle-alert"
+                      label="Halted"
+                      color={uiColor('danger-on-quiet')}
+                    />
+                  ) : undefined
+                }
+              />
+            ),
+          )}
         </TabBar>
       </CatalogExample>
     </CatalogExampleStack>

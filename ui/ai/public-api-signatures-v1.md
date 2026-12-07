@@ -1978,6 +1978,8 @@ interface TabBarProps {
     trailingPlacement?: TabBarTrailingPlacement;
     /** Settle at tab starts. Use `'whole'` with wireTabBars to hide tabs clipped by either edge. */
     snapTabs?: boolean | 'whole';
+    /** Give the selected intrinsic tab first claim on the strip's width. */
+    prioritizeSelectedTab?: boolean;
     /** Native named-slot assignment when composed inside a web component. */
     slot?: string;
     /** Application `data-*` metadata on the root, such as a row key or a
@@ -1985,7 +1987,7 @@ interface TabBarProps {
     rootAttributes?: RootDataAttributes;
 }
 /** Render a controlled tab strip. The application owns selection, order, and persistence. */
-declare function TabBar({ id, label, children, leading, trailing, end, className, activation, allocation, presentation, shape, iconOnlyAt, trailingPlacement, snapTabs, slot, rootAttributes, }: TabBarProps): kerfjs.SafeHtml;
+declare function TabBar({ id, label, children, leading, trailing, end, className, activation, allocation, presentation, shape, iconOnlyAt, trailingPlacement, snapTabs, prioritizeSelectedTab, slot, rootAttributes, }: TabBarProps): kerfjs.SafeHtml;
 
 export { type TabActivation, TabBar, type TabBarAllocation, type TabBarIconOnlyAt, type TabBarPresentation, type TabBarProps, type TabBarShape, type TabBarTrailingPlacement };
 ```
@@ -2026,6 +2028,12 @@ interface TabBarFit {
     trailingWidth: number;
     /** Width of the `end` zone, 0 without one. */
     endWidth: number;
+    /**
+     * Pixels of selected-tab name or chrome currently missing from its
+     * allocation. Respects the name's label cap. Reported for
+     * `prioritizeSelectedTab`; use it to decide when a fixed action can yield room.
+     */
+    selectedTabShortfall?: number;
     /** Inline room inside the bar's padding: what its zones share. */
     barWidth: number;
     /**

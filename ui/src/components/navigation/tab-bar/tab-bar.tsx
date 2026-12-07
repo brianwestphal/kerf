@@ -52,6 +52,8 @@ export interface TabBarProps {
   trailingPlacement?: TabBarTrailingPlacement;
   /** Settle at tab starts. Use `'whole'` with wireTabBars to hide tabs clipped by either edge. */
   snapTabs?: boolean | 'whole';
+  /** Give the selected intrinsic tab first claim on the strip's width. */
+  prioritizeSelectedTab?: boolean;
   /** Native named-slot assignment when composed inside a web component. */
   slot?: string;
   /** Application `data-*` metadata on the root, such as a row key or a
@@ -64,6 +66,7 @@ const TAB_BAR_PROTECTED = new Set([
   'data-component',
   'data-icon-only-at',
   'data-presentation',
+  'data-prioritize-selected-tab',
   'data-shape',
   'data-snap-tabs',
   'data-tab-activation',
@@ -88,6 +91,7 @@ export function TabBar({
   iconOnlyAt,
   trailingPlacement = 'separate',
   snapTabs = false,
+  prioritizeSelectedTab = false,
   slot,
   rootAttributes = {},
 }: TabBarProps) {
@@ -116,6 +120,9 @@ export function TabBar({
         data-kui-tab-list
         data-snap-tabs={snapTabs ? 'true' : undefined}
         data-whole-tabs={snapTabs === 'whole' ? '' : undefined}
+        data-prioritize-selected-tab={
+          prioritizeSelectedTab && allocation === 'intrinsic' ? '' : undefined
+        }
       >
         {children}
       </div>

@@ -34,14 +34,25 @@ const disconnected = vi.fn();
 const roots: HTMLElement[] = [];
 
 function render(
-  options: { tabs?: number; end?: boolean; trailing?: boolean } = {},
+  options: {
+    tabs?: number;
+    end?: boolean;
+    trailing?: boolean;
+    prioritizeSelectedTab?: boolean;
+  } = {},
 ) {
-  const { tabs = 2, end = true, trailing = false } = options;
+  const {
+    tabs = 2,
+    end = true,
+    trailing = false,
+    prioritizeSelectedTab,
+  } = options;
   const root = document.createElement('div');
   root.innerHTML = String(
     TabBar({
       id: 'projects',
       label: 'Projects',
+      prioritizeSelectedTab,
       end: end ? raw('<button>New project</button>') : undefined,
       trailing: trailing ? raw('<button>Add</button>') : undefined,
       children: Array.from({ length: tabs }, (_, index) =>
@@ -146,6 +157,51 @@ afterEach(() => {
 });
 
 describe('wireTabBars onFitChange', () => {
+  it('reports missing pixels of the selected capped name and chrome', async () => {
+    const root = render({ prioritizeSelectedTab: true });
+    layout(root, 72, 70);
+    const { tabs, strip } = parts(root);
+    const tab = tabs[0]!;
+    const name = tab.querySelector<HTMLElement>('.kui-tab-bar-item__name')!;
+    clientWidths.set(tab, 68);
+    clientWidths.set(name, 12);
+    Object.defineProperty(tab, 'scrollWidth', { value: 73 });
+    Object.defineProperty(name, 'scrollWidth', { value: 95 });
+    name.style.maxWidth = '80px';
+    const onFitChange = vi.fn();
+    const stop = wireTabBars(root, { onReorder: () => {}, onFitChange });
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(68);
+
+    name.style.maxWidth = 'none';
+    resized!([{ target: tab }]);
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(83);
+
+    name.style.position = 'absolute';
+    resized!([{ target: tab }]);
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(5);
+
+    name.remove();
+    await Promise.resolve();
+    runFrames();
+    expect(onFitChange).toHaveBeenCalledTimes(3);
+
+    tab.dataset.selected = 'false';
+    await Promise.resolve();
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(0);
+
+    strip.removeAttribute('data-prioritize-selected-tab');
+    await Promise.resolve();
+    runFrames();
+    expect(onFitChange.mock.lastCall![0]).not.toHaveProperty(
+      'selectedTabShortfall',
+    );
+    stop();
+  });
+
   it('reports each bar once after wiring, on the next frame', () => {
     const root = render();
     layout(root, 400, 100);

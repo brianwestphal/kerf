@@ -26,6 +26,12 @@ export interface TabBarFit {
   trailingWidth: number;
   /** Width of the `end` zone, 0 without one. */
   endWidth: number;
+  /**
+   * Pixels of selected-tab name or chrome currently missing from its
+   * allocation. Respects the name's label cap. Reported for
+   * `prioritizeSelectedTab`; use it to decide when a fixed action can yield room.
+   */
+  selectedTabShortfall?: number;
   /** Inline room inside the bar's padding: what its zones share. */
   barWidth: number;
   /**
@@ -53,9 +59,31 @@ function sameFit(a: TabBarFit | undefined, b: TabBarFit): boolean {
     a.tabsWidth === b.tabsWidth &&
     a.trailingWidth === b.trailingWidth &&
     a.endWidth === b.endWidth &&
+    a.selectedTabShortfall === b.selectedTabShortfall &&
     a.barWidth === b.barWidth &&
     a.endFree === b.endFree
   );
+}
+
+function selectedTabShortfall(view: Window, strip: HTMLElement): number {
+  const tab = strip.querySelector<HTMLElement>(
+    ':scope > .kui-tab-bar-item[data-selected="true"]',
+  );
+  if (!tab) return 0;
+  const name = tab.querySelector<HTMLElement>('.kui-tab-bar-item__name');
+  let missingName = 0;
+  if (name) {
+    const style = view.getComputedStyle(name);
+    if (style.position !== 'absolute') {
+      const cap = Number.parseFloat(style.maxWidth);
+      const desired = Math.min(
+        name.scrollWidth,
+        Number.isFinite(cap) ? cap : Infinity,
+      );
+      missingName = desired - name.clientWidth;
+    }
+  }
+  return Math.ceil(Math.max(0, missingName, tab.scrollWidth - tab.clientWidth));
 }
 
 /** The bar's own direct zone of a class, ignoring nested bars. */
@@ -132,6 +160,9 @@ function measure(view: Window, bar: HTMLElement): Measured | undefined {
     free: roundedStrip - roundedTabs,
     trailingWidth: width(zone(bar, 'kui-tab-bar__trailing')),
     endWidth: width(end),
+    ...(strip.hasAttribute('data-prioritize-selected-tab')
+      ? { selectedTabShortfall: selectedTabShortfall(view, strip) }
+      : {}),
     ...barRoom(view, bar, end),
   };
 }

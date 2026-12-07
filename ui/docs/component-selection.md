@@ -501,6 +501,14 @@ A partial tab can still appear at the trailing edge as an overflow cue.
 Use `snapTabs="whole"` when an overflowing strip should show only whole tabs.
 With `wireTabBars`, clipped tabs retain their scroll space and remain
 reachable by keyboard. Use `wireScrollDividers` for the edge cues.
+Set `prioritizeSelectedTab` on an intrinsic strip to keep the selected name
+at its natural width up to `labelMaxWidth` while its peers shrink. When the
+strip narrows further, the selected label and spacing yield before its icon,
+status, and close control. With snapping enabled, a selected final tab
+settles at the inline end without reserved space after it. Read
+`selectedTabShortfall` from `onFitChange` to tell when the app needs to yield space
+from a fixed zone. This value reports how many name or chrome pixels the
+selected tab currently lacks.
 Keep the trailing zone non-shrinking (the default
 `--kui-tab-bar-trailing-flex`) when using `snapTabs`: the reserved end room
 counts toward the strip's share when both zones shrink.

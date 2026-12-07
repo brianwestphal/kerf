@@ -48,6 +48,7 @@ Exact prop names and types: [`@kerfjs/ui/tab-bar`](../public-api-signatures-v1.m
 - standalone Kerf Button or Web Awesome action in trailing or end
 - overflow dividers on each side with tabs scrolled out of view (wired by wireScrollDividers)
 - snapTabs="whole": clipped tabs do not paint or take pointer input, and keyboard navigation still reaches them
+- prioritizeSelectedTab: the selected intrinsic tab keeps its name up to its cap and yields text and spacing before its chrome
 - adaptive end action: wireTabBars onFitChange reports overflow and zone widths so the app swaps zone content
 
 ## Composition
@@ -89,7 +90,8 @@ Margin: none · border: self · padding: self (layout role: navigation). `self` 
 
 - TabBar owns inline flex allocation: tabs shrink and scroll, an adjacent trailing action follows the tab strip, and the end action stays pinned at the far edge; leading, trailing, and end actions do not shrink.
 - In intrinsic allocation, tabs give up width by ellipsizing their names down to a minimum before the strip scrolls; do not cap or clip tab names in app CSS.
-- To adapt zone content to the room, read wireTabBars onFitChange (overflowing, free, tabsWidth, stripWidth, trailingWidth, endWidth, barWidth, endFree; with trailingPlacement="adjacent" the room an end action can grow into is endFree, not free); never measure .kui-tab-bar__\* parts in app code.
+- Use prioritizeSelectedTab to give the active intrinsic tab its natural width before peers. With snapTabs, an active final tab ends flush with the strip without reserved end room.
+- To adapt zone content, read wireTabBars onFitChange. With trailingPlacement="adjacent", use endFree for end-zone growth. With prioritizeSelectedTab, selectedTabShortfall reports missing name or chrome pixels so fixed actions can yield space.
 
 ## Accessibility
 
