@@ -8716,8 +8716,11 @@ test('separates focused TabBarItem and TabBar specimens from the application-tab
 
   await page.goto('/?component=tab-bar');
   const tabBars = page.locator('[data-demo="tab-bar"]');
-  await expect(tabBars.locator('[data-catalog-example]')).toHaveCount(10);
-  await expect(tabBars.locator('[data-component="tab-bar"]')).toHaveCount(10);
+  await expect(tabBars.locator('[data-catalog-example]')).toHaveCount(11);
+  await expect(tabBars.locator('[data-component="tab-bar"]')).toHaveCount(11);
+  await expect(
+    tabBars.getByRole('navigation', { name: 'Whole Tabs' }),
+  ).toBeVisible();
   const splitBar = tabBars.locator('[data-tab-bar-id="inspector-tab-bar"]');
   const splitTabs = splitBar.locator('[data-kui-tab-list]');
   const adjacentAction = splitBar.getByRole('button', {
