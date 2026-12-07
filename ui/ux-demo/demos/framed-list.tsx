@@ -6,8 +6,11 @@ import { FramedList, FramedListRow } from '@kerfjs/ui/framed-list';
 import { List } from '@kerfjs/ui/list';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { Row } from '@kerfjs/ui/row';
+import { Switch } from '@kerfjs/ui/switch';
 import { Text } from '@kerfjs/ui/text';
 import { Pencil, RotateCcw } from 'lucide';
+
+import { reorderRules } from './state.js';
 
 const shortcuts = [
   {
@@ -64,6 +67,23 @@ export function FramedListDemo() {
                   action="log-reset-shortcut"
                 />
               </Row>
+            </FramedListRow>
+          ))}
+        </FramedList>
+      </CatalogExample>
+      <CatalogExample
+        label="Reorderable Settings"
+        note="Drag a row or focus it and press Alt+Shift+Up or Down. Each switch remains independently operable."
+        viewport={{ width: 'medium' }}
+      >
+        <FramedList id="demo-reorder-rules" label="Automation order">
+          {reorderRules.value.map((rule) => (
+            <FramedListRow
+              itemId={rule.id}
+              draggable
+              rootAttributes={{ 'data-key': rule.id }}
+            >
+              <Switch label={rule.label} labelPlacement="start" />
             </FramedListRow>
           ))}
         </FramedList>

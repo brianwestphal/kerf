@@ -3065,9 +3065,22 @@
       ],
       "wiring": {
         "required": false,
-        "helpers": [],
+        "helpers": ["wireListReorder"],
         "obligations": [],
-        "stateAttributes": []
+        "stateAttributes": [
+          {
+            "name": "data-dragging",
+            "on": "FramedListRow",
+            "helper": "wireListReorder",
+            "meaning": "True while the row is being dragged."
+          },
+          {
+            "name": "data-drop-position",
+            "on": "FramedListRow",
+            "helper": "wireListReorder",
+            "meaning": "Before or after, at the proposed insertion edge."
+          }
+        ]
       },
       "responsive": { "owner": "not-applicable", "behaviors": [] },
       "layout": {
@@ -3083,7 +3096,8 @@
       },
       "accessibility": {
         "obligations": [
-          "Renders a list (ul role=list, li rows); pass label when no heading names it. Highlight is visual; carry its meaning in row content or a control's state."
+          "Renders a list (ul role=list, li rows); pass label when no heading names it. Highlight is visual; carry its meaning in row content or a control's state.",
+          "Focus a draggable row itself to move it with Alt+Shift+ArrowUp or Alt+Shift+ArrowDown. Nested controls keep their own keyboard behavior."
         ]
       },
       "cssValueProps": [],

@@ -380,6 +380,13 @@ drag state. Public
 `--kui-list-item-*` tokens control its row, icon, label, and trailing geometry
 and color. `ListHeader` exposes `--kui-list-header-min-height`, title padding,
 title minimum height, and border-width tokens for section density.
+
+For settings rows with live controls, use `FramedListRow draggable` with an
+`itemId` and the same reorder wiring. Give the enclosing `FramedList` an
+`id` to identify it in the callback. Drag from the row surface, or focus the
+row itself and press Alt+Shift+ArrowUp or Alt+Shift+ArrowDown. The row is a
+separate focus stop so its switches and commands retain their native keys.
+
 Set `--kui-list-group-divider-color` on a containing `List` to give
 `ListHeader`, `ListItem`, and `ListActionRow` the same before/after divider
 color; each row otherwise uses the quiet neutral border tone.

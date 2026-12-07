@@ -2238,8 +2238,8 @@ interface WireListReorderOptions {
 declare function reorderListItems<T>(items: readonly T[], getId: (item: T) => string, sourceIds: readonly string[], target: ListReorderTarget): T[];
 /**
  * Wire native drag-and-drop and Alt+Shift+ArrowUp/ArrowDown reordering for
- * draggable `ListItem`, `ListItemLink`, and `ListActionRow` rows below `root`.
- * Rows reorder within their `List` (or parent element) and are identified by
+ * draggable `ListItem`, `ListItemLink`, `ListActionRow`, and `FramedListRow` rows below `root`.
+ * Rows reorder within their `List`, `FramedList`, or parent element and are identified by
  * `itemId`. Dragging a selected or pressed row moves every selected row of
  * its list. While a pointer drag is in progress the wiring paints the same
  * `data-dragging` / `data-drop-position` attributes the rows' `dragging` and
@@ -6390,6 +6390,9 @@ type FramedListRootAttributes = Readonly<Record<`data-${string}`, string | undef
 type FramedListRowRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
     'data-component'?: never;
     'data-highlighted'?: never;
+    'data-item-id'?: never;
+    'data-dragging'?: never;
+    'data-drop-position'?: never;
 }>;
 interface FramedListProps {
     /** `FramedListRow` children. */
@@ -6410,6 +6413,12 @@ interface FramedListRowProps {
     children: KerfUiContent;
     /** Tint the row (the row being edited or the current item). */
     highlighted?: boolean;
+    /** Stable identity used by wireListReorder. */
+    itemId?: string;
+    /** Enable pointer reorder and Alt+Shift+ArrowUp/ArrowDown from row focus. */
+    draggable?: boolean;
+    dragging?: boolean;
+    dropPosition?: 'before' | 'after';
     id?: string;
     className?: string;
     /** Safe `data-*` metadata; FramedListRow-owned markers stay protected. */
@@ -6422,7 +6431,7 @@ interface FramedListRowProps {
  */
 declare function FramedList({ children, label, surface, id, className, rootAttributes, slot, }: FramedListProps): kerfjs.SafeHtml;
 /** One row of a `FramedList`; it owns the row inset and the divider above it. */
-declare function FramedListRow({ children, highlighted, id, className, rootAttributes, }: FramedListRowProps): kerfjs.SafeHtml;
+declare function FramedListRow({ children, highlighted, itemId, draggable, dragging, dropPosition, id, className, rootAttributes, }: FramedListRowProps): kerfjs.SafeHtml;
 
 export { FramedList, type FramedListProps, FramedListRow, type FramedListRowProps, type FramedListSurface };
 ```

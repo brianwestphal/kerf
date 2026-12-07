@@ -26,8 +26,9 @@ export interface WireListReorderOptions {
 }
 
 const ROW =
-  '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"]';
+  '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"], [data-component="framed-list-row"]';
 const LIST = '[data-component="list"]';
+const FRAMED_LIST = '[data-component="framed-list"]';
 const DRAG_TYPE = 'application/x-kerf-list-items';
 
 /**
@@ -65,7 +66,16 @@ function reorderable(row: HTMLElement): boolean {
 
 /** The list a row reorders within: its List, or its parent element. */
 function scopeOf(row: HTMLElement): HTMLElement | undefined {
+  if (row.dataset.component === 'framed-list-row')
+    return row.closest<HTMLElement>(FRAMED_LIST) ?? undefined;
   return row.closest<HTMLElement>(LIST) ?? row.parentElement ?? undefined;
+}
+
+function scopeId(scope: HTMLElement): string | undefined {
+  return (
+    scope.dataset.listId ||
+    (scope.matches(FRAMED_LIST) ? scope.id || undefined : undefined)
+  );
 }
 
 function rowsIn(scope: HTMLElement): HTMLElement[] {
@@ -102,8 +112,8 @@ function focusTarget(row: HTMLElement): HTMLElement {
 
 /**
  * Wire native drag-and-drop and Alt+Shift+ArrowUp/ArrowDown reordering for
- * draggable `ListItem`, `ListItemLink`, and `ListActionRow` rows below `root`.
- * Rows reorder within their `List` (or parent element) and are identified by
+ * draggable `ListItem`, `ListItemLink`, `ListActionRow`, and `FramedListRow` rows below `root`.
+ * Rows reorder within their `List`, `FramedList`, or parent element and are identified by
  * `itemId`. Dragging a selected or pressed row moves every selected row of
  * its list. While a pointer drag is in progress the wiring paints the same
  * `data-dragging` / `data-drop-position` attributes the rows' `dragging` and
@@ -133,7 +143,7 @@ export function wireListReorder(
       });
   };
   const report = (scope: HTMLElement, change: Omit<ListReorder, 'listId'>) => {
-    const listId = scope.dataset.listId;
+    const listId = scopeId(scope);
     onReorder(listId ? { listId, ...change } : change);
   };
   const view = (root.nodeType === 9 ? (root as Document) : root.ownerDocument)!
@@ -144,13 +154,24 @@ export function wireListReorder(
    * a render may also land after a microtask (a scheduled effect). Check once
    * after the synchronous render and again before the next frame.
    */
-  const refocus = (listId: string | undefined, itemId: string) => {
+  const refocus = (
+    scope: HTMLElement,
+    listId: string | undefined,
+    itemId: string,
+  ) => {
     const restore = () => {
       if (disposed) return;
       const row = [...root.querySelectorAll<HTMLElement>(ROW)].find(
-        (candidate) =>
-          candidate.dataset.itemId === itemId &&
-          scopeOf(candidate)?.dataset.listId === listId,
+        (candidate) => {
+          if (candidate.dataset.itemId !== itemId) return false;
+          const candidateScope = scopeOf(candidate);
+          return (
+            candidateScope &&
+            (listId === undefined && scope.matches(FRAMED_LIST)
+              ? candidateScope === scope
+              : scopeId(candidateScope) === listId)
+          );
+        },
       );
       if (!row) return;
       const target = focusTarget(row);
@@ -167,6 +188,8 @@ export function wireListReorder(
     const row = rowOf(event.target);
     const scope = row && scopeOf(row);
     if (!row || !scope || !reorderable(row)) return;
+    if (row.dataset.component === 'framed-list-row' && event.target !== row)
+      return;
     const sources = sourcesFor(row, rowsIn(scope));
     const sourceIds = sources.map((source) => source.dataset.itemId!);
     dragged = { scope, sourceIds };
@@ -231,6 +254,8 @@ export function wireListReorder(
     const row = rowOf(event.target);
     const scope = row && scopeOf(row);
     if (!row || !scope || !reorderable(row)) return;
+    if (row.dataset.component === 'framed-list-row' && event.target !== row)
+      return;
     const rows = rowsIn(scope);
     const sources = sourcesFor(row, rows);
     const up = keyboardEvent.key === 'ArrowUp';
@@ -243,7 +268,7 @@ export function wireListReorder(
     keyboardEvent.preventDefault();
     // Read identity before reporting: a synchronous controlled render can
     // morph these very elements into other rows.
-    const listId = scope.dataset.listId;
+    const listId = scopeId(scope);
     const focusedId = row.dataset.itemId!;
     report(scope, {
       sourceIds: sources.map((source) => source.dataset.itemId!),
@@ -253,7 +278,7 @@ export function wireListReorder(
       },
       source: 'keyboard',
     });
-    refocus(listId, focusedId);
+    refocus(scope, listId, focusedId);
   };
 
   root.addEventListener('dragstart', onDragStart);

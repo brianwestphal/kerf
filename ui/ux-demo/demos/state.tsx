@@ -166,6 +166,11 @@ export const reorderFiles = signal<DemoReorderRow[]>([
   { id: 'changelog', label: 'CHANGELOG.md' },
   { id: 'package', label: 'package.json' },
 ]);
+export const reorderRules = signal<DemoReorderRow[]>([
+  { id: 'review', label: 'Request review' },
+  { id: 'notify', label: 'Notify the owner' },
+  { id: 'archive', label: 'Archive completed tasks' },
+]);
 /** Item ids pressed in the reorder demos; dragging a pressed row moves them all. */
 export const reorderSelection = signal<readonly string[]>([]);
 

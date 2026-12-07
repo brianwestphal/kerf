@@ -1,6 +1,10 @@
 import { raw } from 'kerfjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  FramedList,
+  FramedListRow,
+} from '../../src/components/collections/framed-list/framed-list.js';
 import { List } from '../../src/components/collections/list/list.js';
 import { ListActionRow } from '../../src/components/collections/list-action-row/list-action-row.js';
 import {
@@ -277,6 +281,50 @@ describe('wireListReorder pointer drag', () => {
 });
 
 describe('wireListReorder keyboard', () => {
+  it.each(['settings', undefined])(
+    'keeps framed moves inside their own frame (%s)',
+    async (id) => {
+      const frame = () =>
+        FramedList({
+          id,
+          children: ['one', 'two'].map((itemId) =>
+            FramedListRow({
+              children: raw('<button>Toggle</button>'),
+              itemId,
+              draggable: true,
+            }),
+          ),
+        });
+      const root = mountHtml(String(frame()) + String(frame()));
+      const [firstFrame, secondFrame] = [...root.children] as HTMLElement[];
+      const source = row(secondFrame!, 'one');
+      const target = row(secondFrame!, 'two');
+      const button = source.querySelector('button')!;
+      const onReorder = vi.fn();
+      const stop = wireListReorder(root, { onReorder });
+      drag('dragstart', button);
+      expect(source.hasAttribute('data-dragging')).toBe(false);
+      drag('dragstart', source);
+      at(target, 100);
+      expect(
+        drag('dragover', row(firstFrame!, 'two'), 130).event.defaultPrevented,
+      ).toBe(false);
+      drag('drop', target, 130);
+      expect(onReorder).toHaveBeenCalledWith(
+        expect.objectContaining({
+          source: 'pointer',
+          target: { id: 'two', position: 'after' },
+        }),
+      );
+      expect(onReorder.mock.lastCall![0].listId).toBe(id);
+      expect(key(button, 'ArrowDown').defaultPrevented).toBe(false);
+      expect(key(source, 'ArrowDown').defaultPrevented).toBe(true);
+      await Promise.resolve();
+      if (!id) expect(document.activeElement).toBe(source);
+      stop();
+    },
+  );
+
   it('moves a row with Alt+Shift+Arrow and refocuses it after the controlled render', async () => {
     const root = mountHtml(items());
     const changes: ListReorder[] = [];

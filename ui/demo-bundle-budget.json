@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 479900,
+  "totalJavaScriptGzip": 480100,
   "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 479834,
+  "measuredTotalJavaScriptGzip": 480086,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8195,6 +8195,22 @@
         "measuredTotalJavaScriptGzip": 479834,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 479900
+      }
+    },
+    {
+      "at": "2026-12-07T23:32:52.685Z",
+      "reason": "Add draggable settings rows to FramedList",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 479834,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 479900
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 480086,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480100
       }
     }
   ]

@@ -5,7 +5,13 @@ import { filterDataAttributes } from '../../../shared/dom/extension-attributes.j
 export type FramedListSurface = 'lowered' | 'base';
 
 const framedListProtected = new Set(['data-component', 'data-surface']);
-const framedListRowProtected = new Set(['data-component', 'data-highlighted']);
+const framedListRowProtected = new Set([
+  'data-component',
+  'data-highlighted',
+  'data-item-id',
+  'data-dragging',
+  'data-drop-position',
+]);
 
 type FramedListRootAttributes = Readonly<
   Record<`data-${string}`, string | undefined> & {
@@ -18,6 +24,9 @@ type FramedListRowRootAttributes = Readonly<
   Record<`data-${string}`, string | undefined> & {
     'data-component'?: never;
     'data-highlighted'?: never;
+    'data-item-id'?: never;
+    'data-dragging'?: never;
+    'data-drop-position'?: never;
   }
 >;
 
@@ -41,6 +50,12 @@ export interface FramedListRowProps {
   children: KerfUiContent;
   /** Tint the row (the row being edited or the current item). */
   highlighted?: boolean;
+  /** Stable identity used by wireListReorder. */
+  itemId?: string;
+  /** Enable pointer reorder and Alt+Shift+ArrowUp/ArrowDown from row focus. */
+  draggable?: boolean;
+  dragging?: boolean;
+  dropPosition?: 'before' | 'after';
   id?: string;
   className?: string;
   /** Safe `data-*` metadata; FramedListRow-owned markers stay protected. */
@@ -81,10 +96,15 @@ export function FramedList({
 export function FramedListRow({
   children,
   highlighted = false,
+  itemId,
+  draggable = false,
+  dragging = false,
+  dropPosition,
   id,
   className = '',
   rootAttributes = {},
 }: FramedListRowProps) {
+  const reorderable = draggable && Boolean(itemId);
   return (
     <li
       {...filterDataAttributes(rootAttributes, framedListRowProtected)}
@@ -92,6 +112,14 @@ export function FramedListRow({
       class={`kui-framed-list__row ${className}`.trim()}
       data-component="framed-list-row"
       data-highlighted={highlighted ? 'true' : undefined}
+      data-item-id={itemId}
+      draggable={reorderable ? 'true' : undefined}
+      tabindex={reorderable ? 0 : undefined}
+      aria-keyshortcuts={
+        reorderable ? 'Alt+Shift+ArrowUp Alt+Shift+ArrowDown' : undefined
+      }
+      data-dragging={dragging ? 'true' : undefined}
+      data-drop-position={dropPosition}
     >
       {children}
     </li>

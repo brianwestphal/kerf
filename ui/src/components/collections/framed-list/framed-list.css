@@ -55,3 +55,30 @@
   /* The row's controls sit on the tint, not the list's lowered fill. */
   --kui-color-surface-current-tint: var(--kui-color-brand-fill-quiet);
 }
+
+.kui-framed-list__row[draggable="true"] {
+  cursor: grab;
+}
+.kui-framed-list__row[draggable="true"]:focus-visible {
+  outline: var(--kui-focus-ring);
+  outline-offset: -2px;
+}
+.kui-framed-list__row[data-dragging="true"] {
+  opacity: 0.55;
+}
+.kui-framed-list__row[data-drop-position]::after {
+  position: absolute;
+  z-index: 1;
+  inset-inline: var(--_kui-framed-list-row-padding);
+  block-size: 2px;
+  border-radius: var(--kui-radius-pill);
+  background: var(--kui-color-brand-border-normal);
+  content: "";
+  pointer-events: none;
+}
+.kui-framed-list__row[data-drop-position="before"]::after {
+  inset-block-start: 0;
+}
+.kui-framed-list__row[data-drop-position="after"]::after {
+  inset-block-end: 0;
+}

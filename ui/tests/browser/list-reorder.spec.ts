@@ -2,8 +2,9 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const COMMANDS = '[data-list-id="demo-reorder-commands"]';
 const FILES = '[data-list-id="demo-reorder-files"]';
+const RULES = '#demo-reorder-rules';
 const ROW =
-  ':is([data-component="list-item"], [data-component="list-action-row"])';
+  ':is([data-component="list-item"], [data-component="list-action-row"], [data-component="framed-list-row"])';
 
 function order(page: Page, list: string) {
   return page
@@ -38,6 +39,42 @@ async function hoverDrag(
 }
 
 test.describe('list row drag-to-reorder', () => {
+  test('FramedList rows reorder by pointer and row focus while switches keep Space', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto('/?component=framed-list');
+    const source = row(page, RULES, 'review');
+    const target = row(page, RULES, 'archive');
+    await source.focus();
+    await source.press('Alt+Shift+ArrowDown');
+    await expect
+      .poll(() => order(page, RULES))
+      .toEqual(['notify', 'review', 'archive']);
+    await expect(source).toBeFocused();
+
+    const toggle = source.getByRole('switch');
+    await toggle.focus();
+    await page.keyboard.press('Space');
+    await expect(toggle).toBeChecked();
+    if (browserName === 'chromium')
+      await page.locator(RULES).screenshot({
+        path: testInfo.outputPath('kf-wygjvf-settings-reordered-390.png'),
+      });
+
+    await hoverDrag(page, source, target, 'bottom');
+    await expect(source).toHaveAttribute('data-dragging', 'true');
+    await expect(target).toHaveAttribute('data-drop-position', 'after');
+    const box = (await target.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2 + 2, box.y + box.height - 6);
+    await page.mouse.up();
+    await expect
+      .poll(() => order(page, RULES))
+      .toEqual(['notify', 'archive', 'review']);
+    await expect(target).not.toHaveAttribute('data-drop-position', 'after');
+  });
+
   test('dragging a ListItem paints the dragging row and insertion edge, then reorders on drop', async ({
     page,
   }) => {

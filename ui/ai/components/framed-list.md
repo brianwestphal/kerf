@@ -27,17 +27,19 @@ Group settings-style rows of arbitrary content (copy, keycaps, controls) in one 
 
 - JavaScript: `@kerfjs/ui/framed-list` — exports `FramedList`, `FramedListRow`.
 - CSS: the browser build of `@kerfjs/ui/framed-list` pulls its CSS automatically; import `@kerfjs/ui/framed-list.css` manually only without the `browser` export condition.
+- Wiring: `wireListReorder` from `@kerfjs/ui/wire-list-reorder` (optional).
 - Declared side effects: browser-condition-css.
 
 ## Props
 
-Exact prop names and types: [`@kerfjs/ui/framed-list`](../public-api-signatures-v1.md#kerfjsuiframed-list) in `public-api-signatures-v1.md`. Do not infer props from examples.
+Exact prop names and types: [`@kerfjs/ui/framed-list`](../public-api-signatures-v1.md#kerfjsuiframed-list), [`@kerfjs/ui/wire-list-reorder`](../public-api-signatures-v1.md#kerfjsuiwire-list-reorder) in `public-api-signatures-v1.md`. Do not infer props from examples.
 
 **Variants (configure, do not restyle):**
 
 - lowered surface
 - base surface
 - highlighted row
+- draggable row with itemId, including rows with independent controls
 
 ## Composition
 
@@ -49,7 +51,12 @@ Exact prop names and types: [`@kerfjs/ui/framed-list`](../public-api-signatures-
 
 **The app owns:** row content and its controls; which row is highlighted; the list's accessible name.
 
-No wiring helper.
+**Wiring:** `wireListReorder` is optional.
+
+**Wiring-owned state attributes** — never render, remove, or branch on these as app state:
+
+- `data-dragging` on `FramedListRow` (`wireListReorder`): True while the row is being dragged.
+- `data-drop-position` on `FramedListRow` (`wireListReorder`): Before or after, at the proposed insertion edge.
 
 ## Geometry
 
@@ -60,6 +67,7 @@ Margin: self · border: self · padding: self (layout role: structure). `self` m
 ## Accessibility
 
 - Renders a list (ul role=list, li rows); pass label when no heading names it. Highlight is visual; carry its meaning in row content or a control's state.
+- Focus a draggable row itself to move it with Alt+Shift+ArrowUp or Alt+Shift+ArrowDown. Nested controls keep their own keyboard behavior.
 
 ## Styling boundary
 

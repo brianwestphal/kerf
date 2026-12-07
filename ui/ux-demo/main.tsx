@@ -247,6 +247,7 @@ import {
   regionSize,
   reorderCommands,
   reorderFiles,
+  reorderRules,
   reorderSelection,
   reportTabActive,
   searchFieldHelpOpen,
@@ -2663,7 +2664,9 @@ const stopListReorder = wireListReorder(app, {
         ? reorderCommands
         : listId === 'demo-reorder-files'
           ? reorderFiles
-          : undefined;
+          : listId === 'demo-reorder-rules'
+            ? reorderRules
+            : undefined;
     if (!rows) return;
     rows.value = reorderListItems(
       rows.value,

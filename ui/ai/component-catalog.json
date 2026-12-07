@@ -3599,10 +3599,12 @@
       "variants": [
         "lowered surface",
         "base surface",
-        "highlighted row"
+        "highlighted row",
+        "draggable row with itemId, including rows with independent controls"
       ],
       "accessibility": [
-        "Renders a list (ul role=list, li rows); pass label when no heading names it. Highlight is visual; carry its meaning in row content or a control's state."
+        "Renders a list (ul role=list, li rows); pass label when no heading names it. Highlight is visual; carry its meaning in row content or a control's state.",
+        "Focus a draggable row itself to move it with Alt+Shift+ArrowUp or Alt+Shift+ArrowDown. Nested controls keep their own keyboard behavior."
       ],
       "geometry": {
         "margin": "self",
@@ -3619,7 +3621,17 @@
           "browser-condition-css"
         ]
       },
-      "wiring": [],
+      "wiring": [
+        {
+          "export": "wireListReorder",
+          "import": "@kerfjs/ui/wire-list-reorder",
+          "required": false,
+          "stateAttributes": [
+            { "name": "data-dragging", "on": "FramedListRow", "meaning": "True while the row is being dragged." },
+            { "name": "data-drop-position", "on": "FramedListRow", "meaning": "Before or after, at the proposed insertion edge." }
+          ]
+        }
+      ],
       "publicClasses": [
         "kui-framed-list",
         "kui-framed-list__row"
