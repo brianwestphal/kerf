@@ -1389,6 +1389,34 @@ describe('TabBar wiring', () => {
       expect(strip.scrollLeft).toBe(0);
     });
 
+    it('aligns a focused selection to its own snap point', async () => {
+      const root = bar('focused-snap', true);
+      const strip = layout(root);
+      const two = root.querySelector<HTMLElement>(
+        '.kui-tab-bar-item[data-tab-id="two"]',
+      )!;
+      vi.spyOn(two, 'getBoundingClientRect').mockImplementation(
+        () =>
+          ({
+            left: 80 - strip.scrollLeft,
+            right: 160 - strip.scrollLeft,
+          }) as DOMRect,
+      );
+      const button = two.querySelector<HTMLElement>('[role="tab"]')!;
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      button.focus();
+      select(root, 'two');
+      await settle();
+      expect(document.activeElement).toBe(button);
+      expect(strip.scrollLeft).toBe(80);
+
+      strip.scrollLeft = 0;
+      select(root, 'two');
+      await settle();
+      expect(strip.scrollLeft).toBe(0);
+      stop();
+    });
+
     it('does not scroll a strip that fits', async () => {
       const root = bar();
       const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;

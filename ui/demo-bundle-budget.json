@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
   "totalJavaScriptGzip": 478800,
-  "measuredLargestJavaScriptGzip": 164546,
-  "measuredTotalJavaScriptGzip": 478772,
+  "measuredLargestJavaScriptGzip": 164547,
+  "measuredTotalJavaScriptGzip": 478795,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8129,6 +8129,22 @@
       "next": {
         "measuredLargestJavaScriptGzip": 164546,
         "measuredTotalJavaScriptGzip": 478772,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478800
+      }
+    },
+    {
+      "at": "2026-12-07T05:52:17.407Z",
+      "reason": "Reveal focused controlled selections at their TabBar snap point",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 478772,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 478800
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 478795,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 478800
       }

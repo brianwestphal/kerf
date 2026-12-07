@@ -1,5 +1,97 @@
 import { expect, test } from '@playwright/test';
 
+import { TabBar } from '../../dist/tab-bar.js';
+import { TabBarItem } from '../../dist/tab-bar-item.js';
+
+for (const direction of ['ltr', 'rtl'] as const) {
+  test(`a focused manual selection snaps its whole tab into view (${direction})`, async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/?component=tab-bar');
+    const specimen = page.getByRole('navigation', { name: 'Whole Tabs' });
+    const markup = TabBar({
+      id: 'focused-snap',
+      label: 'Focused snap selection',
+      presentation: 'rail',
+      activation: 'manual',
+      snapTabs: true,
+      children: ['Build Logs', 'Release Runs', 'Files', 'Notes', 'Jobs'].map(
+        (name, index) =>
+          TabBarItem({
+            id: `tab-${index}`,
+            name,
+            selected: index === 0,
+            closable: false,
+          }),
+      ),
+    }).toString();
+    await specimen.evaluate(
+      (element, { direction, markup }) => {
+        element.outerHTML = markup;
+        const bar = document.querySelector<HTMLElement>(
+          '[data-tab-bar-id="focused-snap"]',
+        )!;
+        bar.dir = direction;
+        bar.style.width = '220px';
+        bar
+          .querySelectorAll<HTMLElement>('.kui-tab-bar-item')
+          .forEach((tab) => {
+            tab.style.flex = '0 0 120px';
+          });
+        // Simulate the application's controlled selection on native activation.
+        bar.addEventListener('click', (event) => {
+          const selected = (event.target as Element).closest('[role="tab"]');
+          if (!selected) return;
+          bar.querySelectorAll<HTMLElement>('[role="tab"]').forEach((tab) => {
+            const active = tab === selected;
+            tab.tabIndex = active ? 0 : -1;
+            tab.setAttribute('aria-selected', String(active));
+            tab
+              .closest('.kui-tab-bar-item')!
+              .setAttribute('data-selected', String(active));
+          });
+        });
+      },
+      { direction, markup },
+    );
+    const bar = page.getByRole('navigation', {
+      name: 'Focused snap selection',
+    });
+    const strip = bar.getByRole('tablist');
+    const target = strip.getByRole('tab', { name: 'Release Runs' });
+    const clipping = () =>
+      target.evaluate((button) => {
+        const strip = button.closest<HTMLElement>('[role="tablist"]')!;
+        const tab = button
+          .closest('.kui-tab-bar-item')!
+          .getBoundingClientRect();
+        const start = strip.getBoundingClientRect().left + strip.clientLeft;
+        return Math.max(
+          start - tab.left,
+          tab.right - start - strip.clientWidth,
+        );
+      });
+    await strip.getByRole('tab', { name: 'Build Logs' }).focus();
+    await target.evaluate((button) => {
+      (button as HTMLElement).focus({ preventScroll: true });
+      // Hold the previous snap point, with the next tab only partly in view.
+      button.closest<HTMLElement>('[role="tablist"]')!.scrollLeft = 0;
+    });
+    await expect(target).toBeFocused();
+    await expect.poll(clipping).toBeGreaterThan(25);
+    await page.keyboard.press('Enter');
+    await expect(target).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(clipping).toBeLessThanOrEqual(1);
+    await expect(target).toBeFocused();
+    if (browserName === 'chromium')
+      await bar.screenshot({
+        path: testInfo.outputPath(`tab-selected-snap-${direction}-1024.png`),
+      });
+  });
+}
+
 test('automatic tab activation retains focus when a controlled consumer replaces its strip', async ({
   page,
   browserName,

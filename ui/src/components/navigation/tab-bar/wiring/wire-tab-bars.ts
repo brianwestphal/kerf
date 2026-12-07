@@ -178,9 +178,8 @@ function reveal(tab: HTMLElement | null | undefined): void {
 
 /**
  * Scroll a tab's own strip, and nothing else, so the tab is fully visible.
- * Used for selection changes the application makes without focus (adding and
- * selecting a tab): unlike `scrollIntoView`, it never scrolls the page to a
- * bar that is out of view.
+ * Used for controlled selection changes. Unlike `scrollIntoView`, it never
+ * scrolls the page to a bar that is out of view.
  */
 function revealInStrip(tab: HTMLElement): void {
   const strip = tab.closest<HTMLElement>('[data-kui-tab-list]');
@@ -788,10 +787,8 @@ export function wireTabBars(
     )
     .forEach(reveal);
 
-  // Reveal a tab the application selects without focus (for example a tab it
-  // adds and selects) once its controlled render lands. Only a change of a
-  // bar's selected tab reveals, so a re-render that keeps the selection never
-  // pulls a strip the user scrolled back to it.
+  // Reveal a tab once its controlled selection changes. Re-renders that keep
+  // the selection leave the user's scroll position alone.
   const selectedIds = new Map<string, string>();
   const recordSelection = (scopes: Iterable<ParentNode>) => {
     const changed: HTMLElement[] = [];
@@ -824,8 +821,15 @@ export function wireTabBars(
       selfAndBelow<HTMLElement>(bar, TAB_LIST),
     );
     strips.forEach(syncSnap);
-    for (const button of recordSelection(bars))
-      if (ownerDocument.activeElement !== button) revealInStrip(button);
+    for (const button of recordSelection(bars)) {
+      // Native focus can settle at the prior snap point and leave the
+      // selected tab clipped. Align changed snap selections explicitly.
+      if (
+        ownerDocument.activeElement !== button ||
+        button.closest<HTMLElement>(TAB_LIST)!.dataset.snapTabs === 'true'
+      )
+        revealInStrip(button);
+    }
   });
   selectionObserver.observe(root, {
     subtree: true,
