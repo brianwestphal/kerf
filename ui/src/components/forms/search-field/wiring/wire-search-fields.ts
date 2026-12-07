@@ -236,6 +236,18 @@ function collapsedCaret(editor: HTMLElement): Range | undefined {
   return range;
 }
 
+/** Reapplying a live selection closes the browser's typing run. */
+function closeTypingRun(selection: Selection): void {
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
+  selection.removeAllRanges();
+  selection.setBaseAndExtent(
+    anchorNode!,
+    anchorOffset,
+    focusNode!,
+    focusOffset,
+  );
+}
+
 /** The direct child of `editor` that contains `node` (or `node` itself), else null. */
 function topBlock(editor: HTMLElement, node: Node): Node | null {
   let current: Node = node;
@@ -691,12 +703,15 @@ function createDeletionController(
     if (!selection?.rangeCount) return;
     const range = selection.getRangeAt(0);
     if (!editor.contains(range.commonAncestorContainer)) return;
-    // The native edit joins contenteditable's undo history and emits input.
-    if (
-      document.activeElement === editor &&
-      document.execCommand?.('insertText', false, text)
-    )
-      return;
+    // Keep the native edit in Undo history, apart from typing on either side.
+    if (document.activeElement === editor && document.execCommand) {
+      closeTypingRun(selection);
+      if (document.execCommand('insertText', false, text)) {
+        if (document.activeElement === editor && collapsedCaret(editor))
+          closeTypingRun(selection);
+        return;
+      }
+    }
     range.deleteContents();
     const inserted = document.createTextNode(text);
     range.insertNode(inserted);

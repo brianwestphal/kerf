@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 480400,
-  "measuredLargestJavaScriptGzip": 164546,
-  "measuredTotalJavaScriptGzip": 480375,
+  "totalJavaScriptGzip": 480500,
+  "measuredLargestJavaScriptGzip": 164545,
+  "measuredTotalJavaScriptGzip": 480453,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8259,6 +8259,22 @@
         "measuredTotalJavaScriptGzip": 480375,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 480400
+      }
+    },
+    {
+      "at": "2026-12-07T23:48:52.442Z",
+      "reason": "Keep SearchField paste in its own Undo history step",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 480375,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480400
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 480453,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480500
       }
     }
   ]

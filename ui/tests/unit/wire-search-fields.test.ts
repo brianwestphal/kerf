@@ -193,21 +193,74 @@ describe('wireSearchFields', () => {
     stop();
   });
 
-  it('delegates an active paste to the native edit command', () => {
+  it.each([false, true])(
+    'pastes natively with a backwards selection (application clears caret: %s)',
+    (clearCaret) => {
+      const root = document.createElement('div');
+      document.body.append(root);
+      root.innerHTML = String(SearchField({ id: 'search', label: 'Search' }));
+      const editor = root.querySelector<HTMLElement>(
+        '[data-search-field-editor]',
+      )!;
+      const text = editor.querySelector<HTMLElement>(
+        '[data-search-field-text]',
+      )!;
+      text.textContent = 'old';
+      const selection = document.getSelection()!;
+      const beforeEdit = vi.fn();
+      const edit = vi.fn(() => {
+        beforeEdit(selection.anchorOffset, selection.focusOffset);
+        text.textContent = 'Release train';
+        focusAt(editor, text.firstChild!, 'Release train'.length);
+        editor.dispatchEvent(
+          new InputEvent('input', { bubbles: true, inputType: 'insertText' }),
+        );
+        return true;
+      });
+      const before = Object.getOwnPropertyDescriptor(document, 'execCommand');
+      Object.defineProperty(document, 'execCommand', {
+        configurable: true,
+        value: edit,
+      });
+      const onEdit = vi.fn(() => {
+        if (clearCaret) selection.removeAllRanges();
+      });
+      const stop = wireSearchFields(root, { collapsible: false, onEdit });
+      try {
+        editor.focus();
+        selection.setBaseAndExtent(text.firstChild!, 3, text.firstChild!, 0);
+        const paste = new Event('paste', { bubbles: true, cancelable: true });
+        Object.defineProperty(paste, 'clipboardData', {
+          value: { getData: () => 'Release\ntrain' },
+        });
+        editor.dispatchEvent(paste);
+        expect(edit).toHaveBeenCalledWith('insertText', false, 'Release train');
+        expect(beforeEdit).toHaveBeenCalledWith(3, 0);
+        expect(readSearchField(editor).query).toBe('Release train');
+        if (clearCaret) expect(selection.rangeCount).toBe(0);
+        else {
+          expect(selection.anchorNode).toBe(text.firstChild);
+          expect(selection.anchorOffset).toBe('Release train'.length);
+          expect(selection.isCollapsed).toBe(true);
+        }
+        expect(onEdit).toHaveBeenCalledOnce();
+      } finally {
+        stop();
+        root.remove();
+        if (before) Object.defineProperty(document, 'execCommand', before);
+        else Reflect.deleteProperty(document, 'execCommand');
+      }
+    },
+  );
+
+  it('pastes through the existing range when the browser declines native insertion', () => {
     const root = document.createElement('div');
     document.body.append(root);
     root.innerHTML = String(SearchField({ id: 'search', label: 'Search' }));
     const editor = root.querySelector<HTMLElement>(
       '[data-search-field-editor]',
     )!;
-    const edit = vi.fn(() => {
-      editor.querySelector('[data-search-field-text]')!.textContent =
-        'Release train';
-      editor.dispatchEvent(
-        new InputEvent('input', { bubbles: true, inputType: 'insertText' }),
-      );
-      return true;
-    });
+    const edit = vi.fn(() => false);
     const before = Object.getOwnPropertyDescriptor(document, 'execCommand');
     Object.defineProperty(document, 'execCommand', {
       configurable: true,
@@ -216,15 +269,23 @@ describe('wireSearchFields', () => {
     const onEdit = vi.fn();
     const stop = wireSearchFields(root, { collapsible: false, onEdit });
     try {
-      focusAt(editor, editor, 0);
+      const text = editor.querySelector<HTMLElement>(
+        '[data-search-field-text]',
+      )!;
+      text.textContent = 'old value';
+      editor.focus();
+      document
+        .getSelection()!
+        .setBaseAndExtent(text.firstChild!, 3, text.firstChild!, 0);
       const paste = new Event('paste', { bubbles: true, cancelable: true });
       Object.defineProperty(paste, 'clipboardData', {
-        value: { getData: () => 'Release\ntrain' },
+        value: { getData: () => 'new' },
       });
       editor.dispatchEvent(paste);
-      expect(edit).toHaveBeenCalledWith('insertText', false, 'Release train');
-      expect(readSearchField(editor).query).toBe('Release train');
+      expect(edit).toHaveBeenCalledWith('insertText', false, 'new');
+      expect(readSearchField(editor).query).toBe('new value');
       expect(onEdit).toHaveBeenCalledOnce();
+      expect(onEdit.mock.calls[0]![0].event.inputType).toBe('insertFromPaste');
     } finally {
       stop();
       root.remove();
