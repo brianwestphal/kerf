@@ -70,8 +70,11 @@ test('ListHeader title action controls rows without disclosure semantics', async
     await page.mouse.move(0, 0);
 
     if (testInfo.project.name === 'chromium')
-      await example.locator('.kui-list').first().screenshot({
-        path: testInfo.outputPath(`kf-3s0215-title-action-${width}.png`),
-      });
+      await example
+        .locator('.kui-list')
+        .first()
+        .screenshot({
+          path: testInfo.outputPath(`kf-3s0215-title-action-${width}.png`),
+        });
   }
 });
