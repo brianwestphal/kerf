@@ -99,6 +99,7 @@ export function ListHeaderDemo() {
         rootAttributes={{ 'data-demo-list-header-title-action': '' }}
       >
         <List>
+          <ListHeader label="Workspace Visibility" headingLevel={2} />
           <ListHeader
             label="Demo AI Shells"
             headingLevel={3}

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 480100,
-  "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 480086,
+  "totalJavaScriptGzip": 480200,
+  "measuredLargestJavaScriptGzip": 164546,
+  "measuredTotalJavaScriptGzip": 480122,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8211,6 +8211,22 @@
         "measuredTotalJavaScriptGzip": 480086,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 480100
+      }
+    },
+    {
+      "at": "2026-12-07T23:39:35.371Z",
+      "reason": "Show mixed ListHeader title alignment in the catalog",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 480086,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480100
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 480122,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 480200
       }
     }
   ]

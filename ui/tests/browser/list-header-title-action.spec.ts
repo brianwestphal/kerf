@@ -28,6 +28,32 @@ test('ListHeader title action controls rows without disclosure semantics', async
       example.locator('[data-component="disclosure-arrow"]'),
     ).toHaveCount(0);
     await expect(rows).toBeVisible();
+    for (const direction of ['ltr', 'rtl'] as const) {
+      const startOffsets = await example.evaluate((region, dir) => {
+        region.setAttribute('dir', dir);
+        const inlineStart = (box: DOMRect) =>
+          dir === 'rtl' ? -box.right : box.left;
+        return [
+          'h2',
+          '.kui-list-header__title-action > span',
+          '.kui-list-item__label',
+        ].map((selector) => {
+          const node = region.querySelector(selector)!;
+          const container = node.closest(
+            '[data-component="list-header"], [data-component="list-item"]',
+          )!;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return (
+            inlineStart(range.getBoundingClientRect()) -
+            inlineStart(container.getBoundingClientRect())
+          );
+        });
+      }, direction);
+      expect(startOffsets[1]).toBeCloseTo(startOffsets[0]!, 0);
+      expect(startOffsets[1]).toBeCloseTo(startOffsets[2]!, 0);
+    }
+    await example.evaluate((region) => region.removeAttribute('dir'));
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(
@@ -44,8 +70,8 @@ test('ListHeader title action controls rows without disclosure semantics', async
     await page.mouse.move(0, 0);
 
     if (testInfo.project.name === 'chromium')
-      await example.screenshot({
-        path: testInfo.outputPath(`kf-j289n4-title-action-${width}.png`),
+      await example.locator('.kui-list').first().screenshot({
+        path: testInfo.outputPath(`kf-3s0215-title-action-${width}.png`),
       });
   }
 });

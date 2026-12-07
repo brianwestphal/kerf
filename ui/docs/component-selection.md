@@ -380,6 +380,8 @@ drag state. Public
 `--kui-list-item-*` tokens control its row, icon, label, and trailing geometry
 and color. `ListHeader` exposes `--kui-list-header-min-height`, title padding,
 title minimum height, and border-width tokens for section density.
+The title action's label follows the same content column as passive headings
+and list rows. Its hover and focus treatment stays on the action box.
 
 For settings rows with live controls, use `FramedListRow draggable` with an
 `itemId` and the same reorder wiring. Give the enclosing `FramedList` an

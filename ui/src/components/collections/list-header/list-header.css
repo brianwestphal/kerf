@@ -127,7 +127,12 @@
     --kui-list-header-title-min-height,
     var(--kui-list-header-min-height, remify(44px))
   );
-  padding: 0;
+  padding-block: 0;
+  /* The action's own border occupies one pixel of the passive text inset. */
+  padding-inline: max(
+    0px,
+    calc(var(--kui-layout-item-padding, remify(8px)) - 1px)
+  );
   border: 1px solid transparent;
   border-radius: var(--kui-layout-rounded-radius, calc(1px + remify(11px)));
   align-items: center;
