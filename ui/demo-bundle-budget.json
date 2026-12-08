@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 483700,
-  "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 483698,
+  "totalJavaScriptGzip": 483800,
+  "measuredLargestJavaScriptGzip": 164544,
+  "measuredTotalJavaScriptGzip": 483719,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8451,6 +8451,22 @@
         "measuredTotalJavaScriptGzip": 483698,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 483700
+      }
+    },
+    {
+      "at": "2026-12-08T10:56:49.963Z",
+      "reason": "Refresh snap room before focus after a strip resize",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 483698,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 483719,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483800
       }
     }
   ]

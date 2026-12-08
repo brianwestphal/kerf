@@ -868,6 +868,10 @@ export function wireTabBars(
       event.target.matches('[role="tab"]')
         ? event.target
         : undefined;
+    const strip = tab?.closest<HTMLElement>(TAB_LIST);
+    // Focus can arrive before the resize observer updates the strip's snap
+    // room. Make the focused tab's snap position reachable before scrolling.
+    if (strip?.dataset.snapTabs === 'true') syncSnap(strip);
     reveal(tab);
   };
 

@@ -1198,6 +1198,48 @@ describe('TabBar wiring', () => {
       },
     );
 
+    it('updates snap room when focus follows a resize before an observer frame', () => {
+      const root = bar('focus-after-resize', true);
+      const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
+      const last = strip.querySelector<HTMLElement>(
+        '.kui-tab-bar-item:last-child',
+      )!;
+      const button = last.querySelector<HTMLButtonElement>('[role="tab"]')!;
+      const extra = () =>
+        Number.parseFloat(
+          strip.style.getPropertyValue('--kui-tab-bar-snap-end-extra'),
+        ) || 0;
+      let width = 180;
+      let scroll = 0;
+      Object.defineProperties(strip, {
+        clientWidth: { get: () => width },
+        scrollWidth: { get: () => 260 + extra() },
+        scrollLeft: {
+          get: () => scroll,
+          set: (next: number) => {
+            scroll = Math.min(next, 260 + extra() - width);
+          },
+        },
+      });
+      vi.spyOn(strip, 'getBoundingClientRect').mockImplementation(
+        () => ({ left: 0, right: width }) as DOMRect,
+      );
+      vi.spyOn(last, 'getBoundingClientRect').mockImplementation(
+        () =>
+          ({ left: 180 - scroll, right: 260 - scroll, width: 80 }) as DOMRect,
+      );
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      try {
+        expect(extra()).toBe(100);
+        width = 230;
+        button.focus();
+        expect(extra()).toBe(150);
+        expect(scroll).toBe(180);
+      } finally {
+        stop();
+      }
+    });
+
     it('updates snap geometry after resize and releases observers when a strip is removed', async () => {
       let frame: FrameRequestCallback | undefined;
       const requestFrame = vi
