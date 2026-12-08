@@ -262,7 +262,7 @@ test.describe('embedded source with a coarse pointer', () => {
   }, testInfo) => {
     const { automatic, restored } = await openEmbeddedSources(page);
     expect(
-      await page.evaluate(() => matchMedia('(pointer: coarse)').matches),
+      await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches),
     ).toBe(true);
     await expect(automatic).toHaveCSS('resize', 'none');
     await expect(restored).toHaveCSS('resize', 'none');
