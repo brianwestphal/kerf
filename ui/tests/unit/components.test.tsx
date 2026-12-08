@@ -2579,9 +2579,8 @@ describe('production UI primitives', () => {
     expect(row).toMatch(
       /\.kui-summary-row__body \{[^}]*padding: var\(--kui-space-xs\) var\(--kui-space-s\);/,
     );
-    expect(row).toMatch(
-      /@container \(max-width: remify\(384px\)\) \{\s*\.kui-summary-row__body \{\s*padding: var\(--kui-space-xs\);/,
-    );
+    expect(row).toContain('100% - remify(384px)');
+    expect(row).not.toMatch(/container(?:-type)?:\s/);
     // …is the header's, at the same width.
     expect(header).toContain(
       '--_kui-list-header-leading-edge: var(--kui-space-s);',

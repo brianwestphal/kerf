@@ -55,6 +55,44 @@ test('SummaryRow selects, clamps, and rounds by presentation', async ({
   }
 });
 
+test('SummaryRow compacts at 24rem without creating a query container', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/?component=summary-row');
+    const list = page.getByRole('listbox', { name: 'Tickets', exact: true });
+    const rows = list.getByRole('option');
+    for (const row of await rows.all()) {
+      await expect(row).toHaveCSS('container-type', 'normal');
+      await expect(row.locator('.kui-summary-row__body')).toHaveCSS(
+        'padding-inline-start',
+        width > 390 ? '12px' : '8px',
+      );
+    }
+    if (browserName === 'chromium') {
+      await list.screenshot({
+        path: testInfo.outputPath(`kf-5gwrvh-summary-rows-${width}.png`),
+      });
+    }
+
+    if (width === 1100) {
+      const row = rows.first();
+      const body = row.locator('.kui-summary-row__body');
+      // The row has a 1px border on each inline side.
+      await row.evaluate((node: HTMLElement) => {
+        node.style.inlineSize = 'calc(24rem + 2px)';
+      });
+      await expect(body).toHaveCSS('padding-inline-start', '8px');
+      await row.evaluate((node: HTMLElement) => {
+        node.style.inlineSize = 'calc(24rem + 3px)';
+      });
+      await expect(body).toHaveCSS('padding-inline-start', '12px');
+    }
+  }
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`${colorScheme}: selection paint can move to the group while options stay selected`, async ({
     page,

@@ -3,7 +3,7 @@
   "largestJavaScriptGzip": 164600,
   "totalJavaScriptGzip": 483500,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 483419,
+  "measuredTotalJavaScriptGzip": 483434,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8417,6 +8417,22 @@
       "next": {
         "measuredLargestJavaScriptGzip": 164543,
         "measuredTotalJavaScriptGzip": 483419,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483500
+      }
+    },
+    {
+      "at": "2026-12-08T09:54:07.629Z",
+      "reason": "Remove per-row SummaryRow size queries",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 483419,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483500
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 483434,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 483500
       }

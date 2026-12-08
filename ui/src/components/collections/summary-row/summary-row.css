@@ -1,5 +1,4 @@
-/* A summary surface: a full-width option or static group on the base surface, a container
-   for its own compaction, with a hairline divider below each list row. */
+/* A full-width option or static group with a hairline between list rows. */
 .kui-summary-row {
   --_kui-summary-row-rail: transparent;
   --_kui-summary-row-radius: var(
@@ -20,7 +19,6 @@
   background: var(--kui-color-surface);
   cursor: default;
   outline: none;
-  container-type: inline-size;
   user-select: none;
 }
 
@@ -113,6 +111,18 @@
   display: grid;
   min-width: 0;
   padding: var(--kui-space-xs) var(--kui-space-s);
+  /* Padding percentages use the row's content width. Keep the 24rem
+     compaction without making every row a size query container. The clamp
+     crosses the same threshold on engines without sign(). */
+  padding-inline: clamp(
+    var(--kui-space-xs),
+    calc(var(--kui-space-xs) + 64 * (100% - remify(384px))),
+    var(--kui-space-s)
+  );
+  padding-inline: calc(
+    var(--kui-space-xs) + (var(--kui-space-s) - var(--kui-space-xs)) *
+      max(0, sign(100% - remify(384px)))
+  );
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: var(--kui-space-xs);
@@ -190,11 +200,4 @@
   align-items: center;
   gap: var(--kui-space-2xs) var(--kui-space-xs);
   font-size: var(--kui-font-xs);
-}
-
-/* A narrow row tightens its gaps. */
-@container (max-width: remify(384px)) {
-  .kui-summary-row__body {
-    padding: var(--kui-space-xs);
-  }
 }

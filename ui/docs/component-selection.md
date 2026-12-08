@@ -914,6 +914,10 @@ distinct interaction contracts: a command menu still uses `PopupMenu`.
 
 ## Configuring recurring list rows
 
+SummaryRow tightens its inline padding when its content width is 24rem or
+less. This follows the individual row width in lists, boards, and standalone
+layouts without creating a size query container.
+
 `SummaryRow` is a selectable `role="option"` by default. For an unreadable
 item diagnostic with a recovery button inside the title, set
 `semanticRole="group"` and a required `ariaLabel`. The row keeps its `row` or
