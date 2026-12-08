@@ -2,6 +2,10 @@ import type { SafeHtml } from 'kerfjs';
 import type { KerfCustomElement } from 'kerfjs/jsx-runtime';
 import { Check } from 'lucide';
 
+import {
+  badgeText,
+  type BadgeValue,
+} from '../../../shared/content/badge-text.js';
 import type { KerfUiContent } from '../../../shared/content/semantic-content.js';
 import {
   filterDataAttributes,
@@ -12,7 +16,9 @@ import type { CssLength } from '../../../shared/styles/css-values.js';
 import {
   type CssForegroundColor,
   em,
+  pct,
 } from '../../../shared/styles/css-values.js';
+import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
 import { Badge } from '../../feedback/badge/badge.js';
 import { Skeleton } from '../../feedback/skeleton/skeleton.js';
 import {
@@ -53,6 +59,14 @@ export interface SelectChoice<Value extends string = string> {
    * type-check.
    */
   color?: CssForegroundColor;
+  /** Trailing visual count, short text, or dot. Describe its meaning in `label`. */
+  badge?: BadgeValue;
+  /** The badge's tone. Defaults to `danger`. */
+  badgeTone?: SemanticTone;
+  /** The largest count shown in full before `badgeMax+`. Defaults to 99. */
+  badgeMax?: number;
+  /** A decorative leading glyph inside a text or count badge. */
+  badgeIcon?: LucideNode;
   group?: string;
   /** Keep an unavailable choice visible but prevent selection. */
   disabled?: boolean;
@@ -213,6 +227,31 @@ function ChoiceIcon<Value extends string>({
         }
       />
     </span>
+  );
+}
+
+function ChoiceBadge({ choice }: { choice: SelectChoice }) {
+  const badgeProps = {
+    className: 'kui-select__option-badge',
+    tone: choice.badgeTone ?? 'danger',
+    ariaHidden: true as const,
+  };
+  if (choice.badge === true) return <Badge {...badgeProps} size="dot" />;
+  const text = badgeText(choice.badge, choice.badgeMax ?? 99);
+  if (text === undefined) return null;
+  return (
+    <Badge
+      {...badgeProps}
+      size="compact"
+      maxWidth={pct(50)}
+      icon={
+        choice.badgeIcon ? (
+          <LucideIcon icon={choice.badgeIcon} name="select-choice-badge" />
+        ) : undefined
+      }
+    >
+      {text}
+    </Badge>
   );
 }
 
@@ -409,6 +448,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
             <ChoiceIcon choice={choice} icon={choice.icon} />
           ) : null}
           <span class="kui-select__option-label">{choice.label}</span>
+          <ChoiceBadge choice={choice} />
         </div>
       </>
     );

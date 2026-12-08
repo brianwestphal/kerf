@@ -1,5 +1,99 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+test('project option badges keep their counts, checks, and leading icons in a narrow popup', async ({
+  page,
+  browserName,
+}, info) => {
+  for (const [width, scheme] of [
+    [1100, 'light'],
+    [390, 'dark'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/?component=select');
+    const select = page.locator('kui-select[name="notification-project"]');
+    const trigger = select.getByRole('combobox', { name: 'Choose Project' });
+    const popup = select.locator('.kui-select__popup');
+    await select.evaluate((element) =>
+      element.scrollIntoView({ block: 'center', inline: 'nearest' }),
+    );
+    for (const direction of ['ltr', 'rtl']) {
+      await select.evaluate((element, direction) => {
+        element.setAttribute('dir', direction);
+      }, direction);
+      await trigger.press('ArrowDown');
+      const zero = popup.getByRole('option', { name: 'Design Workspace' });
+      const pending = popup.getByRole('option', {
+        name: 'Release, Pending Notifications',
+        exact: true,
+        selected: true,
+      });
+      const overflow = popup.getByRole('option', {
+        name: 'Cross-Project Infrastructure and Deployment, Pending Notifications',
+        exact: true,
+      });
+      const pendingBadge = pending.locator('.kui-select__option-badge');
+      const overflowBadge = overflow.locator('.kui-select__option-badge');
+      await expect(zero.locator('.kui-select__option-badge')).toHaveCount(0);
+      await expect(pending.locator('.kui-select__check')).toBeVisible();
+      await expect(
+        pending.locator('.kui-select__icon [data-lucide="circle-alert"]'),
+      ).toBeVisible();
+      await expect(
+        pendingBadge.locator('[data-lucide="select-choice-badge"]'),
+      ).toBeVisible();
+      await expect(pendingBadge).toHaveText('2');
+      await expect(overflowBadge).toHaveText('99+');
+      const geometry = await overflow.evaluate((option, direction) => {
+        const label = option.querySelector<HTMLElement>(
+          '.kui-select__option-label',
+        )!;
+        const bounds = (selector: string) =>
+          option.querySelector(selector)!.getBoundingClientRect();
+        const labelBox = label.getBoundingClientRect();
+        const badge = bounds('.kui-select__option-badge');
+        const icon = bounds('.kui-select__icon');
+        const row = option.getBoundingClientRect();
+        return {
+          clippedLabel: label.scrollWidth > label.clientWidth,
+          ellipsis: window.getComputedStyle(label).textOverflow,
+          badgeWidth: badge.width,
+          badgeFits:
+            direction === 'rtl'
+              ? badge.left >= row.left && badge.right < labelBox.left
+              : badge.right <= row.right && badge.left > labelBox.right,
+          leadingIconFits:
+            direction === 'rtl'
+              ? icon.right <= row.right && icon.left >= labelBox.right
+              : icon.left >= row.left && icon.right <= labelBox.left,
+        };
+      }, direction);
+      expect(geometry.ellipsis).toBe('ellipsis');
+      expect(geometry.badgeWidth).toBeGreaterThan(18);
+      expect(geometry.badgeFits).toBe(true);
+      expect(geometry.leadingIconFits).toBe(true);
+      if (width === 390) expect(geometry.clippedLabel).toBe(true);
+      if (browserName === 'chromium' && direction === 'ltr')
+        await popup.screenshot({
+          path: info.outputPath(
+            `kf-cvw76r-option-badges-${width}-${scheme}.png`,
+          ),
+          animations: 'disabled',
+        });
+      if (direction === 'rtl') {
+        await overflowBadge.click();
+        await expect(select).toHaveJSProperty('value', 'infrastructure');
+        await expect(trigger.locator('[data-component="badge"]')).toHaveCount(
+          0,
+        );
+      } else {
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+      }
+    }
+  }
+});
+
 test('compact toolbar Select uses group focus geometry and spaced option icons', async ({
   page,
   browserName,

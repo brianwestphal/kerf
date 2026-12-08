@@ -4170,12 +4170,10 @@ export { type CatalogRevealOptions, type WireCatalogOptions, revealCatalogEntry,
 
 ```ts
 import * as kerfjs from 'kerfjs';
+import { B as BadgeValue } from './badge-text-Bji5rE_Z.js';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 import { R as RootDataAttributes } from './extension-attributes-CnqvBmj3.js';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
-
-/** A badge's value: a count, short text, or `true` for a text-free dot. */
-type BadgeValue = number | string | true;
 
 type SegmentedControlAppearance = 'filled' | 'outlined' | 'toolbar';
 type SegmentedControlShape = 'rounded' | 'pill';
@@ -4473,9 +4471,11 @@ export { wireMessageComposers };
 ```ts
 import { SafeHtml } from 'kerfjs';
 import { KerfCustomElement } from 'kerfjs/jsx-runtime';
+import { B as BadgeValue } from './badge-text-Bji5rE_Z.js';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 import { R as RootDataAttributes } from './extension-attributes-CnqvBmj3.js';
 import { CssForegroundColor, CssLength } from './css-values.js';
+import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
 import { LucideNode } from './lucide-icon.js';
 import 'lucide';
 
@@ -4508,6 +4508,14 @@ interface SelectChoice<Value extends string = string> {
      * type-check.
      */
     color?: CssForegroundColor;
+    /** Trailing visual count, short text, or dot. Describe its meaning in `label`. */
+    badge?: BadgeValue;
+    /** The badge's tone. Defaults to `danger`. */
+    badgeTone?: SemanticTone;
+    /** The largest count shown in full before `badgeMax+`. Defaults to 99. */
+    badgeMax?: number;
+    /** A decorative leading glyph inside a text or count badge. */
+    badgeIcon?: LucideNode;
     group?: string;
     /** Keep an unavailable choice visible but prevent selection. */
     disabled?: boolean;

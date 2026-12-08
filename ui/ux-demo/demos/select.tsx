@@ -8,7 +8,7 @@ import { ListItem } from '@kerfjs/ui/list-item';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { PopupMenu } from '@kerfjs/ui/popup-menu';
 import { Row } from '@kerfjs/ui/row';
-import { Select } from '@kerfjs/ui/select';
+import { Select, type SelectChoice } from '@kerfjs/ui/select';
 import { Text } from '@kerfjs/ui/text';
 import { Toolbar } from '@kerfjs/ui/toolbar';
 import {
@@ -16,7 +16,16 @@ import {
   ToolbarControlGroup,
 } from '@kerfjs/ui/toolbar-control-group';
 import { signal } from 'kerfjs';
-import { Bell, Ellipsis, Funnel, Pin, SlidersHorizontal, Wrench } from 'lucide';
+import {
+  Bell,
+  CircleAlert,
+  Ellipsis,
+  Folder,
+  Funnel,
+  Pin,
+  SlidersHorizontal,
+  Wrench,
+} from 'lucide';
 
 import {
   itemTypes,
@@ -63,12 +72,35 @@ const projectChoices = [
   { value: 'design', label: 'Design' },
   { value: 'release', label: 'Release' },
 ];
+const notificationProjects = [
+  { value: 'design', label: 'Design Workspace', icon: Folder, badge: 0 },
+  {
+    value: 'release',
+    label: 'Release, Pending Notifications',
+    icon: CircleAlert,
+    iconName: 'circle-alert',
+    color: uiColor('danger-on-quiet'),
+    badge: 2,
+    badgeTone: 'warning',
+    badgeIcon: Bell,
+  },
+  {
+    value: 'infrastructure',
+    label: 'Cross-Project Infrastructure and Deployment, Pending Notifications',
+    icon: Folder,
+    badge: 152,
+    badgeTone: 'warning',
+    badgeIcon: Bell,
+  },
+] satisfies readonly SelectChoice[];
+const notificationProject = signal('release');
 
 /** Return the Popup Note example to its documented state. */
 export function resetSelectDemo(): void {
   selectPopupNote.value = POPUP_NOTE_INITIAL;
   popupNoteDevice.value = POPUP_DEVICE_INITIAL;
   validationProject.value = '';
+  notificationProject.value = 'release';
 }
 
 /**
@@ -93,6 +125,12 @@ export function applySelectSetting(
   if (name === 'validation-project') {
     if (!projectChoices.some((choice) => choice.value === value)) return false;
     validationProject.value = value;
+    return true;
+  }
+  if (name === 'notification-project') {
+    if (!notificationProjects.some((choice) => choice.value === value))
+      return false;
+    notificationProject.value = value;
     return true;
   }
   return false;
@@ -521,6 +559,24 @@ export function SelectDemo() {
                   },
                   { value: 'explicit', label: 'Explicit', icon: Wrench },
                 ]}
+              />
+            </ToolbarControlGroup>
+          }
+        />
+      </CatalogExample>
+      <CatalogExample label="Project Notifications" align="inline-control">
+        <Toolbar
+          label="Project Notifications"
+          leading={
+            <ToolbarControlGroup label="Project" size="compact" single>
+              <Select<string>
+                name="notification-project"
+                ariaLabel="Choose Project"
+                presentation="toolbar-borderless"
+                size="compact"
+                labelMaxWidth={160}
+                value={notificationProject.value}
+                choices={notificationProjects}
               />
             </ToolbarControlGroup>
           }

@@ -88,6 +88,13 @@ popup open, select only enabled choices or clear the selection, and emit the
 ordinary `input` and `change` events only when the value changes. Their labels
 come from the application so they can be localized.
 
+Give a `SelectChoice` a `badge` to show a trailing count, short text, or dot
+in the listbox. The badge is hidden from assistive technology, so include
+its meaning in the choice's `label`. A badge can carry a decorative
+`badgeIcon` alongside an independent leading choice icon. Long labels
+ellipsize before a visible badge. Use `renderSelected` for custom closed
+trigger content.
+
 A `popupNote` (on `Select` and on `PopupMenu`'s top-level menu) is quiet text
 at the bottom of the open popup. It is the listbox's or menu's
 `aria-description`, so a screen reader announces it with the list, and the

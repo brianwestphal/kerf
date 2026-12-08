@@ -495,6 +495,16 @@
   padding-block: var(--_kui-popup-row-label-padding-block);
   line-height: var(--_kui-popup-row-label-line-height);
 }
+.kui-select__option:has(> .kui-select__option-badge)
+  > .kui-select__option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kui-select__option[role="option"] > .kui-select__option-badge {
+  flex: none;
+  margin-inline-start: var(--_kui-popup-row-icon-gap);
+}
 
 .kui-select__separator {
   margin-block: 0.5em;

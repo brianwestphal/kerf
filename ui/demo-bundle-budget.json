@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 481100,
+  "totalJavaScriptGzip": 481400,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 481002,
+  "measuredTotalJavaScriptGzip": 481313,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8307,6 +8307,22 @@
         "measuredTotalJavaScriptGzip": 481002,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 481100
+      }
+    },
+    {
+      "at": "2026-12-07T23:59:55.887Z",
+      "reason": "Add compact Select choice badges and the project notification example",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 481002,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 481100
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 481313,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 481400
       }
     }
   ]

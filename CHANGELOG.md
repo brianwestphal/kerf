@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Select option badges (KF-CVW76R).** A choice can show a trailing count, short text, or dot, with an optional decorative icon inside a text badge. The leading choice icon and selection check keep their own space.
+
 - **Reorder pending tabs (KF-0X86ZV).** Pass `draggable` to let users reorder a named tab with the pointer or keyboard while it opens. Its close control stays unavailable until it loads.
 
 - **Quiet toggle SplitButton (KF-MC9HXC).** Use `emphasis="plain"` or `"secondary"`, an icon with `accessibleLabel`, and a controlled `pressed` state for a joined toggle and options trigger.

@@ -36,7 +36,7 @@ vi.mock('@floating-ui/dom', () => ({
 }));
 
 import { morph } from 'kerfjs';
-import { ListFilter } from 'lucide';
+import { Bell, ListFilter } from 'lucide';
 
 import {
   installSelects,
@@ -155,6 +155,49 @@ const click = (target: Element) =>
 
 const press = (target: Element) =>
   target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+it('formats option badges, keeps the leading icon, and leaves the closed value unbadged', () => {
+  const { option, trigger } = setup({
+    value: 'selected',
+    choices: [
+      {
+        value: 'selected',
+        label: 'Pending Checks',
+        icon: ListFilter,
+        badge: 2,
+        badgeTone: 'warning',
+        badgeIcon: Bell,
+      },
+      { value: 'over', label: 'Overflow', badge: 152 },
+      { value: 'custom', label: 'Custom Cap', badge: 8, badgeMax: 5 },
+      { value: 'zero', label: 'Zero', badge: 0 },
+      { value: 'less', label: 'Negative', badge: -2 },
+      { value: 'empty', label: 'Empty', badge: '' },
+      { value: 'text', label: 'Short Text', badge: 'New' },
+      { value: 'dot', label: 'Unread', badge: true },
+    ],
+  });
+  const badge = (label: string) =>
+    option(label).querySelector<HTMLElement>('.kui-select__option-badge');
+  for (const label of ['Zero', 'Negative', 'Empty'])
+    expect(badge(label)).toBeNull();
+  expect(badge('Overflow')!.textContent).toBe('99+');
+  expect(badge('Custom Cap')!.textContent).toBe('5+');
+  expect(badge('Short Text')!.textContent).toBe('New');
+  expect(badge('Short Text')!.dataset.tone).toBe('danger');
+  expect(badge('Unread')!.dataset.size).toBe('dot');
+  expect(badge('Unread')!.getAttribute('aria-hidden')).toBe('true');
+  const count = badge('Pending Checks')!;
+  expect(count.textContent).toBe('2');
+  expect(count.dataset.tone).toBe('warning');
+  expect(count.getAttribute('aria-hidden')).toBe('true');
+  expect(count.querySelector('.kui-badge__icon svg')).not.toBeNull();
+  expect(
+    option('Pending Checks').querySelector('.kui-select__icon svg'),
+  ).not.toBeNull();
+  expect(trigger.textContent).toBe('Pending Checks');
+  expect(trigger.querySelector('[data-component="badge"]')).toBeNull();
+});
 
 describe('Select register: the kui-select element', () => {
   it('links validation descriptions independently for repeated field names and refreshes them after a morph', async () => {
