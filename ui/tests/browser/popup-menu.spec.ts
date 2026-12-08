@@ -1026,6 +1026,12 @@ test('End pressed as a long submenu opens leaves the last choice focused and scr
   const { trigger, parent, submenu } = nestedMenu(page);
   await addChoices(submenu, 20);
   const last = submenu.locator('[data-decision="project-19"]');
+  // Focus alone can leave this deep catalog example outside the phone
+  // viewport. Place the anchor first so the submenu must actually scroll.
+  await trigger.evaluate((element) =>
+    element.scrollIntoView({ block: 'center' }),
+  );
+  await expect(trigger).toBeInViewport({ ratio: 1 });
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(parent).toBeFocused();
@@ -1043,11 +1049,13 @@ test('End pressed as a long submenu opens leaves the last choice focused and scr
         const box = choice.getBoundingClientRect();
         return {
           scrolled: menu.scrollTop > 0,
+          inViewport:
+            clip.top >= 7.5 && clip.bottom <= window.innerHeight - 7.5,
           inside: box.top >= clip.top - 0.5 && box.bottom <= clip.bottom + 1,
         };
       }),
     )
-    .toEqual({ scrolled: true, inside: true });
+    .toEqual({ scrolled: true, inViewport: true, inside: true });
 });
 
 test('a long phone submenu stays inside the viewport and scrolls to every choice', async ({
