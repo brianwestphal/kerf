@@ -207,7 +207,7 @@ function clearClippedTabs(strip: HTMLElement): void {
     .forEach((tab) => tab.removeAttribute(CLIPPED_TAB));
 }
 
-function reveal(tab: HTMLElement | null | undefined): void {
+function reveal(tab: HTMLElement | null | undefined, stripOnly = false): void {
   if (!tab) return;
   const strip = tab.closest<HTMLElement>(TAB_LIST);
   if (strip && prioritizedLastTab(strip) === tabRoot(tab)) {
@@ -216,7 +216,10 @@ function reveal(tab: HTMLElement | null | undefined): void {
   }
   if (
     !strip ||
-    (!strip.hasAttribute('data-whole-tabs') && !keepsContentWidth(strip))
+    (!stripOnly &&
+      strip.dataset.snapTabs !== 'true' &&
+      !strip.hasAttribute('data-whole-tabs') &&
+      !keepsContentWidth(strip))
   ) {
     tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return;
@@ -272,22 +275,6 @@ function revealInStrip(tab: HTMLElement): void {
 
 const TAB_BAR = '[data-component="tab-bar"]';
 const TAB_LIST = '[data-kui-tab-list]';
-
-/** The selected tab button of every bar below each scope, keyed by bar. */
-function selectedTabs(scopes: Iterable<ParentNode>) {
-  const selected = new Map<TabBarRoot, HTMLElement>();
-  for (const scope of scopes)
-    scope
-      .querySelectorAll<HTMLElement>(
-        `${TAB_LIST} [role="tab"][aria-selected="true"]`,
-      )
-      .forEach((button) => {
-        const tab = tabRoot(button);
-        const bar = tab && tabBar(tab);
-        if (bar && !selected.has(bar)) selected.set(bar, button);
-      });
-  return selected;
-}
 
 /**
  * Give a tab button its full label as a `title` while either visible line
@@ -904,30 +891,26 @@ export function wireTabBars(
   root.addEventListener('scroll', onStripScroll, true);
   syncSnapInRoot();
   const fit = onFitChange && trackTabBarFit(view, root, onFitChange);
-  fit?.update(root.querySelectorAll<HTMLElement>(TAB_BAR));
-  root
-    .querySelectorAll<HTMLElement>(
-      '[data-kui-tab-list] [role="tab"][aria-selected="true"]',
-    )
-    .forEach(reveal);
+  const initialBars = root.querySelectorAll<HTMLElement>(TAB_BAR);
+  fit?.update(initialBars);
 
-  // Reveal a tab once its controlled selection changes. Re-renders that keep
-  // the selection leave the user's scroll position alone.
-  const selectedIds = new Map<string, string>();
-  const recordSelection = (scopes: Iterable<ParentNode>) => {
-    const changed: HTMLElement[] = [];
-    for (const [bar, button] of selectedTabs(scopes)) {
-      const id = barId(bar);
-      const tab = tabRoot(button);
-      const selectedId = tab && tabId(tab);
-      if (!id || !selectedId) continue;
-      if (selectedIds.has(id) && selectedIds.get(id) !== selectedId)
-        changed.push(button);
-      selectedIds.set(id, selectedId);
+  // A fresh bar or a strip that had no selection both start with no previous
+  // id. Unchanged selections leave the user's scroll position alone.
+  const selectedIds = new WeakMap<TabBarRoot, string>();
+  const changedSelection = (bar: TabBarRoot): HTMLElement | undefined => {
+    const button = bar.querySelector<HTMLElement>(
+      `:scope > ${TAB_LIST} > .kui-tab-bar-item > [role="tab"][aria-selected="true"]`,
+    );
+    const id = button?.dataset.tabId;
+    if (!id) {
+      selectedIds.delete(bar);
+      return;
     }
-    return changed;
+    const previous = selectedIds.get(bar);
+    selectedIds.set(bar, id);
+    return previous === id ? undefined : button;
   };
-  recordSelection([root]);
+  for (const bar of initialBars) reveal(changedSelection(bar), true);
   // Only the bars the records touched are re-measured: this observer watches
   // the whole application root, so most of its batches are unrelated content.
   const selectionObserver = new view.MutationObserver((records) => {
@@ -945,13 +928,16 @@ export function wireTabBars(
       selfAndBelow<HTMLElement>(bar, TAB_LIST),
     );
     strips.forEach(syncSnap);
-    for (const button of recordSelection(bars)) {
+    for (const bar of bars) {
+      const button = changedSelection(bar);
+      if (!button) continue;
+      const strip = button.closest<HTMLElement>(TAB_LIST)!;
       // Native focus can settle at the prior snap point and leave the
       // selected tab clipped. Align changed snap selections explicitly.
       if (
         ownerDocument.activeElement !== button ||
-        button.closest<HTMLElement>(TAB_LIST)!.dataset.snapTabs === 'true' ||
-        keepsContentWidth(button.closest<HTMLElement>(TAB_LIST)!)
+        strip.dataset.snapTabs === 'true' ||
+        keepsContentWidth(strip)
       )
         revealInStrip(button);
     }

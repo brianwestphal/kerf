@@ -554,12 +554,13 @@ autoscroll at either horizontal edge. Edge autoscroll is direct manipulation,
 stops on drop/drag end/disposal, and does not change keyboard behavior. When
 tabs are disabled, arrow/Home/End traversal and keyboard reordering skip them;
 pointer drops cannot target one, and controlled replacement never restores
-focus to a disabled tab. When
-the application changes a bar's selected tab without focus (adding and
-selecting a tab), the wiring scrolls that tab's strip — never the page — so
-the new selection is visible. An oversized content-width selection reveals its
-start. A re-render that keeps the selection and fit leaves the user's scroll
-position in place. The wiring returns a disposer.
+focus to a disabled tab. The wiring reveals a clipped tab at its snap position
+when it receives focus in a snap strip. It also reveals a new controlled
+selection, including the first selection after a view with no selected tab.
+Initial and controlled selection reveals scroll only the tab strip. An
+oversized content-width selection reveals its start, and a same-selection
+render with the same fit preserves the user's scroll position. The wiring
+returns a disposer.
 
 Arrow / Home / End follow the ARIA Tabs **automatic-activation** pattern by
 default: they move roving focus and select the focused tab. If selection synchronously
@@ -574,7 +575,8 @@ a project — so arrowing through the strip does not trigger it on every tab.
 The application owns the ordered tab array, selection, panels, close policy,
 routing, and persistence. On `onReorder`, synchronously render the reported
 order so the helper can restore focus to the moved tab. Pair tabs with
-`tabpanel` elements and keep exactly one selected tab at `tabindex="0"`.
+`tabpanel` elements and keep the active panel's selected tab at `tabindex="0"`.
+A leading application view can leave the strip without a selected tab.
 
 Use `TabBarItem closeDisabledReason` to keep the close affordance in place
 when closing is temporarily unavailable. The reason is the close button's

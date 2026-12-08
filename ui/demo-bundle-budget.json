@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 483500,
+  "totalJavaScriptGzip": 483700,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 483434,
+  "measuredTotalJavaScriptGzip": 483698,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8435,6 +8435,22 @@
         "measuredTotalJavaScriptGzip": 483434,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 483500
+      }
+    },
+    {
+      "at": "2026-12-08T10:04:02.793Z",
+      "reason": "Add snap-tab focus and first selection demo",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 483434,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483500
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 483698,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483700
       }
     }
   ]

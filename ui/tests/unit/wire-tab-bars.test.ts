@@ -1447,6 +1447,57 @@ describe('TabBar wiring', () => {
     const settle = () =>
       new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 
+    it.each([false, true])(
+      'reveals an initially clipped selection without moving the page (snap: %s)',
+      (snap) => {
+        const root = bar('offscreen-bar', snap);
+        const strip = layout(root);
+        const third = strip.querySelector<HTMLElement>(
+          '.kui-tab-bar-item:last-child',
+        )!;
+        vi.spyOn(third, 'getBoundingClientRect').mockImplementation(
+          () => new DOMRect(160 - strip.scrollLeft, 0, 80, 32),
+        );
+        select(root, 'three');
+        const stop = wireTabBars(root, { onReorder: vi.fn() });
+        expect(strip.scrollLeft).toBe(snap ? 160 : 140);
+        expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+        stop();
+      },
+    );
+
+    it('reveals the first selected tab and the same tab after clearing selection', async () => {
+      const root = bar('project-grid', true);
+      const strip = layout(root);
+      const second = strip.querySelector<HTMLElement>('[data-tab-id="two"]')!;
+      vi.spyOn(second, 'getBoundingClientRect').mockImplementation(
+        () => new DOMRect(80 - strip.scrollLeft, 0, 80, 32),
+      );
+      select(root, '');
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      expect(strip.scrollLeft).toBe(0);
+
+      const button = second.querySelector<HTMLElement>('[role="tab"]')!;
+      button.focus();
+      expect(strip.scrollLeft).toBe(80);
+      expect(button.getAttribute('aria-selected')).toBe('false');
+
+      button.blur();
+      strip.scrollLeft = 0;
+      select(root, 'two');
+      await settle();
+      expect(strip.scrollLeft).toBe(80);
+
+      select(root, '');
+      await settle();
+      strip.scrollLeft = 0;
+      select(root, 'two');
+      await settle();
+      expect(strip.scrollLeft).toBe(80);
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+      stop();
+    });
+
     it('scrolls only the strip to a tab the application selects', async () => {
       const root = bar();
       const strip = layout(root);

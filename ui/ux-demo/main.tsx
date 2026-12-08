@@ -307,6 +307,7 @@ import {
   adaptTabBarDemoEnd,
   contentWidthSelection,
   resetTabBarDemo,
+  snapDrawerSelection,
 } from './demos/tab-bar.js';
 import {
   popNestedTabNavigatorDemo,
@@ -1053,6 +1054,16 @@ const stopActions = delegateActions(app, 'click', {
   },
   'select-tab': (_event, element) => {
     actionLog.value = `Selected ${element.getAttribute('data-tab-id') ?? 'tab'}`;
+  },
+  'clear-snap-drawer-tab': () => {
+    snapDrawerSelection.value = undefined;
+  },
+  'choose-snap-drawer-release': () => {
+    snapDrawerSelection.value = 'release';
+  },
+  'select-snap-drawer-tab': (_event, element) => {
+    snapDrawerSelection.value =
+      element.getAttribute('data-tab-id') ?? undefined;
   },
   'select-content-width-tab': (_event, element) => {
     contentWidthSelection.value =

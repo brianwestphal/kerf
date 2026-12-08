@@ -55,8 +55,9 @@ export interface TabBarProps {
   /** Keep a trailing action beside the final tab or at the far edge of the bar. */
   trailingPlacement?: TabBarTrailingPlacement;
   /**
-   * Settle at tab starts. Use `'whole'` with wireTabBars to hide partially shown
-   * tabs. In content allocation, oversized tabs remain visible and can pan.
+   * Settle at tab starts. `wireTabBars` reveals clipped focused tabs and new
+   * controlled selections at their snap position. Use `'whole'` to hide
+   * partially shown tabs. Oversized content-width tabs stay visible and can pan.
    */
   snapTabs?: boolean | 'whole';
   /** Give the selected intrinsic tab first claim on the strip's width. */

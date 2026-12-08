@@ -558,7 +558,7 @@ For application tabs, `TabBarItem presentation="icon-only"` retains its accessib
 
 Set `TabBarItem dropTarget` while content is dragged over a tab to highlight the target without changing selection. Use `nameOverflow="visible"` for one tab that should keep its label up to the strip width. Use TabBar `allocation="content"` when all tabs should keep their full width and the strip should scroll within an oversized tab.
 
-Put fixed controls in TabBar's `leading`, `trailing`, or `end` zones outside the scrolling tablist. Use `snapTabs` to settle tabs at the strip edge. In content allocation users can still pan within an oversized tab. Read `onFitChange.selectedTabShortfall` to decide when fixed zone actions should make room for the selected content-width tab.
+Put fixed controls in TabBar's `leading`, `trailing`, or `end` zones outside the scrolling tablist. Use `snapTabs` to settle tabs at the strip edge. Clipped focused tabs and first selections from a leading view reveal at their snap point. In content allocation users can still pan within an oversized tab. Read `onFitChange.selectedTabShortfall` to decide when fixed zone actions should make room for the selected content-width tab.
 
 Use `--kui-resizable-region-background` for a region surface and `contentOverflow="visible"` while its anchored popup needs to escape. Choose a top or bottom `restorePosition`, typed `restoreInset`, or `restorePlacement="inline"` for its collapsed restore control. `FloatingToolbar placement="inline"` stays in normal flow; its per-edge inset tokens and `safeAreaInsets` configure floating placement.
 

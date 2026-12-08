@@ -29,6 +29,7 @@ export const ADAPTIVE_END_TAB_BAR_ID = 'adaptive-end-tab-bar';
 export const adaptiveEndCompact = signal(false);
 const CONTENT_WIDTH_TAB_BAR_ID = 'content-width-tab-bar';
 export const contentWidthSelection = signal('content-session');
+export const snapDrawerSelection = signal<string | undefined>(undefined);
 const contentWidthShortfall = signal(0);
 let wideEndWidth = 0;
 
@@ -57,6 +58,7 @@ export function resetTabBarDemo(): void {
   adaptiveEndCompact.value = false;
   wideEndWidth = 0;
   contentWidthSelection.value = 'content-session';
+  snapDrawerSelection.value = undefined;
   contentWidthShortfall.value = 0;
 }
 
@@ -406,6 +408,63 @@ export function TabBarDemo() {
               name={name}
               selected={index === 0}
               closable={false}
+            />
+          ))}
+        </TabBar>
+      </CatalogExample>
+      <CatalogExample
+        label="Snap Selection from Project Grid"
+        note="The strip starts in Project Grid. Choose Release Runs or use the tab arrows to reveal a session at its snap position."
+        align="none"
+        viewport={{ width: 'medium', surface: 'default' }}
+      >
+        <TabBar
+          id="snap-drawer-tabs"
+          label="Snapping Drawer Tabs"
+          snapTabs
+          activation="manual"
+          trailingPlacement="adjacent"
+          leading={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton
+                ariaLabel="Show Project Grid"
+                action="clear-snap-drawer-tab"
+                icon={<LucideIcon icon={LayoutGrid} name="layout-grid" />}
+              />
+            </ToolbarControlGroup>
+          }
+          trailing={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton
+                ariaLabel="Add Drawer Tab"
+                action="log-more"
+                icon={<LucideIcon icon={Plus} name="plus" />}
+              />
+            </ToolbarControlGroup>
+          }
+          end={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton action="choose-snap-drawer-release">
+                Release Runs
+              </ToolbarButton>
+            </ToolbarControlGroup>
+          }
+        >
+          {(
+            [
+              ['build', 'Project Workspace'],
+              ['log', 'Build Logs for the Current Release'],
+              ['release', 'Release Runs and Deployment Watcher'],
+            ] as const
+          ).map(([id, name]) => (
+            <TabBarItem
+              id={id}
+              name={name}
+              size="compact"
+              nameOverflow="visible"
+              closable={false}
+              selected={snapDrawerSelection.value === id}
+              selectAction="select-snap-drawer-tab"
             />
           ))}
         </TabBar>
