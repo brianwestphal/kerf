@@ -39,6 +39,7 @@ function render(
     end?: boolean;
     trailing?: boolean;
     prioritizeSelectedTab?: boolean;
+    allocation?: 'content';
   } = {},
 ) {
   const {
@@ -46,6 +47,7 @@ function render(
     end = true,
     trailing = false,
     prioritizeSelectedTab,
+    allocation,
   } = options;
   const root = document.createElement('div');
   root.innerHTML = String(
@@ -53,6 +55,7 @@ function render(
       id: 'projects',
       label: 'Projects',
       prioritizeSelectedTab,
+      allocation,
       end: end ? raw('<button>New project</button>') : undefined,
       trailing: trailing ? raw('<button>Add</button>') : undefined,
       children: Array.from({ length: tabs }, (_, index) =>
@@ -157,6 +160,34 @@ afterEach(() => {
 });
 
 describe('wireTabBars onFitChange', () => {
+  it('reports only the natural selected-tab width beyond the strip in content allocation', async () => {
+    const root = render({ allocation: 'content' });
+    layout(root, 100, 180);
+    const { tabs, strip, bar } = parts(root);
+    const onFitChange = vi.fn();
+    const stop = wireTabBars(root, { onReorder: vi.fn(), onFitChange });
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(82);
+
+    layout(root, 210, 180);
+    resized!([{ target: strip }]);
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(0);
+    tabs[0]!.dataset.selected = 'false';
+    layout(root, 100, 180);
+    await Promise.resolve();
+    runFrames();
+    expect(onFitChange.mock.lastCall![0].selectedTabShortfall).toBe(0);
+
+    bar.dataset.allocation = 'intrinsic';
+    await Promise.resolve();
+    runFrames();
+    expect(onFitChange.mock.lastCall![0]).not.toHaveProperty(
+      'selectedTabShortfall',
+    );
+    stop();
+  });
+
   it('reports missing pixels of the selected capped name and chrome', async () => {
     const root = render({ prioritizeSelectedTab: true });
     layout(root, 72, 70);

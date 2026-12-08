@@ -679,7 +679,7 @@ export const generatedKerfCatalog = [
     "category": "Navigation",
     "kind": "component",
     "source": "kerf",
-    "description": "Controlled tab strips whose tabs shrink and scroll while fixed leading, trailing, and far-edge end actions remain visible.",
+    "description": "Controlled tab strips with intrinsic, fill, or content allocation and fixed leading, trailing, and far-edge end actions.",
     "uses": [
       "tabs",
       "toolbar-control-group",

@@ -466,7 +466,8 @@ overlay's own floating toolbars stay.
 `TabBarItem` renders one controlled tab. `TabBar` supplies the containing tab list,
 fixed leading/trailing/end regions, and a horizontally scrollable strip.
 Use `TabBar.presentation` for rail, segmented, or inspector chrome,
-`allocation="fill"` when peers should divide the strip, and
+`allocation="fill"` when peers should divide the strip,
+`allocation="content"` when each tab should keep its natural width, and
 `trailingPlacement="adjacent"` when an action belongs beside the final tab.
 When that local action must coexist with a workspace-level action, put the
 workspace action in `end`; TabBar keeps the adjacent action immediately after
@@ -498,9 +499,23 @@ The default name overflow is an ellipsis at the end. Use
 The tab button then carries
 the full name as its `aria-label` (and, while truncated, its `title`).
 `nameOverflow="visible"` lets an inline loading treatment show the whole name,
-without changing the accessible name. A visible-name tab wider than its whole
-strip falls back to the strip's width with an ellipsis and the full name as its
-`title`, so the strip never clips the name where scrolling cannot reveal it. The app
+without changing the accessible name. In intrinsic or fill allocation, a
+visible-name tab wider than its whole strip falls back to the strip's width
+with an ellipsis and the full name as its `title`.
+
+With `TabBar allocation="content"`, names and descriptions keep their natural
+width even when a tab exceeds the strip. The strip scrolls through the tab to
+reach its name, trailing status, and close control. Per-tab label caps and
+truncation do not constrain content-width names. On focus or selection, the
+wiring reveals the oversized tab at its logical start. A tab that becomes
+oversized on resize is revealed the same way. `snapTabs` lets users pan within
+an oversized tab, and `snapTabs="whole"` keeps the visible portion painted and
+clickable. Other tabs still settle at their starts. In `onFitChange`,
+`selectedTabShortfall` reports how many additional pixels the strip would need
+to show the selected tab, even while the user scrolls within it. The app can use
+that value to compact a fixed action zone.
+
+The app
 sets `dropTarget` during a content drag-over to paint a brand highlight;
 selection and tab focus stay independent of that visual state. A `pending` tab (known,
 still opening) keeps its visible name as the tab button's accessible name, so a
@@ -542,8 +557,9 @@ pointer drops cannot target one, and controlled replacement never restores
 focus to a disabled tab. When
 the application changes a bar's selected tab without focus (adding and
 selecting a tab), the wiring scrolls that tab's strip — never the page — so
-the new selection is fully visible; a re-render that keeps the same selection
-leaves a strip the user scrolled where it is. It returns a disposer.
+the new selection is visible. An oversized content-width selection reveals its
+start. A re-render that keeps the selection and fit leaves the user's scroll
+position in place. The wiring returns a disposer.
 
 Arrow / Home / End follow the ARIA Tabs **automatic-activation** pattern by
 default: they move roving focus and select the focused tab. If selection synchronously

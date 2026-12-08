@@ -6169,7 +6169,7 @@
         "border": "self",
         "padding": "self",
         "notes": [
-          "TabBarItem owns its own shrinking: in an intrinsic TabBar a named tab starts at its full width and gives up width by ellipsizing its name down to a minimum of its chrome plus a few characters, so its strip scrolls only once every tab is at that minimum; a name shorter than the minimum never widens, nameOverflow=\"visible\" and placeholder tabs keep their full width, and the full name stays the accessible name (wireTabBars adds it as a title while truncated). A nameOverflow=\"visible\" tab whose full width exceeds its strip falls back to the strip's width with an ellipsis and its full name as the title; its name is never clipped by the strip."
+          "TabBarItem owns its own shrinking: in an intrinsic TabBar a named tab starts at its full width and gives up width by ellipsizing its name down to a minimum of its chrome plus a few characters, so its strip scrolls only once every tab is at that minimum; a name shorter than the minimum never widens, nameOverflow=\"visible\" and placeholder tabs keep their full width, and the full name stays the accessible name (wireTabBars adds it as a title while truncated). A nameOverflow=\"visible\" tab whose full width exceeds its strip falls back to the strip's width with an ellipsis and its full name as the title. TabBar allocation=\"content\" instead keeps full tab widths and lets users scroll through long names."
         ]
       },
       "delivery": {
@@ -6231,7 +6231,7 @@
         "toolbar-control-group",
         "button"
       ],
-      "purpose": "Controlled tab strips whose tabs shrink and scroll while fixed leading, trailing, and far-edge end actions remain visible.",
+      "purpose": "Controlled tab strips with intrinsic, fill, or content allocation and fixed leading, trailing, and far-edge end actions.",
       "publicExports": [
         "TabBar",
         "wireTabBars",
@@ -6271,12 +6271,12 @@
         "overflow",
         "reorderable",
         "rail, segmented, and inspector presentation",
-        "intrinsic or fill allocation",
+        "intrinsic, fill, or content allocation",
         "separate or adjacent trailing action",
         "far-edge end action",
         "standalone Kerf Button or Web Awesome action in trailing or end",
         "overflow dividers on each side with tabs scrolled out of view (wired by wireScrollDividers)",
-        "snapTabs=\"whole\": clipped tabs do not paint or take pointer input, and keyboard navigation still reaches them",
+        "snapTabs=\"whole\": ordinary partially visible tabs do not paint or receive pointer input. Oversized content-width tabs keep their visible portion interactive.",
         "prioritizeSelectedTab: the selected intrinsic tab keeps its name up to its cap and yields text and spacing before its chrome",
         "adaptive end action: wireTabBars onFitChange reports overflow and zone widths so the app swaps zone content"
       ],
@@ -6298,8 +6298,9 @@
         "notes": [
           "TabBar owns inline flex allocation: tabs shrink and scroll, an adjacent trailing action follows the tab strip, and the end action stays pinned at the far edge; leading, trailing, and end actions do not shrink.",
           "In intrinsic allocation, tabs give up width by ellipsizing their names down to a minimum before the strip scrolls; do not cap or clip tab names in app CSS.",
+          "Use allocation=\"content\" for natural-width tabs with no per-tab label caps. The strip scrolls through an oversized tab and reveals its logical start on selection.",
           "Use prioritizeSelectedTab to give the active intrinsic tab its natural width before peers. With snapTabs, an active final tab ends flush with the strip without reserved end room.",
-          "To adapt zone content, read wireTabBars onFitChange. With trailingPlacement=\"adjacent\", use endFree for end-zone growth. With prioritizeSelectedTab, selectedTabShortfall reports missing name or chrome pixels so fixed actions can yield space."
+          "To adapt zone content, read wireTabBars onFitChange. With trailingPlacement=\"adjacent\", use endFree for end-zone growth. With prioritizeSelectedTab or content allocation, selectedTabShortfall reports pixels missing from the selected tab so fixed actions can yield space."
         ]
       },
       "delivery": {
@@ -6318,7 +6319,7 @@
             {
               "name": "data-tab-clipped",
               "on": "TabBarItem in a whole-tab strip",
-              "meaning": "Present while any part of the tab is outside the strip's visible inline edges."
+              "meaning": "Present when a normal tab is outside or partially outside the strip. On an oversized content-width tab it appears only when the tab has no visible portion."
             },
             {
               "name": "data-tab-dragging",

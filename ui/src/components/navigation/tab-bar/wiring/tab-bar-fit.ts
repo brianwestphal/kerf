@@ -29,7 +29,9 @@ export interface TabBarFit {
   /**
    * Pixels of selected-tab name or chrome currently missing from its
    * allocation. Respects the name's label cap. Reported for
-   * `prioritizeSelectedTab`; use it to decide when a fixed action can yield room.
+   * `prioritizeSelectedTab` and `allocation="content"`. In content allocation,
+   * this is the natural tab width beyond the strip's content width. Use it to
+   * decide when a fixed action can yield room.
    */
   selectedTabShortfall?: number;
   /** Inline room inside the bar's padding: what its zones share. */
@@ -65,11 +67,19 @@ function sameFit(a: TabBarFit | undefined, b: TabBarFit): boolean {
   );
 }
 
-function selectedTabShortfall(view: Window, strip: HTMLElement): number {
+function selectedTabShortfall(
+  view: Window,
+  strip: HTMLElement,
+  contentWidth?: number,
+): number {
   const tab = strip.querySelector<HTMLElement>(
     ':scope > .kui-tab-bar-item[data-selected="true"]',
   );
   if (!tab) return 0;
+  if (contentWidth !== undefined)
+    return Math.ceil(
+      Math.max(0, tab.getBoundingClientRect().width - contentWidth),
+    );
   const name = tab.querySelector<HTMLElement>('.kui-tab-bar-item__name');
   let missingName = 0;
   if (name) {
@@ -151,6 +161,7 @@ function measure(view: Window, bar: HTMLElement): Measured | undefined {
   const roundedStrip = Math.round(stripWidth);
   const roundedTabs = Math.round(tabsWidth);
   const end = zone(bar, 'kui-tab-bar__end');
+  const contentSized = bar.dataset.allocation === 'content';
   return {
     // Half a pixel absorbs subpixel layout; the snap end room is not a tab,
     // so it can never make a fitting strip report overflow.
@@ -160,8 +171,14 @@ function measure(view: Window, bar: HTMLElement): Measured | undefined {
     free: roundedStrip - roundedTabs,
     trailingWidth: width(zone(bar, 'kui-tab-bar__trailing')),
     endWidth: width(end),
-    ...(strip.hasAttribute('data-prioritize-selected-tab')
-      ? { selectedTabShortfall: selectedTabShortfall(view, strip) }
+    ...(contentSized || strip.hasAttribute('data-prioritize-selected-tab')
+      ? {
+          selectedTabShortfall: selectedTabShortfall(
+            view,
+            strip,
+            contentSized ? stripWidth : undefined,
+          ),
+        }
       : {}),
     ...barRoom(view, bar, end),
   };

@@ -577,6 +577,56 @@
   .kui-tab-bar-item__label {
   min-width: 0;
 }
+/* Content allocation scrolls the original labels, even when a tab is wider
+   than the strip. Remove any tab-level cap and let the real text size itself. */
+.kui-tab-bar[data-allocation="content"]
+  > .kui-tab-bar__tabs
+  > .kui-tab-bar-item {
+  max-inline-size: none;
+  flex: none;
+}
+.kui-tab-bar[data-allocation="content"]
+  > .kui-tab-bar__tabs
+  > .kui-tab-bar-item
+  > .kui-tab-bar-item__close {
+  margin-inline: 0 var(--kui-space-xs);
+  order: 1;
+}
+.kui-tab-bar[data-allocation="content"]
+  > .kui-tab-bar__tabs
+  > .kui-tab-bar-item
+  :is(
+    .kui-tab-bar-item__label,
+    .kui-tab-bar-item__name,
+    .kui-tab-bar-item__name-head,
+    .kui-tab-bar-item__name-tail,
+    .kui-tab-bar-item__description-text
+  ) {
+  max-width: none;
+  contain: none;
+  overflow: visible;
+  flex: none;
+  text-overflow: clip;
+}
+.kui-tab-bar[data-allocation="content"]
+  > .kui-tab-bar__tabs
+  > .kui-tab-bar-item[data-name-truncate="start"]
+  .kui-tab-bar-item__name {
+  direction: inherit;
+  text-align: start;
+}
+.kui-tab-bar[data-allocation="content"]
+  > .kui-tab-bar__tabs
+  > .kui-tab-bar-item
+  .kui-tab-bar-item__name-head-sizer {
+  visibility: visible;
+}
+.kui-tab-bar[data-allocation="content"]
+  > .kui-tab-bar__tabs
+  > .kui-tab-bar-item
+  .kui-tab-bar-item__name-head-clip {
+  display: none;
+}
 .kui-tab-bar-item__trailing {
   display: grid;
   min-width: remify(20.4px);

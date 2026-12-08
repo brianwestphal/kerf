@@ -96,8 +96,9 @@ export interface TabBarItemProps {
    * `'ellipsis'` (default): in a narrowing intrinsic TabBar the tab gives up
    * width by ellipsizing its name down to a few characters before the strip
    * scrolls, and `wireTabBars` gives a truncated tab its full name as a
-   * `title`. `'visible'` keeps the full name visible (and the tab at its full
-   * width) for an inline loading treatment.
+   * `title`. `'visible'` keeps the full name up to the width of its strip.
+   * Use TabBar `allocation="content"` to keep every tab at its natural width,
+   * even when a tab exceeds the strip.
    */
   nameOverflow?: TabBarItemNameOverflow;
   /**

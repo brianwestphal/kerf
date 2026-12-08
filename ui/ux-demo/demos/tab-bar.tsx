@@ -4,6 +4,7 @@ import { uiColor } from '@kerfjs/ui/css-values';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { TabBar } from '@kerfjs/ui/tab-bar';
 import { TabBarItem } from '@kerfjs/ui/tab-bar-item';
+import { Text } from '@kerfjs/ui/text';
 import {
   ToolbarButton,
   ToolbarControlGroup,
@@ -26,6 +27,9 @@ import {
 export const ADAPTIVE_END_TAB_BAR_ID = 'adaptive-end-tab-bar';
 /** App-owned: the adaptive example shows its compact end action. */
 export const adaptiveEndCompact = signal(false);
+const CONTENT_WIDTH_TAB_BAR_ID = 'content-width-tab-bar';
+export const contentWidthSelection = signal('content-session');
+const contentWidthShortfall = signal(0);
 let wideEndWidth = 0;
 
 /**
@@ -35,6 +39,10 @@ let wideEndWidth = 0;
  * difference, so the bar never oscillates between the two.
  */
 export function adaptTabBarDemoEnd(fit: TabBarFit): void {
+  if (fit.barId === CONTENT_WIDTH_TAB_BAR_ID) {
+    contentWidthShortfall.value = fit.selectedTabShortfall ?? 0;
+    return;
+  }
   if (fit.barId !== ADAPTIVE_END_TAB_BAR_ID) return;
   if (!adaptiveEndCompact.value) {
     wideEndWidth = fit.endWidth;
@@ -48,6 +56,8 @@ export function adaptTabBarDemoEnd(fit: TabBarFit): void {
 export function resetTabBarDemo(): void {
   adaptiveEndCompact.value = false;
   wideEndWidth = 0;
+  contentWidthSelection.value = 'content-session';
+  contentWidthShortfall.value = 0;
 }
 
 const tabs = (presentation: 'pill' | 'segmented' = 'pill') => [
@@ -399,6 +409,102 @@ export function TabBarDemo() {
             />
           ))}
         </TabBar>
+      </CatalogExample>
+      <CatalogExample
+        label="Content-Width Terminal Tabs"
+        note="Tabs keep their names and icons at full width. On a narrow rail, scroll within a long tab to reach its status and close button."
+        align="none"
+        viewport={{ width: 'medium', surface: 'default' }}
+      >
+        <TabBar
+          id={CONTENT_WIDTH_TAB_BAR_ID}
+          label="Content-Width Terminal Tabs"
+          allocation="content"
+          snapTabs="whole"
+          trailingPlacement="adjacent"
+          leading={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton
+                ariaLabel="Project Grid"
+                icon={<LucideIcon icon={LayoutGrid} name="layout-grid" />}
+              />
+            </ToolbarControlGroup>
+          }
+          trailing={
+            <ToolbarControlGroup appearance="borderless" single>
+              <ToolbarButton
+                ariaLabel="New Terminal"
+                icon={<LucideIcon icon={Plus} name="plus" />}
+              />
+            </ToolbarControlGroup>
+          }
+          end={
+            <ToolbarControlGroup>
+              <ToolbarButton>Model</ToolbarButton>
+              <ToolbarButton
+                ariaLabel="Save conversation"
+                icon={<LucideIcon icon={Save} name="save" />}
+              />
+              <ToolbarButton
+                ariaLabel="Hide drawer"
+                icon={
+                  <LucideIcon
+                    icon={PanelBottomClose}
+                    name="panel-bottom-close"
+                  />
+                }
+              />
+            </ToolbarControlGroup>
+          }
+        >
+          <TabBarItem
+            id="content-log"
+            name="Log tail"
+            selected={contentWidthSelection.value === 'content-log'}
+            closable={false}
+            size="compact"
+            selectAction="select-content-width-tab"
+          />
+          <TabBarItem
+            id="content-session"
+            name="Release train: run Q69G5FB0"
+            selected={contentWidthSelection.value === 'content-session'}
+            size="compact"
+            labelMaxWidth={112}
+            nameTruncate="middle"
+            nameTruncatePriority="suffix"
+            selectAction="select-content-width-tab"
+            leading={<LucideIcon icon={MessageSquare} name="message-square" />}
+            trailing={
+              <LucideIcon
+                icon={TriangleAlert}
+                name="triangle-alert"
+                label="Halted"
+                color={uiColor('danger-on-quiet')}
+              />
+            }
+          />
+          <TabBarItem
+            id="content-jobs"
+            name="Jobs"
+            selected={contentWidthSelection.value === 'content-jobs'}
+            closable={false}
+            size="compact"
+            selectAction="select-content-width-tab"
+          />
+        </TabBar>
+        <Text
+          variant="p"
+          size="compact"
+          tone="quiet"
+          rootAttributes={{
+            'data-content-tab-shortfall': String(contentWidthShortfall.value),
+          }}
+        >
+          {contentWidthShortfall.value
+            ? `Selected tab needs ${contentWidthShortfall.value}px more room`
+            : 'Selected tab fits'}
+        </Text>
       </CatalogExample>
       <CatalogExample label="Selected Tab Priority" align="none">
         <TabBar

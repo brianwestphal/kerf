@@ -8,7 +8,7 @@ Controlled tab strips with typed presentation and allocation, a scroll-owning ta
 
 ## When to use
 
-Controlled tab strips whose tabs shrink and scroll while fixed leading, trailing, and far-edge end actions remain visible.
+Controlled tab strips with intrinsic, fill, or content allocation and fixed leading, trailing, and far-edge end actions.
 
 - Switch application tabpanels with optional overflow, closing, and reordering.
 
@@ -42,12 +42,12 @@ Exact prop names and types: [`@kerfjs/ui/tab-bar`](../public-api-signatures-v1.m
 - overflow
 - reorderable
 - rail, segmented, and inspector presentation
-- intrinsic or fill allocation
+- intrinsic, fill, or content allocation
 - separate or adjacent trailing action
 - far-edge end action
 - standalone Kerf Button or Web Awesome action in trailing or end
 - overflow dividers on each side with tabs scrolled out of view (wired by wireScrollDividers)
-- snapTabs="whole": clipped tabs do not paint or take pointer input, and keyboard navigation still reaches them
+- snapTabs="whole": ordinary partially visible tabs do not paint or receive pointer input. Oversized content-width tabs keep their visible portion interactive.
 - prioritizeSelectedTab: the selected intrinsic tab keeps its name up to its cap and yields text and spacing before its chrome
 - adaptive end action: wireTabBars onFitChange reports overflow and zone widths so the app swaps zone content
 
@@ -76,7 +76,7 @@ Zones (a zone is bound to JSX only through its listed prop; never assume the zon
 
 **Wiring-owned state attributes** — never render, remove, or branch on these as app state:
 
-- `data-tab-clipped` on `TabBarItem in a whole-tab strip` (`wireTabBars`): Present while any part of the tab is outside the strip's visible inline edges.
+- `data-tab-clipped` on `TabBarItem in a whole-tab strip` (`wireTabBars`): Present when a normal tab is outside or partially outside the strip. On an oversized content-width tab it appears only when the tab has no visible portion.
 - `data-tab-dragging` on `TabBarItem (data-component="tab-bar-item")` (`wireTabBars`): "true" on the tab being dragged.
 - `data-tab-drop-position` on `TabBarItem (data-component="tab-bar-item")` (`wireTabBars`): "before" or "after" on the tab under the pointer: where the dragged tab would land.
 - `data-tab-autoscroll` on `kui-tab-bar__tabs` (`wireTabBars`): "start" or "end" while a drag near that edge auto-scrolls the strip.
@@ -90,8 +90,9 @@ Margin: none · border: self · padding: self (layout role: navigation). `self` 
 
 - TabBar owns inline flex allocation: tabs shrink and scroll, an adjacent trailing action follows the tab strip, and the end action stays pinned at the far edge; leading, trailing, and end actions do not shrink.
 - In intrinsic allocation, tabs give up width by ellipsizing their names down to a minimum before the strip scrolls; do not cap or clip tab names in app CSS.
+- Use allocation="content" for natural-width tabs with no per-tab label caps. The strip scrolls through an oversized tab and reveals its logical start on selection.
 - Use prioritizeSelectedTab to give the active intrinsic tab its natural width before peers. With snapTabs, an active final tab ends flush with the strip without reserved end room.
-- To adapt zone content, read wireTabBars onFitChange. With trailingPlacement="adjacent", use endFree for end-zone growth. With prioritizeSelectedTab, selectedTabShortfall reports missing name or chrome pixels so fixed actions can yield space.
+- To adapt zone content, read wireTabBars onFitChange. With trailingPlacement="adjacent", use endFree for end-zone growth. With prioritizeSelectedTab or content allocation, selectedTabShortfall reports pixels missing from the selected tab so fixed actions can yield space.
 
 ## Accessibility
 

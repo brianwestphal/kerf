@@ -62,7 +62,7 @@ Exact prop and callback types live in [`public-api-signatures-v1.md`](../public-
 - [ListItem](./list-item.md) — Display, action, and link rows with the same geometry and content slots.
 - [Application Tabs](./application-tabs.md) — Show TabBarItem and TabBar in a complete controlled composition.
 - [TabBarItem](./tabs.md) — Render a controlled application tab with compact or icon-only presentation, a visible drop target, and optional full-name display.
-- [TabBar](./tab-bar.md) — Controlled tab strips whose tabs shrink and scroll while fixed leading, trailing, and far-edge end actions remain visible.
+- [TabBar](./tab-bar.md) — Controlled tab strips with intrinsic, fill, or content allocation and fixed leading, trailing, and far-edge end actions.
 - [TabPanel](./tab-panel.md) — Render the tabpanel a TabBarItem controls, named by its tab through tabId, hidden while another tab is selected, and busy while its content loads.
 - [PagedView](./paged-view.md) — Offer two to five alternative presentations of one sidebar or panel region (charts, gauges, a list) one at a time, with swipe, trackpad, dot, and keyboard paging and an app-persisted page.
 

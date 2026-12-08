@@ -101,7 +101,7 @@ function tabsIn(bar: TabBarRoot): HTMLButtonElement[] {
   ];
 }
 
-function scrollPaddingStart(strip: HTMLElement, value: string): number {
+function scrollPaddingPixels(strip: HTMLElement, value: string): number {
   if (value.endsWith('px')) return Number.parseFloat(value);
   if (value.endsWith('%'))
     return (Number.parseFloat(value) * strip.clientWidth) / 100;
@@ -127,7 +127,7 @@ function snapStartEdge(
   style: CSSStyleDeclaration,
 ): number {
   const left = bounds.left + strip.clientLeft;
-  const padding = scrollPaddingStart(
+  const padding = scrollPaddingPixels(
     strip,
     style.scrollPaddingInlineStart ?? '',
   );
@@ -141,8 +141,34 @@ function scrollportBounds(strip: HTMLElement) {
   return { left, right: left + strip.clientWidth };
 }
 
-function clippedTab(tab: HTMLElement, left: number, right: number): boolean {
+function snapEndEdge(
+  strip: HTMLElement,
+  style: CSSStyleDeclaration,
+  left: number,
+  right: number,
+): number {
+  const padding = scrollPaddingPixels(
+    strip,
+    style.scrollPaddingInlineEnd ?? '',
+  );
+  return style.direction === 'rtl' ? left + padding : right - padding;
+}
+
+function keepsContentWidth(strip: HTMLElement): boolean {
+  return strip.parentElement?.dataset.allocation === 'content';
+}
+
+function clippedTab(
+  tab: HTMLElement,
+  left: number,
+  right: number,
+  panWidth?: number,
+): boolean {
   const box = tab.getBoundingClientRect();
+  // An overwide content tab keeps painting its visible portion. There is no
+  // position in which it could satisfy the whole-tab visibility rule.
+  if (panWidth !== undefined && box.width > panWidth + 0.5)
+    return box.right <= left + 0.5 || box.left >= right - 0.5;
   return box.left < left - 0.5 || box.right > right + 0.5;
 }
 
@@ -160,8 +186,16 @@ function prioritizedLastTab(strip: HTMLElement): Element | null {
 
 function paintWholeTabs(strip: HTMLElement): void {
   const { left, right } = scrollportBounds(strip);
+  let panWidth: number | undefined;
+  if (keepsContentWidth(strip)) {
+    const style = strip.ownerDocument.defaultView!.getComputedStyle(strip);
+    panWidth = Math.abs(
+      snapStartEdge(strip, strip.getBoundingClientRect(), style) -
+        snapEndEdge(strip, style, left, right),
+    );
+  }
   const tabs = [...strip.querySelectorAll<HTMLElement>(TAB_ITEMS)];
-  const clipped = tabs.map((tab) => clippedTab(tab, left, right));
+  const clipped = tabs.map((tab) => clippedTab(tab, left, right, panWidth));
   tabs.forEach((tab, index) =>
     tab.toggleAttribute(CLIPPED_TAB, clipped[index]),
   );
@@ -180,18 +214,21 @@ function reveal(tab: HTMLElement | null | undefined): void {
     revealInStrip(tab);
     return;
   }
-  if (!strip?.hasAttribute('data-whole-tabs')) {
+  if (
+    !strip ||
+    (!strip.hasAttribute('data-whole-tabs') && !keepsContentWidth(strip))
+  ) {
     tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return;
   }
   const { left, right } = scrollportBounds(strip);
   if (clippedTab(tabRoot(tab) ?? tab, left, right)) revealInStrip(tab);
-  paintWholeTabs(strip);
+  if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
 }
 
 /**
- * Scroll a tab's own strip, and nothing else, so the tab is fully visible.
- * Used for controlled selection changes. Unlike `scrollIntoView`, it never
+ * Scroll a tab's own strip to show the tab, aligning an overwide tab at its
+ * logical start. Used for controlled selection changes. Unlike `scrollIntoView`, it never
  * scrolls the page to a bar that is out of view.
  */
 function revealInStrip(tab: HTMLElement): void {
@@ -200,16 +237,21 @@ function revealInStrip(tab: HTMLElement): void {
   const bounds = strip.getBoundingClientRect();
   const style = strip.ownerDocument.defaultView!.getComputedStyle(strip);
   const snap = strip.dataset.snapTabs === 'true';
-  const box = snap
-    ? (tab.closest<HTMLElement>('.kui-tab-bar-item')?.getBoundingClientRect() ??
-      tab.getBoundingClientRect())
-    : tab.getBoundingClientRect();
-  if (snap) {
-    const rtl = style.direction === 'rtl';
+  const contentSized = keepsContentWidth(strip);
+  const box = (
+    snap || contentSized ? (tabRoot(tab) ?? tab) : tab
+  ).getBoundingClientRect();
+  const rtl = style.direction === 'rtl';
+  if (snap || (contentSized && box.width > strip.clientWidth + 0.5)) {
     if (prioritizedLastTab(strip) === tabRoot(tab)) {
       strip.scrollLeft = rtl ? -strip.scrollWidth : strip.scrollWidth;
     } else {
-      const edge = snapStartEdge(strip, bounds, style);
+      const { left, right } = scrollportBounds(strip);
+      const edge = snap
+        ? snapStartEdge(strip, bounds, style)
+        : rtl
+          ? right
+          : left;
       strip.scrollLeft += (rtl ? box.right : box.left) - edge;
     }
     if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
@@ -380,7 +422,36 @@ export function wireTabBars(
     resizeObserver?.observe(element);
     snapObserved.add(element);
   };
+  const overwideSelection = new WeakMap<HTMLElement, string>();
+  const syncContentReveal = (strip: HTMLElement) => {
+    if (!keepsContentWidth(strip)) {
+      overwideSelection.delete(strip);
+      return;
+    }
+    observeSnap(strip);
+    const tab = strip.querySelector<HTMLElement>(
+      `${TAB_ITEMS}[data-selected="true"]`,
+    );
+    const id = tab && tabId(tab);
+    if (tab) observeSnap(tab);
+    if (
+      !tab ||
+      !id ||
+      tab.getBoundingClientRect().width <= strip.clientWidth + 0.5
+    ) {
+      overwideSelection.delete(strip);
+      return;
+    }
+    // A resize can make a previously fitting selection too wide. Reveal it
+    // once at that boundary, preserving subsequent intra-tab scrolling.
+    if (overwideSelection.get(strip) !== id) {
+      const button = tab.querySelector<HTMLElement>('[role="tab"]');
+      if (button) revealInStrip(button);
+      overwideSelection.set(strip, id);
+    }
+  };
   const syncSnap = (strip: HTMLElement) => {
+    syncContentReveal(strip);
     const previousExtra = snapExtras.get(strip) ?? 0;
     if (strip.dataset.snapTabs !== 'true') {
       strip.style.removeProperty(SNAP_END_EXTRA);
@@ -481,6 +552,10 @@ export function wireTabBars(
     const rtl = style.direction === 'rtl';
     const edge = snapStartEdge(strip, bounds, style);
     const endTab = prioritizedLastTab(strip);
+    const { left, right } = scrollportBounds(strip);
+    const farEdge = keepsContentWidth(strip)
+      ? snapEndEdge(strip, style, left, right)
+      : undefined;
     const distances = peers.map((peer) => {
       if (peer === endTab)
         return (
@@ -488,7 +563,14 @@ export function wireTabBars(
           strip.scrollLeft
         );
       const box = peer.getBoundingClientRect();
-      return rtl ? box.right - edge : box.left - edge;
+      const start = (rtl ? box.right : box.left) - edge;
+      if (farEdge === undefined || box.width <= Math.abs(farEdge - edge) + 0.5)
+        return start;
+      // An oversized tab supplies a snap range from its start to its end.
+      // Keep positions within that range, including user access to its close.
+      const end = (rtl ? box.left : box.right) - farEdge;
+      const min = Math.min(start, end);
+      return min > 0 ? min : Math.min(0, Math.max(start, end));
     });
     const closest = distances.reduce((best, distance) =>
       Math.abs(distance) < Math.abs(best) ? distance : best,
@@ -868,7 +950,8 @@ export function wireTabBars(
       // selected tab clipped. Align changed snap selections explicitly.
       if (
         ownerDocument.activeElement !== button ||
-        button.closest<HTMLElement>(TAB_LIST)!.dataset.snapTabs === 'true'
+        button.closest<HTMLElement>(TAB_LIST)!.dataset.snapTabs === 'true' ||
+        keepsContentWidth(button.closest<HTMLElement>(TAB_LIST)!)
       )
         revealInStrip(button);
     }
@@ -882,6 +965,7 @@ export function wireTabBars(
       'aria-selected',
       'data-selected',
       'data-kui-tab-name',
+      'data-allocation',
       'dir',
       'data-snap-tabs',
       'data-whole-tabs',

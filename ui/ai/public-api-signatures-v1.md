@@ -1886,8 +1886,9 @@ interface TabBarItemProps {
      * `'ellipsis'` (default): in a narrowing intrinsic TabBar the tab gives up
      * width by ellipsizing its name down to a few characters before the strip
      * scrolls, and `wireTabBars` gives a truncated tab its full name as a
-     * `title`. `'visible'` keeps the full name visible (and the tab at its full
-     * width) for an inline loading treatment.
+     * `title`. `'visible'` keeps the full name up to the width of its strip.
+     * Use TabBar `allocation="content"` to keep every tab at its natural width,
+     * even when a tab exceeds the strip.
      */
     nameOverflow?: TabBarItemNameOverflow;
     /**
@@ -1938,7 +1939,7 @@ import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 import { R as RootDataAttributes } from './extension-attributes-CnqvBmj3.js';
 
 type TabActivation = 'automatic' | 'manual';
-type TabBarAllocation = 'intrinsic' | 'fill';
+type TabBarAllocation = 'intrinsic' | 'fill' | 'content';
 type TabBarPresentation = 'rail' | 'segmented' | 'inspector';
 /** A segmented strip's outline: a pill track, or the shared control radius. */
 type TabBarShape = 'pill' | 'rounded';
@@ -1966,7 +1967,11 @@ interface TabBarProps {
      * selects with Enter / Space / click — use it when selecting a tab is a heavy action.
      */
     activation?: TabActivation;
-    /** How available strip width is allocated across child TabBarItems. */
+    /**
+     * `intrinsic` (default) shrinks labels before scrolling. `fill` shares the
+     * available width equally. `content` keeps each tab's natural width and scrolls,
+     * including within tabs wider than the strip. It ignores per-tab label caps.
+     */
     allocation?: TabBarAllocation;
     /** Named strip chrome for application rails, segmented tabs, or inspectors. */
     presentation?: TabBarPresentation;
@@ -1981,7 +1986,10 @@ interface TabBarProps {
     iconOnlyAt?: TabBarIconOnlyAt;
     /** Keep a trailing action beside the final tab or at the far edge of the bar. */
     trailingPlacement?: TabBarTrailingPlacement;
-    /** Settle at tab starts. Use `'whole'` with wireTabBars to hide tabs clipped by either edge. */
+    /**
+     * Settle at tab starts. Use `'whole'` with wireTabBars to hide partially shown
+     * tabs. In content allocation, oversized tabs remain visible and can pan.
+     */
     snapTabs?: boolean | 'whole';
     /** Give the selected intrinsic tab first claim on the strip's width. */
     prioritizeSelectedTab?: boolean;
@@ -2036,7 +2044,9 @@ interface TabBarFit {
     /**
      * Pixels of selected-tab name or chrome currently missing from its
      * allocation. Respects the name's label cap. Reported for
-     * `prioritizeSelectedTab`; use it to decide when a fixed action can yield room.
+     * `prioritizeSelectedTab` and `allocation="content"`. In content allocation,
+     * this is the natural tab width beyond the strip's content width. Use it to
+     * decide when a fixed action can yield room.
      */
     selectedTabShortfall?: number;
     /** Inline room inside the bar's padding: what its zones share. */

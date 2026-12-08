@@ -991,6 +991,94 @@ describe('TabBar wiring', () => {
   });
 
   describe('revealing an application-driven selection', () => {
+    it.each(['ltr', 'rtl'])(
+      'keeps an oversized tab scrollable within its snap range in %s',
+      async (direction) => {
+        const root = bar('content-width', true);
+        const barRoot = root.querySelector<HTMLElement>('[data-tab-bar-id]')!;
+        const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
+        const [first, selected, last] = [...strip.children] as HTMLElement[];
+        const button = selected!.querySelector('[role="tab"]')!;
+        barRoot.dataset.allocation = 'content';
+        strip.style.direction = direction;
+        strip.dataset.wholeTabs = '';
+        first!.dataset.selected = 'false';
+        first!
+          .querySelector('[role="tab"]')!
+          .setAttribute('aria-selected', 'false');
+        selected!.dataset.selected = 'true';
+        button.setAttribute('aria-selected', 'true');
+        let width = 100;
+        Object.defineProperties(strip, {
+          clientWidth: { get: () => width },
+          scrollWidth: { value: 350 },
+        });
+        vi.spyOn(strip, 'getBoundingClientRect').mockImplementation(
+          () => new DOMRect(0, 0, width, 40),
+        );
+        const sign = direction === 'rtl' ? -1 : 1;
+        const setRect = (tab: HTMLElement, start: number, tabWidth: number) =>
+          vi
+            .spyOn(tab, 'getBoundingClientRect')
+            .mockImplementation(
+              () =>
+                new DOMRect(
+                  (sign < 0 ? width - start - tabWidth : start) -
+                    strip.scrollLeft,
+                  0,
+                  tabWidth,
+                  40,
+                ),
+            );
+        setRect(first!, 0, 70);
+        setRect(selected!, 70, 220);
+        setRect(last!, 290, 60);
+        const stop = wireTabBars(root, { onReorder: vi.fn() });
+        expect(strip.scrollLeft).toBe(sign * 70);
+        expect(selected!.hasAttribute('data-tab-clipped')).toBe(false);
+
+        for (const [position, expected] of [
+          [40, 70],
+          [120, 120],
+          [235, 190],
+        ]) {
+          strip.scrollLeft = sign * position!;
+          strip.dispatchEvent(new Event('scrollend'));
+          expect(strip.scrollLeft).toBe(sign * expected!);
+          expect(selected!.hasAttribute('data-tab-clipped')).toBe(false);
+        }
+        strip.scrollLeft = sign * 300;
+        strip.dispatchEvent(new Event('scroll'));
+        expect(selected!.hasAttribute('data-tab-clipped')).toBe(true);
+
+        width = 320;
+        strip.dataset.wholeTabs = 'whole';
+        await Promise.resolve();
+        width = 100;
+        delete strip.dataset.snapTabs;
+        await Promise.resolve();
+        expect(strip.scrollLeft).toBe(sign * 70);
+
+        // Focusing a content-width tab also reveals its start without snapping.
+        delete strip.dataset.wholeTabs;
+        await Promise.resolve();
+        strip.scrollLeft = 0;
+        (button as HTMLElement).focus();
+        expect(strip.scrollLeft).toBe(sign * 70);
+
+        const lastButton = last!.querySelector<HTMLElement>('[role="tab"]')!;
+        lastButton.focus();
+        selected!.dataset.selected = 'false';
+        button.setAttribute('aria-selected', 'false');
+        last!.dataset.selected = 'true';
+        lastButton.setAttribute('aria-selected', 'true');
+        await Promise.resolve();
+        expect(document.activeElement).toBe(lastButton);
+        expect(strip.scrollLeft).toBe(sign * 250);
+        stop();
+      },
+    );
+
     it('updates whole-tab visibility on scroll, focus, morph, and mode changes', async () => {
       const root = bar('whole-tabs', true);
       const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;

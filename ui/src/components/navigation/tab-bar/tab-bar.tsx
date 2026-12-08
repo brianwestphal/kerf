@@ -5,7 +5,7 @@ import {
 } from '../../../shared/dom/extension-attributes.js';
 
 export type TabActivation = 'automatic' | 'manual';
-export type TabBarAllocation = 'intrinsic' | 'fill';
+export type TabBarAllocation = 'intrinsic' | 'fill' | 'content';
 export type TabBarPresentation = 'rail' | 'segmented' | 'inspector';
 
 /** A segmented strip's outline: a pill track, or the shared control radius. */
@@ -35,7 +35,11 @@ export interface TabBarProps {
    * selects with Enter / Space / click — use it when selecting a tab is a heavy action.
    */
   activation?: TabActivation;
-  /** How available strip width is allocated across child TabBarItems. */
+  /**
+   * `intrinsic` (default) shrinks labels before scrolling. `fill` shares the
+   * available width equally. `content` keeps each tab's natural width and scrolls,
+   * including within tabs wider than the strip. It ignores per-tab label caps.
+   */
   allocation?: TabBarAllocation;
   /** Named strip chrome for application rails, segmented tabs, or inspectors. */
   presentation?: TabBarPresentation;
@@ -50,7 +54,10 @@ export interface TabBarProps {
   iconOnlyAt?: TabBarIconOnlyAt;
   /** Keep a trailing action beside the final tab or at the far edge of the bar. */
   trailingPlacement?: TabBarTrailingPlacement;
-  /** Settle at tab starts. Use `'whole'` with wireTabBars to hide tabs clipped by either edge. */
+  /**
+   * Settle at tab starts. Use `'whole'` with wireTabBars to hide partially shown
+   * tabs. In content allocation, oversized tabs remain visible and can pan.
+   */
   snapTabs?: boolean | 'whole';
   /** Give the selected intrinsic tab first claim on the strip's width. */
   prioritizeSelectedTab?: boolean;

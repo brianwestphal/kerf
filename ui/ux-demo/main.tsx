@@ -303,7 +303,11 @@ import {
   sendSurfaceScaffoldChatMessage,
   wireDialogStackDemo,
 } from './demos/surface-scaffold.js';
-import { adaptTabBarDemoEnd, resetTabBarDemo } from './demos/tab-bar.js';
+import {
+  adaptTabBarDemoEnd,
+  contentWidthSelection,
+  resetTabBarDemo,
+} from './demos/tab-bar.js';
 import {
   popNestedTabNavigatorDemo,
   pushNestedTabNavigatorDemo,
@@ -1049,6 +1053,10 @@ const stopActions = delegateActions(app, 'click', {
   },
   'select-tab': (_event, element) => {
     actionLog.value = `Selected ${element.getAttribute('data-tab-id') ?? 'tab'}`;
+  },
+  'select-content-width-tab': (_event, element) => {
+    contentWidthSelection.value =
+      element.getAttribute('data-tab-id') ?? 'content-session';
   },
   'select-reorder-tab': (_event, element) => {
     tabBarActive.value = element.getAttribute('data-tab-id') ?? 'components';
