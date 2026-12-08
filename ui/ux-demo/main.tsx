@@ -226,6 +226,7 @@ import {
   conversationSelections,
   cornerCountView,
   customDisclosureOpen,
+  demoRunStatuses,
   disclosureOpen,
   displayDensity,
   edgeActivityBusy,
@@ -248,6 +249,7 @@ import {
   menuActionPressed,
   menuToolsOpen,
   milestoneSelections,
+  popupRunStatuses,
   popupSortChoice,
   radioDensity,
   radioTheme,
@@ -1460,6 +1462,14 @@ const stopActions = delegateActions(app, 'click', {
   },
   'log-restore-drawer': () => {
     actionLog.value = 'Terminal drawer restored';
+  },
+  'clear-demo-run-status': (_event, element) => {
+    popupRunStatuses.value = popupRunStatuses
+      .peek()
+      .filter((name) => name !== element.getAttribute('value'));
+  },
+  'restore-demo-run-status': () => {
+    popupRunStatuses.value = demoRunStatuses;
   },
   'sort-recent': () => {
     popupSortChoice.value = 'recent';

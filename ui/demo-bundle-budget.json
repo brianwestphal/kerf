@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 482200,
-  "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 482154,
+  "totalJavaScriptGzip": 482700,
+  "measuredLargestJavaScriptGzip": 164542,
+  "measuredTotalJavaScriptGzip": 482683,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8387,6 +8387,22 @@
         "measuredTotalJavaScriptGzip": 482154,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 482200
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:39.203Z",
+      "reason": "Demonstrate closed PopupMenu keeping focus after a command is removed",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 482154,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 482200
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164542,
+        "measuredTotalJavaScriptGzip": 482683,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 482700
       }
     }
   ]

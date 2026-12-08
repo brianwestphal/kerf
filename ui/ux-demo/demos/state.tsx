@@ -32,6 +32,8 @@ export const tabBarTabs = signal<DemoTab[]>([
 ]);
 export const selectedChoice = signal('balanced');
 export const selectViewTitle = signal<'queue' | 'active' | 'archive'>('queue');
+export const demoRunStatuses = ['Build', 'Tests'];
+export const popupRunStatuses = signal(demoRunStatuses);
 export const popupSortChoice = signal<'recent' | 'priority'>('recent');
 export const disclosureOpen = signal(false);
 export const customDisclosureOpen = signal(false);

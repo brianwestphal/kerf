@@ -19,6 +19,7 @@ import {
   type PopupMenuOpenDetail,
   type PopupMenuSelectDetail,
 } from './popup-menu-events.js';
+import { installClosedTriggerFocus } from './popup-menu-trigger-focus.js';
 import { revealInMenu } from './reveal-in-menu.js';
 
 const ROOT = '.kui-popup-menu';
@@ -148,6 +149,7 @@ function focusItem(menu: HTMLElement, focus: Focus): void {
 export function installPopupMenus(doc: Document = document): void {
   if (installed.has(doc)) return;
   installed.add(doc);
+  installClosedTriggerFocus(doc);
   const win = doc.defaultView!;
   const following = new WeakMap<HTMLElement, () => void>();
   const rebuildWatchers = new WeakMap<HTMLElement, () => void>();

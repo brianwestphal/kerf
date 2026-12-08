@@ -221,6 +221,56 @@ test('PopupMenu opens from its toolbar trigger and dispatches the chosen command
   await expect(grouped.getByRole('button', { name: 'Actions' })).toBeFocused();
 });
 
+test('a closed PopupMenu keeps trigger focus when the chosen command disappears', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 840 });
+    await page.goto('/?component=popup-menu');
+    const specimen = page.getByRole('region', { name: 'Live Run Commands' });
+    const root = specimen.locator('[data-live-run-menu]');
+    const trigger = root.getByRole('button', { name: 'Clear Run Status' });
+    const keyBefore = await root.getAttribute('data-key');
+    await trigger.focus();
+    await trigger.press('Enter');
+    await expect(
+      root.getByRole('menuitem', { name: 'Clear Build' }),
+    ).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(root).not.toHaveAttribute('data-key', keyBefore!);
+    await expect(specimen.getByText('Recent runs: 1')).toBeVisible();
+    await expectOpen(root, false);
+    await expect(trigger).toBeFocused();
+
+    if (browserName === 'chromium') {
+      await specimen.evaluate((node) =>
+        node.scrollIntoView({ block: 'center' }),
+      );
+      const box = (await specimen.boundingBox())!;
+      await page.screenshot({
+        path: testInfo.outputPath(`kf-dr65mg-focused-trigger-${width}.png`),
+        clip: { ...box, height: box.height + 8 },
+      });
+    }
+
+    await trigger.press('Enter');
+    await expect(
+      root.getByRole('menuitem', { name: 'Clear Build' }),
+    ).toHaveCount(0);
+    await expect(
+      root.getByRole('menuitem', { name: 'Clear Tests' }),
+    ).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    const restore = specimen.getByRole('button', { name: 'Restore Runs' });
+    await restore.focus();
+    await restore.press('Enter');
+    await expect(specimen.getByText('Recent runs: 2')).toBeVisible();
+    await expect(restore).toBeFocused();
+  }
+});
+
 test('an open PopupMenu keeps its command focus when a content-key rebuild replaces the root', async ({
   page,
 }) => {

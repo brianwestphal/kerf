@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **PopupMenu retains trigger focus after its commands change (KF-DR65MG).** A closed menu keeps keyboard focus on its trigger when an app updates the menu items.
+
 - **Trailing Switch accessories align with the track (KF-X0ZDR2).** Compact commands no longer enlarge the label line or push the hint down.
 
 - **ListHeader title actions align with list content (KF-3S0215).** A title action starts its label on the same column as passive headings and list rows.

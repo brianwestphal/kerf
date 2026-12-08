@@ -121,6 +121,113 @@ function setup(props: Partial<PopupMenuProps> = {}) {
   return { host, root, trigger, menu, item, submenu };
 }
 
+describe('closed PopupMenu trigger focus', () => {
+  it('restores the trigger after morph changes just the closed menu items', async () => {
+    const { host, root, trigger } = setup();
+    trigger.focus();
+    morph(host, PopupMenu({ text: 'Actions', items: [{ label: 'Cut' }] }));
+    await flush();
+    const replacement = host.firstElementChild!;
+    expect(replacement).not.toBe(root);
+    expect(document.activeElement).toBe(replacement.querySelector('button'));
+    expect(document.activeElement?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('restores a direct replacement in the same slot', async () => {
+    const { host, root, trigger } = setup();
+    trigger.focus();
+    const next = document.createElement('div');
+    next.innerHTML = String(PopupMenu({ text: 'Actions', items: [] }));
+    root.replaceWith(next.firstElementChild!);
+    await flush();
+    expect(document.activeElement).toBe(host.querySelector('button'));
+  });
+
+  it('leaves focus alone after the user moves to a different button', async () => {
+    const { host, trigger } = setup();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    trigger.focus();
+    outside.focus();
+    morph(host, PopupMenu({ text: 'Actions', items: [] }));
+    await flush();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('leaves focus alone when a different menu replaces the slot', async () => {
+    const { host, trigger } = setup();
+    trigger.focus();
+    morph(host, PopupMenu({ text: 'Different Actions', items: [] }));
+    await flush();
+    expect(document.activeElement).not.toBe(host.querySelector('button'));
+  });
+
+  it('does not focus a same-named trigger inserted at another position', async () => {
+    const { host, root, trigger } = setup();
+    const divider = document.createElement('hr');
+    host.append(divider);
+    trigger.focus();
+    root.remove();
+    host.append(root.cloneNode(true));
+    await flush();
+    expect(document.activeElement).not.toBe(host.querySelector('button'));
+  });
+
+  it('ignores a button outside a PopupMenu root', async () => {
+    const { host, trigger } = setup();
+    const outside = trigger.cloneNode(true) as HTMLButtonElement;
+    document.body.append(outside);
+    outside.focus();
+    morph(host, PopupMenu({ text: 'Actions', items: [] }));
+    await flush();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('leaves another focused button alone even if its focusin cannot bubble', async () => {
+    const { host, trigger } = setup();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    trigger.focus();
+    morph(host, PopupMenu({ text: 'Actions', items: [] }));
+    document.addEventListener('focusin', (event) => event.stopPropagation(), {
+      once: true,
+      capture: true,
+    });
+    outside.focus();
+    await flush();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('does not recover an opener after its whole host is removed', async () => {
+    const { host, trigger } = setup();
+    trigger.focus();
+    trigger.blur();
+    host.remove();
+    await flush();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('recovers when focusout arrives before the replacement mutation', async () => {
+    const { host, trigger } = setup();
+    trigger.focus();
+    // Some browsers emit this while the focused button is still connected.
+    trigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    morph(host, PopupMenu({ text: 'Actions', items: [] }));
+    await flush();
+    expect(document.activeElement).toBe(host.querySelector('button'));
+  });
+
+  it('does not recover focus after the trigger is explicitly blurred', async () => {
+    const { host, trigger } = setup();
+    trigger.focus();
+    trigger.blur();
+    await flush();
+    morph(host, PopupMenu({ text: 'Actions', items: [] }));
+    await flush();
+    expect(document.activeElement).not.toBe(host.querySelector('button'));
+  });
+});
+
 const key = (target: Element, key: string, init: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent('keydown', {
     key,

@@ -272,6 +272,10 @@ its parent item's label, so it is announced as, for example, "More Actions,
 menu". `tests/browser/popup-menu-accessible-name.spec.ts` finds each panel with
 `getByRole('menu', { name })` in Chromium, Firefox, and WebKit.
 
+If the application updates the items of a closed menu while its trigger has
+focus, an equivalent replacement trigger at the same position receives focus.
+Focus that has already moved elsewhere stays with its new target.
+
 Items are `menuitem`, `menuitemcheckbox`, or `menuitemradio` buttons. Checkbox
 and radio items expose `aria-checked`;
 a disabled item keeps `aria-disabled="true"`, stays in the menu, is skipped by

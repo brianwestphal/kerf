@@ -6,6 +6,7 @@ import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { PopupMenu } from '@kerfjs/ui/popup-menu';
 import { Row } from '@kerfjs/ui/row';
 import { PopupSurface } from '@kerfjs/ui/surface-scaffold';
+import { Text } from '@kerfjs/ui/text';
 import { Toolbar } from '@kerfjs/ui/toolbar';
 import {
   ToolbarButton,
@@ -25,9 +26,10 @@ import {
   Trash,
 } from 'lucide';
 
-import { popupSortChoice } from './state.js';
+import { popupRunStatuses, popupSortChoice } from './state.js';
 
 export function PopupMenuDemo() {
+  const runs = popupRunStatuses.value;
   return (
     <CatalogExampleStack
       label="PopupMenu Demo"
@@ -362,6 +364,32 @@ export function PopupMenuDemo() {
           disabled
           items={[{ label: 'Report a Problem', action: 'log-more' }]}
         />
+      </CatalogExample>
+      <CatalogExample label="Live Run Commands" align="inline-control">
+        <Row gap="s" wrap>
+          <PopupMenu
+            label="Clear Run Status"
+            icon={<LucideIcon icon={Ellipsis} name="ellipsis" />}
+            rootAttributes={{ 'data-live-run-menu': '' }}
+            items={
+              runs.length
+                ? runs.map((name) => ({
+                    label: `Clear ${name}`,
+                    action: 'clear-demo-run-status',
+                    value: name,
+                  }))
+                : [{ label: 'No recent runs', disabled: true }]
+            }
+          />
+          <Text size="compact">Recent runs: {runs.length}</Text>
+          <Button
+            emphasis="secondary"
+            size="compact"
+            action="restore-demo-run-status"
+          >
+            Restore Runs
+          </Button>
+        </Row>
       </CatalogExample>
     </CatalogExampleStack>
   );
