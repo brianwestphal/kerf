@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 483800,
-  "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 483719,
+  "totalJavaScriptGzip": 483900,
+  "measuredLargestJavaScriptGzip": 164543,
+  "measuredTotalJavaScriptGzip": 483820,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8467,6 +8467,22 @@
         "measuredTotalJavaScriptGzip": 483719,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 483800
+      }
+    },
+    {
+      "at": "2026-12-08T21:58:32.130Z",
+      "reason": "Track mouse-initiated focus until the native tab press resolves",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 483719,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483800
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 483820,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 483900
       }
     }
   ]

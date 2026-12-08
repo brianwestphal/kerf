@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A clipped snap tab selects on the first mouse click (KF-YNJ6WK).** TabBar keeps the button under the pointer through the press and reveals the tab after selection. Keyboard focus still reveals clipped tabs.
+
 - **TabBar reveals focused and first-selected tabs at their snap positions (KF-10VP2S).** A clipped tab snaps into view when focused or first selected from a leading view such as Project Grid. The surrounding page stays in place during controlled selection.
 
 - **SummaryRow compaction avoids per-row size containers (KF-5GWRVH).** List and board resizing no longer re-evaluates a container query for each row. The compact padding still applies at 24rem.

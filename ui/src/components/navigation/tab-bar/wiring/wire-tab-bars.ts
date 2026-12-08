@@ -862,12 +862,32 @@ export function wireTabBars(
     }
     reveal(target);
   };
+  let pressedTab: Element | undefined;
+  let mouseFocusTimer: number | undefined;
+  const onMouseDown = (event: MouseEvent) => {
+    if (event.button !== 0 || !(event.target instanceof Element)) return;
+    const tab = event.target.closest('[role="tab"]');
+    if (tab?.closest<HTMLElement>(TAB_LIST)?.dataset.snapTabs !== 'true')
+      return;
+    // The native mousedown action focuses the button before mouseup. Scrolling
+    // it then can move the click target. Only suppress this press's focus.
+    pressedTab = tab;
+    view.clearTimeout(mouseFocusTimer);
+    mouseFocusTimer = view.setTimeout(() => {
+      pressedTab = undefined;
+      mouseFocusTimer = undefined;
+    }, 0);
+  };
   const onFocusIn = (event: Event) => {
     const tab =
       event.target instanceof HTMLElement &&
       event.target.matches('[role="tab"]')
         ? event.target
         : undefined;
+    if (tab && tab === pressedTab) {
+      pressedTab = undefined;
+      return;
+    }
     const strip = tab?.closest<HTMLElement>(TAB_LIST);
     // Focus can arrive before the resize observer updates the strip's snap
     // room. Make the focused tab's snap position reachable before scrolling.
@@ -890,6 +910,7 @@ export function wireTabBars(
   root.addEventListener('drop', onDrop);
   root.addEventListener('dragend', clear);
   root.addEventListener('keydown', onKeyDown);
+  root.addEventListener('mousedown', onMouseDown as EventListener, true);
   root.addEventListener('focusin', onFocusIn);
   root.addEventListener('scrollend', onStripScrollEnd, true);
   root.addEventListener('scroll', onStripScroll, true);
@@ -985,6 +1006,8 @@ export function wireTabBars(
     root.removeEventListener('drop', onDrop);
     root.removeEventListener('dragend', clear);
     root.removeEventListener('keydown', onKeyDown);
+    root.removeEventListener('mousedown', onMouseDown as EventListener, true);
+    view.clearTimeout(mouseFocusTimer);
     root.removeEventListener('focusin', onFocusIn);
     root.removeEventListener('scrollend', onStripScrollEnd, true);
     root.removeEventListener('scroll', onStripScroll, true);

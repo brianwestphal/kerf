@@ -1198,7 +1198,7 @@ describe('TabBar wiring', () => {
       },
     );
 
-    it('updates snap room when focus follows a resize before an observer frame', () => {
+    it('keeps mouse focus stationary and refreshes snap room for later focus', async () => {
       const root = bar('focus-after-resize', true);
       const strip = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
       const last = strip.querySelector<HTMLElement>(
@@ -1232,6 +1232,22 @@ describe('TabBar wiring', () => {
       try {
         expect(extra()).toBe(100);
         width = 230;
+        const press = (target: Element, mouseButton = 0) =>
+          target.dispatchEvent(
+            new MouseEvent('mousedown', { bubbles: true, button: mouseButton }),
+          );
+        const label = button.querySelector('.kui-tab-bar-item__name')!;
+        press(label);
+        button.focus();
+        expect(extra()).toBe(100);
+        expect(scroll).toBe(0);
+
+        // A press which does not move focus must not suppress later focus.
+        button.blur();
+        press(label);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+        press(root);
+        press(label, 2);
         button.focus();
         expect(extra()).toBe(150);
         expect(scroll).toBe(180);
