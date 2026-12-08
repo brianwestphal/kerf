@@ -41,19 +41,41 @@ for (const direction of ['ltr', 'rtl'] as const) {
       await first.focus();
       await expect.poll(() => atSnapPoint(target)).toBeGreaterThan(40);
       if (width === 1280) {
-        expect(
-          await target.evaluate((button) => {
-            const strip = button
-              .closest('[role="tablist"]')!
-              .getBoundingClientRect();
-            const tab = button
-              .closest('.kui-tab-bar-item')!
-              .getBoundingClientRect();
-            const visible =
-              Math.min(strip.right, tab.right) - Math.max(strip.left, tab.left);
-            return visible > 0 && visible < tab.width;
-          }),
-        ).toBe(true);
+        await target.evaluate((button) => {
+          const strip = button.closest<HTMLElement>('[role="tablist"]')!;
+          const bar = strip.parentElement!;
+          const tab = button
+            .closest('.kui-tab-bar-item')!
+            .getBoundingClientRect();
+          const bounds = strip.getBoundingClientRect();
+          const left = bounds.left + strip.clientLeft;
+          const right = left + strip.clientWidth;
+          const distance =
+            window.getComputedStyle(strip).direction === 'rtl'
+              ? right - tab.right
+              : tab.left - left;
+          // Set the far edge halfway through the target despite differences
+          // in the rendered tab names and the fixed controls across systems.
+          const needed = distance + tab.width / 2;
+          bar.style.maxInlineSize = 'none';
+          bar.style.inlineSize = `${bar.getBoundingClientRect().width + needed - strip.clientWidth}px`;
+        });
+        await expect
+          .poll(() =>
+            target.evaluate((button) => {
+              const strip = button
+                .closest('[role="tablist"]')!
+                .getBoundingClientRect();
+              const tab = button
+                .closest('.kui-tab-bar-item')!
+                .getBoundingClientRect();
+              const visible =
+                Math.min(strip.right, tab.right) -
+                Math.max(strip.left, tab.left);
+              return visible > 1 && visible < tab.width - 1;
+            }),
+          )
+          .toBe(true);
       }
       await target.evaluate((button) =>
         (button as HTMLElement).focus({ preventScroll: true }),
