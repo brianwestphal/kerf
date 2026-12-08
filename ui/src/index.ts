@@ -463,6 +463,7 @@ export {
   type EditorFrameInset,
   type EditorFrameMode,
   type EditorFrameProps,
+  type EditorFrameSourceFont,
   type EditorFrameSourceResize,
 } from './components/surfaces/editor-frame/editor-frame.js';
 export {

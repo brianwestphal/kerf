@@ -1,4 +1,6 @@
 .kui-editor-frame {
+  --_kui-editor-frame-source-font-size: initial;
+
   display: flex;
   width: min(100%, var(--_kui-editor-frame-max-width, remify(672px)));
   height: var(--_kui-editor-frame-height, remify(320px));
@@ -49,8 +51,23 @@
   background: transparent;
   flex: 1 1 auto;
   font: inherit;
+  font-size: var(--_kui-editor-frame-source-font-size, inherit);
   line-height: 1.6;
   resize: none;
+}
+
+.kui-editor-frame[data-mode="source"][data-source-font="monospace"]
+  > .kui-editor-frame__surface
+  > textarea {
+  font-family: var(--kui-font-mono, ui-monospace, monospace);
+}
+
+@media (pointer: coarse) {
+  .kui-editor-frame[data-mode="source"]
+    > .kui-editor-frame__surface
+    > textarea {
+    font-size: max(16px, var(--_kui-editor-frame-source-font-size, 1em));
+  }
 }
 
 .kui-editor-frame[data-inset="none"] > .kui-editor-frame__surface {

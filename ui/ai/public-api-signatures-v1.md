@@ -6321,6 +6321,7 @@ import { CssLength } from './css-values.js';
 type EditorFrameMode = 'source' | 'preview';
 type EditorFrameAppearance = 'framed' | 'embedded';
 type EditorFrameSourceResize = 'none' | 'vertical' | 'fine-pointer';
+type EditorFrameSourceFont = 'inherit' | 'monospace';
 type EditorFrameInset = 'none' | 'comfortable' | /** @deprecated Use comfortable. */ 'padded' | /** @deprecated Use none. */ 'flush';
 interface EditorFrameProps {
     /** A Toolbar or other fixed controls above the writing surface. */
@@ -6344,6 +6345,10 @@ interface EditorFrameProps {
     sourceAutosize?: boolean;
     /** Native grip policy for embedded source. Omit to use the sizing mode's default. */
     sourceResize?: EditorFrameSourceResize;
+    /** Font family for the native source field. Defaults to inherit. */
+    sourceFont?: EditorFrameSourceFont;
+    /** Source text size before the 16px minimum on coarse pointers. */
+    sourceFontSize?: CssLength;
     /** Name a distinct editor region for assistive technology. */
     label?: string;
     /** App-owned root identity for delegation or a stable morph key. */
@@ -6355,9 +6360,9 @@ interface EditorFrameProps {
  * textarea the scrollport; preview mode scrolls the surface around rendered
  * content. The app owns editing, draft restoration, and preview actions.
  */
-declare function EditorFrame({ toolbar, children, mode, appearance, inset, expanded, height, maxWidth, sourceHeight, sourceAutosize, sourceResize, label, rootAttributes, slot, }: EditorFrameProps): kerfjs.SafeHtml;
+declare function EditorFrame({ toolbar, children, mode, appearance, inset, expanded, height, maxWidth, sourceHeight, sourceAutosize, sourceResize, sourceFont, sourceFontSize, label, rootAttributes, slot, }: EditorFrameProps): kerfjs.SafeHtml;
 
-export { EditorFrame, type EditorFrameAppearance, type EditorFrameInset, type EditorFrameMode, type EditorFrameProps, type EditorFrameSourceResize };
+export { EditorFrame, type EditorFrameAppearance, type EditorFrameInset, type EditorFrameMode, type EditorFrameProps, type EditorFrameSourceFont, type EditorFrameSourceResize };
 ```
 
 ## `@kerfjs/ui/value-preview`

@@ -13,6 +13,7 @@ function styleValue(value: CssLength, prop: string): string {
 export type EditorFrameMode = 'source' | 'preview';
 export type EditorFrameAppearance = 'framed' | 'embedded';
 export type EditorFrameSourceResize = 'none' | 'vertical' | 'fine-pointer';
+export type EditorFrameSourceFont = 'inherit' | 'monospace';
 export type EditorFrameInset =
   | 'none'
   | 'comfortable'
@@ -41,6 +42,10 @@ export interface EditorFrameProps {
   sourceAutosize?: boolean;
   /** Native grip policy for embedded source. Omit to use the sizing mode's default. */
   sourceResize?: EditorFrameSourceResize;
+  /** Font family for the native source field. Defaults to inherit. */
+  sourceFont?: EditorFrameSourceFont;
+  /** Source text size before the 16px minimum on coarse pointers. */
+  sourceFontSize?: CssLength;
   /** Name a distinct editor region for assistive technology. */
   label?: string;
   /** App-owned root identity for delegation or a stable morph key. */
@@ -65,6 +70,8 @@ export function EditorFrame({
   sourceHeight,
   sourceAutosize = false,
   sourceResize,
+  sourceFont,
+  sourceFontSize,
   label,
   rootAttributes = {},
   slot,
@@ -79,6 +86,9 @@ export function EditorFrame({
     sourceHeight === undefined
       ? ''
       : `--_kui-editor-frame-source-height:${styleValue(sourceHeight, 'sourceHeight')}`,
+    sourceFontSize === undefined
+      ? ''
+      : `--_kui-editor-frame-source-font-size:${styleValue(sourceFontSize, 'sourceFontSize')}`,
   ]
     .filter(Boolean)
     .join(';');
@@ -97,6 +107,7 @@ export function EditorFrame({
         sourceAutosize && sourceHeight === undefined,
       )}
       data-source-resize={sourceResize}
+      data-source-font={sourceFont}
       role={label ? 'region' : undefined}
       aria-label={label}
       style={style || undefined}

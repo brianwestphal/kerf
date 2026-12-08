@@ -1,8 +1,10 @@
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
-import { rem } from '@kerfjs/ui/css-values';
+import { lengthVar, rem } from '@kerfjs/ui/css-values';
 import { EditorFrame } from '@kerfjs/ui/editor-frame';
 import { Toolbar } from '@kerfjs/ui/toolbar';
 import { ToolbarText } from '@kerfjs/ui/toolbar-text';
+
+const sourceFontSize = lengthVar('--demo-editor-source-size', rem(0.8125));
 
 const toolbar = (
   <Toolbar
@@ -56,6 +58,8 @@ export function EditorFrameDemo() {
           inset="none"
           sourceAutosize
           sourceResize="fine-pointer"
+          sourceFont="monospace"
+          sourceFontSize={sourceFontSize}
           label="Embedded Markdown Editor"
         >
           <textarea
@@ -78,6 +82,8 @@ export function EditorFrameDemo() {
           sourceAutosize
           sourceHeight={rem(10)}
           sourceResize="fine-pointer"
+          sourceFont="monospace"
+          sourceFontSize={sourceFontSize}
           label="Restored Markdown Editor"
         >
           <textarea

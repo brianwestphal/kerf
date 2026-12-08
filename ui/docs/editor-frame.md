@@ -43,6 +43,13 @@ support use the textarea's native rows and retain the default grip.
 Set `inset="none"` when the host already provides the text inset. These modes
 preserve the native textarea's selection, input events, and form behavior.
 
+In source mode, pass `sourceFont="monospace"` to use Kerf's code font stack.
+The default inherits the host font. `sourceFontSize` accepts a typed CSS
+length, including an application reading-size token via
+`lengthVar('--reading-size', rem(0.8125))` from `@kerfjs/ui/css-values`.
+The source field uses at least 16px on coarse pointers to avoid focus zoom
+at small sizes. Larger reading sizes stay in effect.
+
 Set `expanded` to place the same editor in a fixed viewport overlay with a
 32px inset and raised shadow. This takes precedence over embedded appearance
 while expanded. The application owns the expand control, focus management, and

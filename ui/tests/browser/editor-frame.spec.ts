@@ -230,6 +230,29 @@ test('embedded source grows on desktop and a restored height stays fixed', async
   }
 });
 
+test('source uses the code font and follows the desktop reading size', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1100, height: 880 });
+  const { automatic } = await openEmbeddedSources(page);
+  await expect(automatic).toHaveCSS('font-family', /Menlo.*Consolas/);
+  await expect(automatic).toHaveCSS('font-size', '13px');
+  if (browserName === 'chromium') {
+    await page
+      .getByRole('region', { name: 'Embedded Source', exact: true })
+      .screenshot({
+        path: testInfo.outputPath('editor-frame-source-type-1100.png'),
+      });
+  }
+  await page
+    .locator('[data-demo="editor-frame"]')
+    .evaluate((node: HTMLElement) => {
+      node.style.setProperty('--demo-editor-source-size', '20px');
+    });
+  await expect(automatic).toHaveCSS('font-size', '20px');
+});
+
 test.describe('embedded source with a coarse pointer', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -265,5 +288,39 @@ test.describe('embedded source with a coarse pointer', () => {
           path: testInfo.outputPath('editor-frame-coarse-pointer-390.png'),
         });
     }
+  });
+
+  test('source text clamps to 16px and honors a larger reading size', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    const { automatic } = await openEmbeddedSources(page);
+    await expect(automatic).toHaveCSS('font-family', /Menlo.*Consolas/);
+    await expect(automatic).toHaveCSS('font-size', '16px');
+    const defaultSource = page.getByRole('textbox', {
+      name: 'Markdown Source',
+      exact: true,
+    });
+    await page
+      .getByRole('region', { name: 'Markdown Editor', exact: true })
+      .evaluate((node: HTMLElement) => {
+        node.style.fontSize = '12px';
+      });
+    await expect(defaultSource).toHaveCSS('font-size', '16px');
+
+    if (browserName === 'chromium') {
+      await page
+        .getByRole('region', { name: 'Embedded Source', exact: true })
+        .screenshot({
+          path: testInfo.outputPath('editor-frame-source-type-390.png'),
+        });
+    }
+
+    await page
+      .locator('[data-demo="editor-frame"]')
+      .evaluate((node: HTMLElement) => {
+        node.style.setProperty('--demo-editor-source-size', '20px');
+      });
+    await expect(automatic).toHaveCSS('font-size', '20px');
   });
 });

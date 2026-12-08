@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EditorFrame } from '../../src/components/surfaces/editor-frame/editor-frame.js';
-import { rem } from '../../src/css-values.js';
+import { lengthVar, rem } from '../../src/css-values.js';
 
 function render(html: unknown): HTMLElement {
   const host = document.createElement('div');
@@ -62,6 +62,22 @@ describe('EditorFrame', () => {
       '--_kui-editor-frame-source-height:12rem',
     );
     expect(frame.querySelector('textarea')?.value).toBe('Recovered draft');
+  });
+
+  it('accepts a source font and a reading-scale length variable', () => {
+    const host = render(
+      EditorFrame({
+        mode: 'source',
+        sourceFont: 'monospace',
+        sourceFontSize: lengthVar('--reading-size', rem(0.8125)),
+        children: source,
+      }),
+    );
+    const frame = host.querySelector<HTMLElement>('.kui-editor-frame')!;
+    expect(frame.dataset.sourceFont).toBe('monospace');
+    expect(
+      frame.style.getPropertyValue('--_kui-editor-frame-source-font-size'),
+    ).toBe('var(--reading-size, 0.8125rem)');
   });
 
   it('keeps preview content and expanded dimensions in the same frame', () => {
