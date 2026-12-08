@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForScrollSettled } from './scroll-settle.js';
+
 // Scroll columns keep their minimum width and the track scrolls sideways;
 // paged columns fill the visible width minus the peek and snap to starts.
 test('ColumnTrack scrolls min-width columns and snaps paged columns', async ({
@@ -93,20 +95,20 @@ test('ColumnTrack opens at its end or on a named column', async ({ page }) => {
   await timeline.hover();
   await page.mouse.wheel(-300, 0);
   await expect.poll(atEnd).toBe(false);
-  // Let the wheel scroll settle (WebKit animates it) before reading it.
+  // Sample a moving column across consecutive frames. WebKit can pause
+  // between wheel frames, leaving two isolated offset reads equal mid-scroll.
+  const column = timeline.locator('[data-column-id="working"]');
+  await waitForScrollSettled(column);
   const scrollLeft = () => timeline.evaluate((track) => track.scrollLeft);
-  let held = await scrollLeft();
-  await expect
-    .poll(async () => {
-      const previous = held;
-      held = await scrollLeft();
-      return held === previous;
-    })
-    .toBe(true);
+  const trackWidth = () => timeline.evaluate((track) => track.clientWidth);
+  const held = await scrollLeft();
+  const previousWidth = await trackWidth();
   // Narrower, so the scroll range only grows and nothing clamps the
   // person's position: the track stays where they left it.
   await page.setViewportSize({ width: 600, height: 1000 });
-  await expect.poll(scrollLeft).toBeCloseTo(held, 0);
+  await expect.poll(trackWidth).toBeLessThan(previousWidth);
+  await waitForScrollSettled(column);
+  expect(await scrollLeft()).toBeCloseTo(held, 0);
   await expect.poll(atEnd).toBe(false);
 
   const paged = page.getByRole('region', {
