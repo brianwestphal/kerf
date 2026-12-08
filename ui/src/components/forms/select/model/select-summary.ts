@@ -15,3 +15,17 @@ export function summarizeSelection(
     return labels.join(', ');
   }
 }
+
+/** Append the selected choice names when they add detail or the trigger hides its value. */
+export function selectionName(
+  base: string | undefined,
+  chosen: readonly { label: string; ariaLabel?: string }[],
+  iconOnly: boolean,
+): string | undefined {
+  if (!iconOnly && !chosen.some(({ ariaLabel }) => ariaLabel)) return base;
+  const summary = summarizeSelection(
+    chosen.map(({ label, ariaLabel }) => ariaLabel ?? label),
+  );
+  if (!summary) return base;
+  return base ? `${base}: ${summary}` : summary;
+}

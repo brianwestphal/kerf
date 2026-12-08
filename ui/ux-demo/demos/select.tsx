@@ -76,7 +76,8 @@ const notificationProjects = [
   { value: 'design', label: 'Design Workspace', icon: Folder, badge: 0 },
   {
     value: 'release',
-    label: 'Release, Pending Notifications',
+    label: 'Release',
+    ariaLabel: 'Release, 2 pending notifications',
     icon: CircleAlert,
     iconName: 'circle-alert',
     color: uiColor('danger-on-quiet'),
@@ -86,7 +87,9 @@ const notificationProjects = [
   },
   {
     value: 'infrastructure',
-    label: 'Cross-Project Infrastructure and Deployment, Pending Notifications',
+    label: 'Cross-Project Infrastructure and Deployment',
+    ariaLabel:
+      'Cross-Project Infrastructure and Deployment, 152 pending notifications',
     icon: Folder,
     badge: 152,
     badgeTone: 'warning',

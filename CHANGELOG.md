@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Accessible names for Select choices (KF-X08PSR).** Set `ariaLabel` to announce a badge’s meaning in the listbox and closed trigger while keeping the visible choice label compact.
+
 - **EditorFrame source typography (KF-9148WW).** Choose a monospace source font and a reading-scale size. The native textarea uses a 16px minimum on coarse pointers.
 
 - **Embedded EditorFrame sizing (KF-ZB1A6S).** Source textareas can grow with their draft, restore an app-supplied height, and show a native resize grip on fine pointers.

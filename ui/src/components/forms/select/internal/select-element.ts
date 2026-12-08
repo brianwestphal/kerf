@@ -1,6 +1,6 @@
 import { realmOf } from '../../../../shared/dom/realm.js';
 import { itemLabel } from '../../../../shared/dom/typeahead.js';
-import { summarizeSelection } from '../model/select-summary.js';
+import { selectionName, summarizeSelection } from '../model/select-summary.js';
 
 const OPTION = '.kui-select__option';
 
@@ -31,7 +31,7 @@ export function chosenOptions(root: Element): HTMLElement[] {
 /**
  * Bring the closed trigger in line with the options' selection: the value
  * text (a single choice's label, a multiple Select's summary), a single
- * choice's icon, and an icon-only multiple trigger's name. A custom selected
+ * choice's icon, and the trigger's accessible name. A custom selected
  * rendering and a count badge are the application's to re-render.
  */
 export function renderSelection(root: Element): void {
@@ -51,12 +51,19 @@ export function renderSelection(root: Element): void {
     : chosen[0]
       ? optionLabel(chosen[0])
       : '';
-  if (multiple && iconOnly) {
-    const base = root
-      .querySelector('.kui-select__listbox')!
-      .getAttribute('aria-label')!;
-    trigger.setAttribute('aria-label', summary ? `${base}: ${summary}` : base);
-  }
+  const base = root
+    .querySelector('.kui-select__listbox')!
+    .getAttribute('aria-label');
+  const name = selectionName(
+    base ?? undefined,
+    chosen.map((option) => ({
+      label: optionLabel(option),
+      ariaLabel: option.getAttribute('aria-label') || undefined,
+    })),
+    multiple && iconOnly,
+  );
+  if (name === undefined) trigger.removeAttribute('aria-label');
+  else trigger.setAttribute('aria-label', name);
   if (root.classList.contains('kui-select--custom-selected')) return;
   if (text) {
     valueText.textContent = text;

@@ -89,8 +89,12 @@ ordinary `input` and `change` events only when the value changes. Their labels
 come from the application so they can be localized.
 
 Give a `SelectChoice` a `badge` to show a trailing count, short text, or dot
-in the listbox. The badge is hidden from assistive technology, so include
-its meaning in the choice's `label`. A badge can carry a decorative
+in the listbox. The badge is hidden from assistive technology. Use
+`ariaLabel` to include both the visible choice name and the badge meaning,
+such as `label: 'Release'` with `ariaLabel: 'Release, 2 pending notifications'`.
+The option uses this accessible name, and the closed trigger announces it
+after the field name while that choice is selected. The visible label still
+drives typeahead and the displayed value. A badge can carry a decorative
 `badgeIcon` alongside an independent leading choice icon. Long labels
 ellipsize before a visible badge. Use `renderSelected` for custom closed
 trigger content.

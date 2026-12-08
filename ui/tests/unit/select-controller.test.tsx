@@ -199,6 +199,82 @@ it('formats option badges, keeps the leading icon, and leaves the closed value u
   expect(trigger.querySelector('[data-component="badge"]')).toBeNull();
 });
 
+it('announces the selected accessible name with a custom trigger and restores it on reset', () => {
+  const { option, root, trigger } = setup({
+    value: 'release',
+    renderSelected: () => <span>Custom project display</span>,
+    choices: [
+      {
+        value: 'release',
+        label: 'Release',
+        ariaLabel: ' Release, 2 pending notifications ',
+        badge: 2,
+      },
+      { value: 'design', label: 'Design', ariaLabel: ' ' },
+    ],
+  });
+
+  expect(option('Release').getAttribute('aria-label')).toBe(
+    'Release, 2 pending notifications',
+  );
+  expect(option('Design').hasAttribute('aria-label')).toBe(false);
+  expect(trigger.getAttribute('aria-label')).toBe(
+    'Speed: Release, 2 pending notifications',
+  );
+  expect(trigger.textContent).toContain('Custom project display');
+  root.value = 'design';
+  expect(trigger.getAttribute('aria-label')).toBe('Speed');
+  root.formResetCallback();
+  expect(trigger.getAttribute('aria-label')).toBe(
+    'Speed: Release, 2 pending notifications',
+  );
+  root.value = '';
+  expect(trigger.getAttribute('aria-label')).toBe('Speed');
+});
+
+it('uses the choice name alone when the visible field label is empty', () => {
+  const { root, trigger } = setup({
+    label: '',
+    value: 'release',
+    choices: [
+      {
+        value: 'release',
+        label: 'Release',
+        ariaLabel: 'Release, 2 pending notifications',
+      },
+    ],
+  });
+
+  expect(trigger.getAttribute('aria-label')).toBe(
+    'Release, 2 pending notifications',
+  );
+  root.value = '';
+  expect(trigger.hasAttribute('aria-label')).toBe(false);
+});
+
+it('uses a mixture of accessible and visible names in a selected summary', () => {
+  const { root, trigger } = setup({
+    multiple: true,
+    value: ['design', 'release'],
+    choices: [
+      { value: 'design', label: 'Design' },
+      {
+        value: 'release',
+        label: 'Release',
+        ariaLabel: 'Release with 2 notifications',
+      },
+    ],
+  });
+
+  expect(trigger.getAttribute('aria-label')).toBe(
+    'Speed: Design, Release with 2 notifications',
+  );
+  expect(trigger.textContent).toBe('Design, Release');
+  root.value = ['design'];
+  expect(trigger.getAttribute('aria-label')).toBe('Speed');
+  expect(trigger.textContent).toBe('Design');
+});
+
 describe('Select register: the kui-select element', () => {
   it('links validation descriptions independently for repeated field names and refreshes them after a morph', async () => {
     const first = setup({ hint: 'A short hint.', error: 'Choose a value.' });

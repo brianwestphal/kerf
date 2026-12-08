@@ -14,6 +14,10 @@ test('project option badges keep their counts, checks, and leading icons in a na
     const select = page.locator('kui-select[name="notification-project"]');
     const trigger = select.getByRole('combobox', { name: 'Choose Project' });
     const popup = select.locator('.kui-select__popup');
+    await expect(trigger).toHaveAccessibleName(
+      'Choose Project: Release, 2 pending notifications',
+    );
+    await expect(trigger.locator('.kui-select__value')).toHaveText('Release');
     await select.evaluate((element) =>
       element.scrollIntoView({ block: 'center', inline: 'nearest' }),
     );
@@ -24,12 +28,12 @@ test('project option badges keep their counts, checks, and leading icons in a na
       await trigger.press('ArrowDown');
       const zero = popup.getByRole('option', { name: 'Design Workspace' });
       const pending = popup.getByRole('option', {
-        name: 'Release, Pending Notifications',
+        name: 'Release, 2 pending notifications',
         exact: true,
         selected: true,
       });
       const overflow = popup.getByRole('option', {
-        name: 'Cross-Project Infrastructure and Deployment, Pending Notifications',
+        name: 'Cross-Project Infrastructure and Deployment, 152 pending notifications',
         exact: true,
       });
       const pendingBadge = pending.locator('.kui-select__option-badge');
@@ -42,6 +46,9 @@ test('project option badges keep their counts, checks, and leading icons in a na
       await expect(
         pendingBadge.locator('[data-lucide="select-choice-badge"]'),
       ).toBeVisible();
+      await expect(pending.locator('.kui-select__option-label')).toHaveText(
+        'Release',
+      );
       await expect(pendingBadge).toHaveText('2');
       await expect(overflowBadge).toHaveText('99+');
       const geometry = await overflow.evaluate((option, direction) => {
@@ -76,15 +83,25 @@ test('project option badges keep their counts, checks, and leading icons in a na
       if (browserName === 'chromium' && direction === 'ltr')
         await popup.screenshot({
           path: info.outputPath(
-            `kf-cvw76r-option-badges-${width}-${scheme}.png`,
+            `kf-x08psr-project-options-${width}-${scheme}.png`,
           ),
           animations: 'disabled',
         });
       if (direction === 'rtl') {
         await overflowBadge.click();
         await expect(select).toHaveJSProperty('value', 'infrastructure');
+        await expect(trigger).toHaveAccessibleName(
+          'Choose Project: Cross-Project Infrastructure and Deployment, 152 pending notifications',
+        );
         await expect(trigger.locator('[data-component="badge"]')).toHaveCount(
           0,
+        );
+        await trigger.press('ArrowDown');
+        await page.keyboard.press('d');
+        await page.keyboard.press('Enter');
+        await expect(trigger).toHaveAccessibleName('Choose Project');
+        await expect(trigger.locator('.kui-select__value')).toHaveText(
+          'Design Workspace',
         );
       } else {
         await page.keyboard.press('Escape');

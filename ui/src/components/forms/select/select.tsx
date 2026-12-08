@@ -25,7 +25,7 @@ import {
   LucideIcon,
   type LucideNode,
 } from '../../media/lucide-icon/lucide-icon.js';
-import { summarizeSelection } from './model/select-summary.js';
+import { selectionName, summarizeSelection } from './model/select-summary.js';
 
 declare module 'kerfjs/jsx-runtime' {
   // Module augmentation requires the namespace form expected by the JSX runtime.
@@ -49,6 +49,8 @@ declare module 'kerfjs/jsx-runtime' {
 export interface SelectChoice<Value extends string = string> {
   value: Value;
   label: string;
+  /** Accessible option name, including the visible label and any badge meaning. */
+  ariaLabel?: string;
   icon?: LucideNode;
   iconName?: string;
   /**
@@ -59,7 +61,7 @@ export interface SelectChoice<Value extends string = string> {
    * type-check.
    */
   color?: CssForegroundColor;
-  /** Trailing visual count, short text, or dot. Describe its meaning in `label`. */
+  /** Trailing visual count, short text, or dot. Describe its meaning in `ariaLabel` or `label`. */
   badge?: BadgeValue;
   /** The badge's tone. Defaults to `danger`. */
   badgeTone?: SemanticTone;
@@ -317,7 +319,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
   // A multiple icon-only trigger shows a fixed icon naming the menu's
   // purpose instead of a selected choice's icon.
   const iconTrigger =
-    props.multiple && props.selectedPresentation === 'icon-only';
+    props.multiple === true && props.selectedPresentation === 'icon-only';
   const accessibleName = label || ariaLabel;
   const style =
     [
@@ -412,13 +414,20 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
     (choice) => !choice.disabled && values.includes(choice.value),
   );
   const selected = multiple ? undefined : enabledChosen[0];
-  // A multiple Select summarizes its chosen labels, in choice order; an
-  // icon-only trigger (whose value text is hidden) ends its name with them.
+  // The visible selection and its accessible name can use different labels.
   const summary = multiple
     ? summarizeSelection(enabledChosen.map((choice) => choice.label))
     : '';
-  const triggerName =
-    iconTrigger && summary ? `${accessibleName}: ${summary}` : accessibleName;
+  const triggerName = selectionName(
+    accessibleName,
+    (multiple ? enabledChosen : enabledChosen.slice(0, 1)).map(
+      ({ label, ariaLabel }) => ({
+        label,
+        ariaLabel: ariaLabel?.trim() || undefined,
+      }),
+    ),
+    iconTrigger,
+  );
   const valueText = multiple
     ? iconTrigger
       ? ''
@@ -437,6 +446,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
           tabindex={-1}
           data-value={choice.value}
           data-default-selected={chosen ? '' : undefined}
+          aria-label={choice.ariaLabel?.trim() || undefined}
           aria-selected={String(chosen)}
           aria-disabled={choice.disabled ? 'true' : undefined}
           title={choice.disabled ? choice.disabledReason : undefined}

@@ -4498,6 +4498,8 @@ declare module 'kerfjs/jsx-runtime' {
 interface SelectChoice<Value extends string = string> {
     value: Value;
     label: string;
+    /** Accessible option name, including the visible label and any badge meaning. */
+    ariaLabel?: string;
     icon?: LucideNode;
     iconName?: string;
     /**
@@ -4508,7 +4510,7 @@ interface SelectChoice<Value extends string = string> {
      * type-check.
      */
     color?: CssForegroundColor;
-    /** Trailing visual count, short text, or dot. Describe its meaning in `label`. */
+    /** Trailing visual count, short text, or dot. Describe its meaning in `ariaLabel` or `label`. */
     badge?: BadgeValue;
     /** The badge's tone. Defaults to `danger`. */
     badgeTone?: SemanticTone;
