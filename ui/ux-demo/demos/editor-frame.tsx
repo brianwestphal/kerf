@@ -48,13 +48,14 @@ export function EditorFrameDemo() {
       </CatalogExample>
       <CatalogExample
         label="Embedded Source"
-        note="The host owns the frame; an autosizing native field grows with its draft. Flush removes the text inset."
+        note="The field grows with its draft. A fine pointer can also drag the native resize grip."
       >
         <EditorFrame
           mode="source"
           appearance="embedded"
           inset="none"
           sourceAutosize
+          sourceResize="fine-pointer"
           label="Embedded Markdown Editor"
         >
           <textarea
@@ -74,7 +75,9 @@ export function EditorFrameDemo() {
         <EditorFrame
           mode="source"
           appearance="embedded"
+          sourceAutosize
           sourceHeight={rem(10)}
+          sourceResize="fine-pointer"
           label="Restored Markdown Editor"
         >
           <textarea

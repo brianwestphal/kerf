@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Embedded EditorFrame sizing (KF-ZB1A6S).** Source textareas can grow with their draft, restore an app-supplied height, and show a native resize grip on fine pointers.
+
 - **Select option badges (KF-CVW76R).** A choice can show a trailing count, short text, or dot, with an optional decorative icon inside a text badge. The leading choice icon and selection check keep their own space.
 
 - **Reorder pending tabs (KF-0X86ZV).** Pass `draggable` to let users reorder a named tab with the pointer or keyboard while it opens. Its close control stays unavailable until it loads.

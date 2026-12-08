@@ -111,7 +111,36 @@
 @supports not (field-sizing: content) {
   .kui-editor-frame[data-appearance="embedded"]:not(
       [data-expanded="true"]
-    )[data-mode="source"][data-source-autosize="true"]
+    )[data-mode="source"][data-source-autosize="true"]:not([data-source-resize])
+    > .kui-editor-frame__surface
+    > textarea {
+    resize: vertical;
+  }
+}
+
+.kui-editor-frame[data-appearance="embedded"]:not(
+    [data-expanded="true"]
+  )[data-mode="source"]:is(
+    [data-source-resize="none"],
+    [data-source-resize="fine-pointer"]
+  )
+  > .kui-editor-frame__surface
+  > textarea {
+  resize: none;
+}
+
+.kui-editor-frame[data-appearance="embedded"]:not(
+    [data-expanded="true"]
+  )[data-mode="source"][data-source-resize="vertical"]
+  > .kui-editor-frame__surface
+  > textarea {
+  resize: vertical;
+}
+
+@media (pointer: fine) {
+  .kui-editor-frame[data-appearance="embedded"]:not(
+      [data-expanded="true"]
+    )[data-mode="source"][data-source-resize="fine-pointer"]
     > .kui-editor-frame__surface
     > textarea {
     resize: vertical;

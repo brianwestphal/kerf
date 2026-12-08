@@ -30,8 +30,16 @@ introduced.
 
 Set `appearance="embedded"` when a host already owns the frame. The border,
 radius, fill, and fixed height then drop away. The embedded source can use
-`sourceHeight` for a restored native textarea height or `sourceAutosize` to
-grow with its content; the application still owns persistence and value updates.
+`sourceAutosize` to grow with its content. A supplied `sourceHeight` takes
+precedence and restores fixed sizing. The application owns persistence and value
+updates.
+
+Use `sourceResize="fine-pointer"` to show the native vertical grip only when
+the primary pointer is fine. This policy works with both automatic and restored
+heights. `"vertical"` always allows vertical resize, and `"none"` hides the
+grip. When the policy is omitted, fixed sizing shows the grip and content sizing
+hides it in browsers with native `field-sizing` support. Browsers without that
+support use the textarea's native rows and retain the default grip.
 Set `inset="none"` when the host already provides the text inset. These modes
 preserve the native textarea's selection, input events, and form behavior.
 

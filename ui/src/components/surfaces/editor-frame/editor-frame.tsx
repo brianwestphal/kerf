@@ -12,6 +12,7 @@ function styleValue(value: CssLength, prop: string): string {
 
 export type EditorFrameMode = 'source' | 'preview';
 export type EditorFrameAppearance = 'framed' | 'embedded';
+export type EditorFrameSourceResize = 'none' | 'vertical' | 'fine-pointer';
 export type EditorFrameInset =
   | 'none'
   | 'comfortable'
@@ -38,6 +39,8 @@ export interface EditorFrameProps {
   sourceHeight?: CssLength;
   /** Let an embedded native textarea grow with its content. */
   sourceAutosize?: boolean;
+  /** Native grip policy for embedded source. Omit to use the sizing mode's default. */
+  sourceResize?: EditorFrameSourceResize;
   /** Name a distinct editor region for assistive technology. */
   label?: string;
   /** App-owned root identity for delegation or a stable morph key. */
@@ -61,6 +64,7 @@ export function EditorFrame({
   maxWidth,
   sourceHeight,
   sourceAutosize = false,
+  sourceResize,
   label,
   rootAttributes = {},
   slot,
@@ -89,7 +93,10 @@ export function EditorFrame({
         inset === 'padded' ? 'comfortable' : inset === 'flush' ? 'none' : inset
       }
       data-expanded={String(expanded)}
-      data-source-autosize={String(sourceAutosize)}
+      data-source-autosize={String(
+        sourceAutosize && sourceHeight === undefined,
+      )}
+      data-source-resize={sourceResize}
       role={label ? 'region' : undefined}
       aria-label={label}
       style={style || undefined}

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 test('EditorFrame keeps one scroll owner below a fixed toolbar in source and preview modes', async ({
   page,
@@ -159,4 +159,111 @@ test('EditorFrame keeps one scroll owner below a fixed toolbar in source and pre
   expect(expanded?.y).toBeCloseTo(32, 0);
   expect(expanded?.width).toBeCloseTo(1036, 0);
   expect(expanded?.height).toBeCloseTo(736, 0);
+});
+
+async function openEmbeddedSources(page: Page) {
+  await page.goto('/?component=editor-frame');
+  return {
+    automatic: page.getByRole('textbox', { name: 'Embedded Markdown Source' }),
+    restored: page.getByRole('textbox', { name: 'Restored Markdown Source' }),
+  };
+}
+
+const longDraft = Array.from(
+  { length: 14 },
+  (_, i) => `Draft line ${i + 1}.`,
+).join('\n');
+
+test('embedded source grows on desktop and a restored height stays fixed', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1100, height: 880 });
+  const { automatic, restored } = await openEmbeddedSources(page);
+  await expect(automatic).toHaveCSS('resize', 'vertical');
+  await expect(restored).toHaveCSS('resize', 'vertical');
+  const nativeSizing = await page.evaluate(() =>
+    CSS.supports('field-sizing: content'),
+  );
+  await restored.fill(longDraft);
+  await expect(restored).toHaveCSS('height', '160px');
+  expect(
+    await restored.evaluate(
+      (node: HTMLTextAreaElement) => node.scrollHeight > node.clientHeight,
+    ),
+  ).toBe(true);
+
+  if (nativeSizing) {
+    await expect(automatic).toHaveCSS('field-sizing', 'content');
+    await expect(restored).toHaveCSS('field-sizing', 'fixed');
+    const initial = (await automatic.boundingBox())!.height;
+    await automatic.fill(longDraft);
+    expect((await automatic.boundingBox())!.height).toBeGreaterThan(
+      initial + 100,
+    );
+    await automatic.fill('A shorter draft.');
+    expect((await automatic.boundingBox())!.height).toBeLessThanOrEqual(
+      initial,
+    );
+  }
+
+  if (browserName === 'chromium') {
+    await automatic.fill(
+      'Recovered project notes\nCheck the deployment status.\nShare the remaining follow-ups.',
+    );
+    await automatic
+      .locator('..')
+      .locator('..')
+      .screenshot({
+        path: testInfo.outputPath('editor-frame-fine-pointer-1100.png'),
+      });
+    const grip = (await automatic.boundingBox())!;
+    await page.mouse.move(grip.x + grip.width - 4, grip.y + grip.height - 4);
+    await page.mouse.down();
+    await page.mouse.move(grip.x + grip.width - 4, grip.y + grip.height + 44, {
+      steps: 6,
+    });
+    await page.mouse.up();
+    expect((await automatic.boundingBox())!.height).toBeGreaterThan(
+      grip.height + 30,
+    );
+  }
+});
+
+test.describe('embedded source with a coarse pointer', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('grows without a grip and keeps any restored height', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    const { automatic, restored } = await openEmbeddedSources(page);
+    expect(
+      await page.evaluate(() => matchMedia('(pointer: coarse)').matches),
+    ).toBe(true);
+    await expect(automatic).toHaveCSS('resize', 'none');
+    await expect(restored).toHaveCSS('resize', 'none');
+    await restored.fill(longDraft);
+    await expect(restored).toHaveCSS('height', '160px');
+
+    if (await page.evaluate(() => CSS.supports('field-sizing: content'))) {
+      const initial = (await automatic.boundingBox())!.height;
+      await automatic.fill(longDraft);
+      expect((await automatic.boundingBox())!.height).toBeGreaterThan(
+        initial + 100,
+      );
+    }
+
+    if (browserName === 'chromium') {
+      await automatic.fill(
+        'Recovered project notes\nCheck the deployment status.\nShare the remaining follow-ups.',
+      );
+      await automatic
+        .locator('..')
+        .locator('..')
+        .screenshot({
+          path: testInfo.outputPath('editor-frame-coarse-pointer-390.png'),
+        });
+    }
+  });
 });

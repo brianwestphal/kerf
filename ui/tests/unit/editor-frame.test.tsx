@@ -48,6 +48,7 @@ describe('EditorFrame', () => {
         inset: 'flush',
         sourceHeight: rem(12),
         sourceAutosize: true,
+        sourceResize: 'fine-pointer',
         children: source,
       }),
     );
@@ -55,7 +56,8 @@ describe('EditorFrame', () => {
     expect(frame.querySelector('.kui-editor-frame__toolbar')).toBeNull();
     expect(frame.dataset.appearance).toBe('embedded');
     expect(frame.dataset.inset).toBe('none');
-    expect(frame.dataset.sourceAutosize).toBe('true');
+    expect(frame.dataset.sourceAutosize).toBe('false');
+    expect(frame.dataset.sourceResize).toBe('fine-pointer');
     expect(frame.getAttribute('style')).toBe(
       '--_kui-editor-frame-source-height:12rem',
     );
