@@ -26,7 +26,9 @@ export interface WireListReorderOptions {
 }
 
 const ROW =
-  '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"], [data-component="framed-list-row"]';
+  '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"], [data-component="framed-list-row"], [data-component="content-item"][data-interactive="true"]';
+const ROOT_SOURCE =
+  '[data-component="framed-list-row"], [data-component="content-item"]';
 const LIST = '[data-component="list"]';
 const FRAMED_LIST = '[data-component="framed-list"]';
 const DRAG_TYPE = 'application/x-kerf-list-items';
@@ -85,6 +87,11 @@ function rowsIn(scope: HTMLElement): HTMLElement[] {
 }
 
 function selected(row: HTMLElement): boolean {
+  if (row.dataset.component === 'content-item')
+    return (
+      row.getAttribute('aria-selected') === 'true' ||
+      row.getAttribute('aria-pressed') === 'true'
+    );
   if (row.dataset.component === 'list-action-row')
     return row.dataset.selected === 'true' || row.dataset.pressed === 'true';
   return (
@@ -112,7 +119,8 @@ function focusTarget(row: HTMLElement): HTMLElement {
 
 /**
  * Wire native drag-and-drop and Alt+Shift+ArrowUp/ArrowDown reordering for
- * draggable `ListItem`, `ListItemLink`, `ListActionRow`, and `FramedListRow` rows below `root`.
+ * draggable `ListItem`, `ListItemLink`, `ListActionRow`, `FramedListRow`, and
+ * interactive `ContentItem` rows below `root`.
  * Rows reorder within their `List`, `FramedList`, or parent element and are identified by
  * `itemId`. Dragging a selected or pressed row moves every selected row of
  * its list. While a pointer drag is in progress the wiring paints the same
@@ -188,8 +196,7 @@ export function wireListReorder(
     const row = rowOf(event.target);
     const scope = row && scopeOf(row);
     if (!row || !scope || !reorderable(row)) return;
-    if (row.dataset.component === 'framed-list-row' && event.target !== row)
-      return;
+    if (row.matches(ROOT_SOURCE) && event.target !== row) return;
     const sources = sourcesFor(row, rowsIn(scope));
     const sourceIds = sources.map((source) => source.dataset.itemId!);
     dragged = { scope, sourceIds };
@@ -244,6 +251,7 @@ export function wireListReorder(
   const onKeyDown = (event: Event) => {
     const keyboardEvent = event as KeyboardEvent;
     if (
+      keyboardEvent.defaultPrevented ||
       !keyboardEvent.altKey ||
       !keyboardEvent.shiftKey ||
       keyboardEvent.ctrlKey ||
@@ -254,8 +262,7 @@ export function wireListReorder(
     const row = rowOf(event.target);
     const scope = row && scopeOf(row);
     if (!row || !scope || !reorderable(row)) return;
-    if (row.dataset.component === 'framed-list-row' && event.target !== row)
-      return;
+    if (row.matches(ROOT_SOURCE) && event.target !== row) return;
     const rows = rowsIn(scope);
     const sources = sourcesFor(row, rows);
     const up = keyboardEvent.key === 'ArrowUp';

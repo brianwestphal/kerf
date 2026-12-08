@@ -580,6 +580,18 @@ handler with `isContentItemActivation(event, card)` from
 have no separate action, including a `PopupMenu` trigger.
 `wireContentItems` moves focus among enabled rows with Up/Down and Home/End
 when a row has focus; arrows from nested controls retain their native behavior.
+
+Use `draggable`, a stable `itemId`, and `wireListReorder(root, { onReorder })`
+to reorder interactive cards in a `List`. Give the list a `data-list-id` through
+`rootAttributes` when the callback routes changes for more than one list. The
+app applies `onReorder` to its ordered state, for example with `reorderListItems`.
+When a card is selected, moving it also moves the other selected draggable
+cards in the list. Alt+Shift+ArrowUp/ArrowDown moves from the card itself and
+returns focus after rendering. Nested controls keep their actions and keys.
+`dragging` and `dropPosition` expose the same dimming and insertion line that the
+wiring applies during native dragging. Disabled cards are neither drag sources
+nor drop targets.
+
 An interactive card is a Tab stop, and `disabled` removes its action and Tab
 stop while exposing `aria-disabled`. Hover uses the normal neutral fill so it
 remains visible on a lowered surface; hover, pressed, focus, and selected paints

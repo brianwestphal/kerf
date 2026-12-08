@@ -218,3 +218,38 @@
   opacity: 0.58;
   cursor: not-allowed;
 }
+
+/* Keep insertion lines inside the card's side insets and clear of its corners. */
+.kui-content-item[data-dragging="true"] {
+  opacity: 0.55;
+}
+
+.kui-content-item[data-drop-position] {
+  position: relative;
+}
+
+.kui-content-item[data-drop-position]::after {
+  position: absolute;
+  z-index: 1;
+  inset-inline: var(--kui-layout-item-padding, remify(8px));
+  height: 2px;
+  border-radius: var(--kui-radius-pill);
+  background: var(--kui-color-brand-border-loud);
+  content: "";
+  pointer-events: none;
+}
+
+.kui-content-item[data-drop-position="before"]::after {
+  inset-block-start: 0;
+}
+
+.kui-content-item[data-drop-position="after"]::after {
+  inset-block-end: 0;
+}
+
+@media (forced-colors: active) {
+  .kui-content-item[data-drop-position]::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

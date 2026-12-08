@@ -153,7 +153,7 @@ export const cornerCountView = signal<
   'list' | 'workers' | 'notifications' | 'settings'
 >('list');
 
-/** A row in the drag-to-reorder ListItem and ListActionRow demos. */
+/** An item in the drag-to-reorder list demos. */
 export interface DemoReorderRow {
   id: string;
   label: string;
@@ -174,6 +174,13 @@ export const reorderRules = signal<DemoReorderRow[]>([
   { id: 'notify', label: 'Notify the owner' },
   { id: 'archive', label: 'Archive completed tasks' },
 ]);
+export const reorderMilestones = signal<DemoReorderRow[]>([
+  { id: 'release', label: 'Release Candidate' },
+  { id: 'review', label: 'Accessibility Review' },
+  { id: 'docs', label: 'Documentation' },
+  { id: 'freeze', label: 'API Freeze' },
+]);
+export const milestoneSelections = signal<string[]>([]);
 /** Item ids pressed in the reorder demos; dragging a pressed row moves them all. */
 export const reorderSelection = signal<readonly string[]>([]);
 

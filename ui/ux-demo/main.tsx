@@ -247,12 +247,14 @@ import {
   menuActionCurrent,
   menuActionPressed,
   menuToolsOpen,
+  milestoneSelections,
   popupSortChoice,
   radioDensity,
   radioTheme,
   regionSize,
   reorderCommands,
   reorderFiles,
+  reorderMilestones,
   reorderRules,
   reorderSelection,
   reportTabActive,
@@ -1476,6 +1478,9 @@ const stopActions = delegateActions(app, 'click', {
   [REVEAL_TEXT_FIELD_DEMO_ACTION]: () => {
     textFieldPasswordShown.value = !textFieldPasswordShown.value;
   },
+  'log-open-milestone': () => {
+    actionLog.value = 'Milestone opened';
+  },
   'log-card-primary': () => {
     actionLog.value = 'Quotation opened';
   },
@@ -1527,6 +1532,15 @@ const stopActions = delegateActions(app, 'click', {
       contentCardSelections.value,
     );
     actionLog.value = `Selected ${contentCardSelections.value.length} demand lines`;
+  },
+  'select-milestone-card': (event, element) => {
+    if (!isContentItemActivation(event, element as HTMLElement)) return;
+    milestoneSelections.value = selectCard(
+      event,
+      element as HTMLElement,
+      milestoneSelections.value,
+    );
+    actionLog.value = `Selected ${milestoneSelections.value.length} milestones`;
   },
   'select-conversation-message': (event, element) => {
     if (!isContentItemActivation(event, element as HTMLElement)) return;
@@ -2708,7 +2722,9 @@ const stopListReorder = wireListReorder(app, {
           ? reorderFiles
           : listId === 'demo-reorder-rules'
             ? reorderRules
-            : undefined;
+            : listId === 'demo-reorder-milestones'
+              ? reorderMilestones
+              : undefined;
     if (!rows) return;
     rows.value = reorderListItems(
       rows.value,

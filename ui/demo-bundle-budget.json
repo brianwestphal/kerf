@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 481700,
+  "totalJavaScriptGzip": 482200,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 481635,
+  "measuredTotalJavaScriptGzip": 482154,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8371,6 +8371,22 @@
         "measuredTotalJavaScriptGzip": 481635,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 481700
+      }
+    },
+    {
+      "at": "2026-12-08T07:04:07.027Z",
+      "reason": "Verify rich ContentItem card reordering in the UX demo",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 481635,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 481700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 482154,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 482200
       }
     }
   ]

@@ -1,3 +1,4 @@
+import { Badge } from '@kerfjs/ui/badge';
 import { Button } from '@kerfjs/ui/button';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
 import type { ContentItemAppearance } from '@kerfjs/ui/content-item';
@@ -7,6 +8,7 @@ import { Grid } from '@kerfjs/ui/grid';
 import { List } from '@kerfjs/ui/list';
 import { Pane } from '@kerfjs/ui/pane';
 import { PopupMenu } from '@kerfjs/ui/popup-menu';
+import { ProgressBar } from '@kerfjs/ui/progress-bar';
 import { Row } from '@kerfjs/ui/row';
 import { Text } from '@kerfjs/ui/text';
 
@@ -20,6 +22,8 @@ import {
   contentCardSelected,
   contentCardSelections,
   conversationSelections,
+  milestoneSelections,
+  reorderMilestones,
 } from './state.js';
 
 const appearances = [
@@ -32,6 +36,13 @@ const appearances = [
   'warning',
   'danger',
 ] as const satisfies readonly ContentItemAppearance[];
+
+const milestoneProgress: Readonly<Record<string, number>> = {
+  release: 0.62,
+  review: 0.41,
+  docs: 0.24,
+  freeze: 1,
+};
 
 function itemCopy(title: string, detail: string) {
   return (
@@ -376,6 +387,64 @@ export function ContentItemDemo() {
               </Row>
             </ContentItem>
           ))}
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Reorderable Milestone Cards"
+        note="Drag a card or focus it and press Alt+Shift+Up or Down. Selected cards move together, and nested actions stay independent."
+        align="none"
+        viewport={{ width: 'medium', frame: 'solid', surface: 'default' }}
+      >
+        <List
+          rootAttributes={{ 'data-list-id': 'demo-reorder-milestones' }}
+          selectionMode="multiple"
+          ariaLabel="Milestones"
+          gap="xs"
+        >
+          {reorderMilestones.value.map(({ id, label }) => {
+            const locked = id === 'freeze';
+            return (
+              <ContentItem
+                interactive
+                action="select-milestone-card"
+                itemId={id}
+                selectionMode="multiple"
+                selected={milestoneSelections.value.includes(id)}
+                ariaLabel={label}
+                appearance="surface"
+                draggable
+                disabled={locked}
+                rootAttributes={{ 'data-key': id }}
+              >
+                <List gap="xs">
+                  <Row vAlign="middle" gap="xs" wrap>
+                    <Text variant="span" weight="strong">
+                      {label}
+                    </Text>
+                    <Badge tone={locked ? 'success' : 'info'}>
+                      {locked ? 'Complete' : 'In Progress'}
+                    </Badge>
+                  </Row>
+                  <ProgressBar
+                    ariaLabel={`${label} progress`}
+                    size="compact"
+                    value={milestoneProgress[id]!}
+                  />
+                  {!locked && (
+                    <Row>
+                      <Button
+                        size="compact"
+                        emphasis="link"
+                        action="log-open-milestone"
+                      >
+                        Open Milestone
+                      </Button>
+                    </Row>
+                  )}
+                </List>
+              </ContentItem>
+            );
+          })}
         </List>
       </CatalogExample>
       <CatalogExample

@@ -35,11 +35,12 @@ Render one self-contained .kui-content child that owns its 8px inline margin, re
 - JavaScript: `@kerfjs/ui/selection` — exports `applySelection`, `selectionGesture`, `isApplePlatform`.
 - CSS: the browser build of `@kerfjs/ui/content-item` pulls its CSS automatically; import `@kerfjs/ui/content-item.css` manually only without the `browser` export condition.
 - Wiring: `wireContentItems` from `@kerfjs/ui/wire-content-items` (optional).
+- Wiring: `wireListReorder` from `@kerfjs/ui/wire-list-reorder` (optional).
 - Declared side effects: browser-condition-css.
 
 ## Props
 
-Exact prop names and types: [`@kerfjs/ui/content-item`](../public-api-signatures-v1.md#kerfjsuicontent-item), [`@kerfjs/ui/selection`](../public-api-signatures-v1.md#kerfjsuiselection) in `public-api-signatures-v1.md`. Do not infer props from examples.
+Exact prop names and types: [`@kerfjs/ui/content-item`](../public-api-signatures-v1.md#kerfjsuicontent-item), [`@kerfjs/ui/selection`](../public-api-signatures-v1.md#kerfjsuiselection), [`@kerfjs/ui/wire-list-reorder`](../public-api-signatures-v1.md#kerfjsuiwire-list-reorder) in `public-api-signatures-v1.md`. Do not infer props from examples.
 
 **Variants (configure, do not restyle):**
 
@@ -53,6 +54,7 @@ Exact prop names and types: [`@kerfjs/ui/content-item`](../public-api-signatures
 - chat bubble at the start or end of the row (bubble), fit to its content up to 80%
 - named focus-target region
 - multi-select rich grid row
+- interactive draggable card with dragging and before/after insertion states
 - gridRow: a non-selectable row (role="row" with a gridcell) between selectable rows of a multi-select List or Grid
 - image-led feed media with opt-in deferOffscreen hero paint deferral
 
@@ -64,13 +66,15 @@ Exact prop names and types: [`@kerfjs/ui/content-item`](../public-api-signatures
 
 ## State and wiring
 
-**The app owns:** the item content; whether the item marks a real distinction that warrants a visible frame; whether the item needs a surface or semantic appearance; corner shape; region semantics and accessible name; whether the item is a programmatic focus target; optional static-item Tab stop and persistent focus outline; the selection set and Shift/Cmd extension for multi-select rich cards.
+**The app owns:** the item content; whether the item marks a real distinction that warrants a visible frame; whether the item needs a surface or semantic appearance; corner shape; region semantics and accessible name; whether the item is a programmatic focus target; optional static-item Tab stop and persistent focus outline; the selection set and Shift/Cmd extension for multi-select rich cards; ordered state updated from wireListReorder onReorder.
 
-**Wiring:** `wireContentItems` is optional.
+**Wiring:** `wireContentItems`, `wireListReorder` is optional.
 
 **Wiring-owned state attributes** — never render, remove, or branch on these as app state:
 
 - `data-kui-pressed` on `kui-content-item` (`wireContentItems`): true on an interactive, selectable, or option item while Space is held on it, before the release activates it; removed on release, when focus leaves the item, or on disposal.
+- `data-dragging` on `kui-content-item` (`wireListReorder`): True during a pointer drag on every card being moved, including selected cards in the same list.
+- `data-drop-position` on `kui-content-item` (`wireListReorder`): The before or after edge where the dragged cards would be inserted.
 
 ## Geometry
 
@@ -84,6 +88,7 @@ Margin: self · border: self · padding: self (layout role: structure). `self` m
 - focusTarget makes the item a programmatic focus target (tabindex="-1", never a tab stop), such as a NavStack view's data-nav-focus target.
 - The frame is decorative and never the only signal of state.
 - selectionMode="multiple" renders a focusable row with aria-selected and a gridcell for nested controls; place it in a labeled List selectionMode="multiple" grid. wireContentItems moves focus among rows with Up/Down and Home/End while nested controls retain those keys. Enter and Space activate the card with a click that carries the key's Shift, Ctrl, and Cmd state, so one delegated click handler implements range and toggle selection for pointer and keyboard alike. Guard the app's delegated card action with isContentItemActivation so a nested control does not select the row.
+- Pass draggable and a stable itemId with wireListReorder to reorder interactive cards inside a List. On the focused card, Alt+Shift+ArrowUp/ArrowDown moves it or the selected cards and restores focus. Nested controls retain their own keys and actions. Disabled cards cannot reorder.
 - In a multi-select List or Grid, and in a single-select List listbox of selectionMode="single" options, wireContentItems keeps one roving Tab stop (the last focused item, else the first selected, else the first enabled) across re-renders; in the listbox Up/Down/Home/End move focus between enabled options and Enter/Space select. Kerf skips a key event that is already defaultPrevented, so an app overrides a key by handling it first (on the item, in the capture phase, or from a listener added to the wired root before wiring) and calling preventDefault(). A gridRow item is a row with a gridcell and no aria-selected or Tab stop; arrow keys skip it and its controls stay reachable by Tab.
 
 ## Styling boundary

@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Reorder rich cards (KF-74KN6X).** Interactive `ContentItem` cards can opt into pointer and keyboard reordering through `wireListReorder`. Selected cards move together, and nested controls keep their own actions.
+
 - **Accessible names for Select choices (KF-X08PSR).** Set `ariaLabel` to announce a badge’s meaning in the listbox and closed trigger while keeping the visible choice label compact.
 
 - **EditorFrame source typography (KF-9148WW).** Choose a monospace source font and a reading-scale size. The native textarea uses a 16px minimum on coarse pointers.

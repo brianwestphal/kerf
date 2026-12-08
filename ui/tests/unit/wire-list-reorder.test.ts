@@ -11,6 +11,7 @@ import {
   ListItem,
   ListItemLink,
 } from '../../src/components/collections/list-item/list-item.js';
+import { ContentItem } from '../../src/components/surfaces/content-item/content-item.js';
 import {
   type ListReorder,
   reorderListItems,
@@ -126,6 +127,58 @@ describe('reorderListItems', () => {
       reorderListItems(ids, id, ['z'], { id: 'a', position: 'after' }),
     ).toEqual(ids);
   });
+});
+
+it('reserves ContentItem reorder gestures for enabled card roots', () => {
+  const root = mountHtml(
+    String(
+      List({
+        selectionMode: 'multiple',
+        ariaLabel: 'Milestones',
+        children: ['first', 'locked', 'last'].map((id) =>
+          ContentItem({
+            interactive: true,
+            action: 'select',
+            itemId: id,
+            selectionMode: 'multiple',
+            draggable: true,
+            disabled: id === 'locked',
+            children: raw('<a href="/milestone">Details</a>'),
+          }),
+        ),
+      }),
+    ),
+  );
+  const first = row(root, 'first');
+  const locked = row(root, 'locked');
+  const last = row(root, 'last');
+  const details = first.querySelector('a')!;
+  const onReorder = vi.fn();
+  const stop = wireListReorder(root, { onReorder });
+
+  drag('dragstart', details);
+  drag('drop', last);
+  drag('dragstart', locked);
+  drag('drop', last);
+  drag('dragstart', first);
+  const overLocked = drag('dragover', locked);
+  expect(overLocked.event.defaultPrevented).toBe(false);
+  drag('drop', locked);
+  key(details, 'ArrowDown');
+  key(locked, 'ArrowDown');
+  first.addEventListener('keydown', (event) => event.preventDefault(), {
+    once: true,
+  });
+  key(first, 'ArrowDown');
+  expect(onReorder).not.toHaveBeenCalled();
+
+  key(first, 'ArrowDown');
+  expect(onReorder).toHaveBeenCalledWith({
+    sourceIds: ['first'],
+    target: { id: 'last', position: 'after' },
+    source: 'keyboard',
+  });
+  stop();
 });
 
 describe('wireListReorder pointer drag', () => {

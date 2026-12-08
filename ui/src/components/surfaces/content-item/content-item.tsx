@@ -1,4 +1,5 @@
 import type { KerfUiContent } from '../../../shared/content/semantic-content.js';
+import { nativeDraggable } from '../../../shared/dom/draggable.js';
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
 import type { CssColor } from '../../../shared/styles/css-values.js';
 import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
@@ -115,18 +116,11 @@ const contentItemProtectedAttributes = new Set([
   'data-media-fade',
   'data-kui-tint',
   'data-kui-tint-accent',
+  'data-dragging',
+  'data-drop-position',
 ]);
 const interactiveProtectedAttributes = new Set([
-  'data-component',
-  'data-appearance',
-  'data-outlined',
-  'data-bubble',
-  'data-grid-row',
-  'data-media-state',
-  'data-media-edge',
-  'data-media-fade',
-  'data-kui-tint',
-  'data-kui-tint-accent',
+  ...contentItemProtectedAttributes,
   'data-action',
   'data-item-id',
   'data-interactive',
@@ -148,21 +142,13 @@ type ContentItemRootAttributes = Readonly<
     'data-media-fade'?: never;
     'data-kui-tint'?: never;
     'data-kui-tint-accent'?: never;
+    'data-dragging'?: never;
+    'data-drop-position'?: never;
   }
 >;
 
 type ContentItemInteractiveRootAttributes = Readonly<
-  Record<`data-${string}`, string | undefined> & {
-    'data-component'?: never;
-    'data-appearance'?: never;
-    'data-outlined'?: never;
-    'data-bubble'?: never;
-    'data-grid-row'?: never;
-    'data-media-state'?: never;
-    'data-media-edge'?: never;
-    'data-media-fade'?: never;
-    'data-kui-tint'?: never;
-    'data-kui-tint-accent'?: never;
+  ContentItemRootAttributes & {
     'data-action'?: never;
     'data-item-id'?: never;
     'data-interactive'?: never;
@@ -238,6 +224,9 @@ export type ContentItemProps = ContentItemBaseProps &
         selectionMode?: never;
         selected?: never;
         disabled?: never;
+        draggable?: never;
+        dragging?: never;
+        dropPosition?: never;
         /** Opt into keyboard (`0`) or programmatic (`-1`) focus. */
         tabIndex?: 0 | -1;
         /**
@@ -260,6 +249,12 @@ export type ContentItemProps = ContentItemBaseProps &
         selectionMode?: ContentItemSelectionMode;
         selected?: boolean;
         disabled?: boolean;
+        /** Enable pointer and keyboard reordering for a card with an `itemId` and `wireListReorder`. */
+        draggable?: boolean;
+        /** Dim the card while it is being dragged. */
+        dragging?: boolean;
+        /** Draw an insertion line before or after the card. */
+        dropPosition?: 'before' | 'after';
         tabIndex?: never;
         /** An interactive item is already a row in a multi-select grid. */
         gridRow?: never;
@@ -295,6 +290,9 @@ export function ContentItem({
   selectionMode = 'none',
   selected = false,
   disabled = false,
+  draggable,
+  dragging = false,
+  dropPosition,
   className = '',
   rootAttributes = {},
   slot,
@@ -351,6 +349,7 @@ export function ContentItem({
         'data-disabled': disabled ? 'true' : undefined,
       }
     : {};
+  const drag = interactive ? nativeDraggable(draggable, disabled) : undefined;
   let role: 'option' | 'row' | 'button' | 'region' | undefined = ariaLabel
     ? 'region'
     : undefined;
@@ -387,6 +386,14 @@ export function ContentItem({
         interactive && selectionMode === 'toggle' ? String(selected) : undefined
       }
       aria-disabled={interactive && disabled ? 'true' : undefined}
+      draggable={drag}
+      data-dragging={interactive && !disabled && dragging ? 'true' : undefined}
+      data-drop-position={interactive && !disabled ? dropPosition : undefined}
+      aria-keyshortcuts={
+        drag === 'true' && itemId
+          ? 'Alt+Shift+ArrowUp Alt+Shift+ArrowDown'
+          : undefined
+      }
       tabindex={
         interactive
           ? disabled

@@ -93,6 +93,41 @@ describe('interactive ContentItem', () => {
     expect(disabled).not.toContain('data-action="pick"');
   });
 
+  it('renders controlled drag styling and protects it on disabled cards', () => {
+    const props = {
+      interactive: true,
+      action: 'pick',
+      itemId: 'milestone',
+      selectionMode: 'multiple',
+      draggable: true,
+      dragging: true,
+      dropPosition: 'before',
+    } as const;
+    const current = String(ContentItem(props));
+    expect(current).toContain('draggable="true"');
+    expect(current).toContain('data-dragging="true"');
+    expect(current).toContain('data-drop-position="before"');
+    expect(current).toContain(
+      'aria-keyshortcuts="Alt+Shift+ArrowUp Alt+Shift+ArrowDown"',
+    );
+    const disabled = String(
+      ContentItem({
+        ...props,
+        disabled: true,
+        rootAttributes: {
+          // @ts-expect-error JS callers cannot override component-owned drag state
+          'data-dragging': 'true',
+          // @ts-expect-error JS callers cannot override component-owned insertion state
+          'data-drop-position': 'after',
+        },
+      }),
+    );
+    expect(disabled).toContain('draggable="false"');
+    expect(disabled).not.toMatch(
+      /data-dragging|data-drop-position|aria-keyshortcuts/,
+    );
+  });
+
   it('rejects incomplete interactive configuration', () => {
     expect(() => ContentItem({ interactive: true, action: '' })).toThrow(
       'requires an action',

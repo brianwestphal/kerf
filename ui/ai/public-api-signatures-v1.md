@@ -1635,18 +1635,10 @@ type ContentItemRootAttributes = Readonly<Record<`data-${string}`, string | unde
     'data-media-fade'?: never;
     'data-kui-tint'?: never;
     'data-kui-tint-accent'?: never;
+    'data-dragging'?: never;
+    'data-drop-position'?: never;
 }>;
-type ContentItemInteractiveRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
-    'data-component'?: never;
-    'data-appearance'?: never;
-    'data-outlined'?: never;
-    'data-bubble'?: never;
-    'data-grid-row'?: never;
-    'data-media-state'?: never;
-    'data-media-edge'?: never;
-    'data-media-fade'?: never;
-    'data-kui-tint'?: never;
-    'data-kui-tint-accent'?: never;
+type ContentItemInteractiveRootAttributes = Readonly<ContentItemRootAttributes & {
     'data-action'?: never;
     'data-item-id'?: never;
     'data-interactive'?: never;
@@ -1717,6 +1709,9 @@ type ContentItemProps = ContentItemBaseProps & ({
     selectionMode?: never;
     selected?: never;
     disabled?: never;
+    draggable?: never;
+    dragging?: never;
+    dropPosition?: never;
     /** Opt into keyboard (`0`) or programmatic (`-1`) focus. */
     tabIndex?: 0 | -1;
     /**
@@ -1738,6 +1733,12 @@ type ContentItemProps = ContentItemBaseProps & ({
     selectionMode?: ContentItemSelectionMode;
     selected?: boolean;
     disabled?: boolean;
+    /** Enable pointer and keyboard reordering for a card with an `itemId` and `wireListReorder`. */
+    draggable?: boolean;
+    /** Dim the card while it is being dragged. */
+    dragging?: boolean;
+    /** Draw an insertion line before or after the card. */
+    dropPosition?: 'before' | 'after';
     tabIndex?: never;
     /** An interactive item is already a row in a multi-select grid. */
     gridRow?: never;
@@ -1749,7 +1750,7 @@ type ContentItemProps = ContentItemBaseProps & ({
  * border (transparent unless `framed`), 8px padding, and a rounded or pill
  * radius. It owns that whole geometry, so wrappers must not add more.
  */
-declare function ContentItem({ appearance, media, tint, scheme, children, frame, flush, shape, bubble, title, ariaLabel, focusTarget, outlined, tabIndex, gridRow, interactive, action, itemId, selectionMode, selected, disabled, className, rootAttributes, slot, }: ContentItemProps): kerfjs.SafeHtml;
+declare function ContentItem({ appearance, media, tint, scheme, children, frame, flush, shape, bubble, title, ariaLabel, focusTarget, outlined, tabIndex, gridRow, interactive, action, itemId, selectionMode, selected, disabled, draggable, dragging, dropPosition, className, rootAttributes, slot, }: ContentItemProps): kerfjs.SafeHtml;
 
 export { ContentItem, type ContentItemAppearance, type ContentItemBubble, type ContentItemFrame, type ContentItemMedia, type ContentItemProps, type ContentItemSelectionMode, type ContentItemShape, SemanticTone };
 ```
@@ -2242,7 +2243,8 @@ interface WireListReorderOptions {
 declare function reorderListItems<T>(items: readonly T[], getId: (item: T) => string, sourceIds: readonly string[], target: ListReorderTarget): T[];
 /**
  * Wire native drag-and-drop and Alt+Shift+ArrowUp/ArrowDown reordering for
- * draggable `ListItem`, `ListItemLink`, `ListActionRow`, and `FramedListRow` rows below `root`.
+ * draggable `ListItem`, `ListItemLink`, `ListActionRow`, `FramedListRow`, and
+ * interactive `ContentItem` rows below `root`.
  * Rows reorder within their `List`, `FramedList`, or parent element and are identified by
  * `itemId`. Dragging a selected or pressed row moves every selected row of
  * its list. While a pointer drag is in progress the wiring paints the same
