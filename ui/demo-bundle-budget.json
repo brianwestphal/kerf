@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 488900,
+  "totalJavaScriptGzip": 489000,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 488842,
+  "measuredTotalJavaScriptGzip": 488908,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8707,6 +8707,22 @@
         "measuredTotalJavaScriptGzip": 488842,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 488900
+      }
+    },
+    {
+      "at": "2026-12-09T23:23:31.275Z",
+      "reason": "KF-497T4B: core moveNode moves a subtree holding a closed details element with insertBefore and puts focus back, because Chromium's moveBefore could leave its content painted",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488842,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 488900
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488908,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 489000
       }
     }
   ]

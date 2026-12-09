@@ -164,6 +164,41 @@ test('a sibling leaving before a keyed host keeps its scroll and focus (all engi
   ).toEqual({ hostStayed: true, scrollTop: 301, focused: true });
 });
 
+test('a moved closed <details> keeps its content hidden and its summary focused (all engines)', async ({
+  page,
+}) => {
+  // KF-497T4B: Chromium could leave a closed <details> that moveBefore
+  // relocated painting its content. moveNode moves a subtree holding a
+  // closed <details> with insertBefore, and puts focus back inside it.
+  expect(
+    await page.evaluate(() => {
+      const { morph } = (window as any).kerf;
+      const details = (key: string) =>
+        `<div data-key="${key}"><details><summary>${key}</summary><input class="field"></details></div>`;
+      const root = document.createElement('main');
+      root.innerHTML = `${details('one')}${details('two')}${details('three')}`;
+      document.body.append(root);
+      const moved = root.querySelector<HTMLElement>('[data-key="three"]')!;
+      const summary = moved.querySelector('summary')!;
+      summary.tabIndex = 0;
+      summary.focus();
+      morph(root, `${details('three')}${details('one')}${details('two')}`);
+      const field = moved.querySelector<HTMLInputElement>('.field')!;
+      return {
+        first: root.firstElementChild === moved,
+        open: moved.querySelector('details')!.open,
+        fieldVisible: field.checkVisibility(),
+        focused: document.activeElement === summary,
+      };
+    }),
+  ).toEqual({
+    first: true,
+    open: false,
+    fieldVisible: false,
+    focused: true,
+  });
+});
+
 test('keyed reorders keep the scroll offsets of moved scroll containers (all engines)', async ({
   page,
 }) => {

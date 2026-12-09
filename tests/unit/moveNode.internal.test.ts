@@ -141,6 +141,91 @@ describe('moveNode', () => {
     });
   });
 
+  describe('closed <details> on a moveBefore engine (KF-497T4B)', () => {
+    /** Give `parent` a spec-faithful moveBefore stub and return its spy. */
+    function stubMoveBefore(parent: HTMLElement) {
+      const moveBefore = vi.fn((node: Node, ref: Node | null) => {
+        parent.insertBefore(node, ref);
+      });
+      (parent as unknown as { moveBefore: typeof moveBefore }).moveBefore =
+        moveBefore;
+      return moveBefore;
+    }
+
+    it('moves a closed <details> with insertBefore', () => {
+      const { parent, a, c } = threeRows();
+      const moveBefore = stubMoveBefore(parent);
+      const details = document.createElement('details');
+      details.innerHTML = '<summary>More</summary><input>';
+      c.replaceWith(details);
+      const insert = vi.spyOn(parent, 'insertBefore');
+      moveNode(parent, details, a);
+      expect(moveBefore).not.toHaveBeenCalled();
+      expect(insert).toHaveBeenCalledWith(details, a);
+      expect(parent.firstElementChild).toBe(details);
+    });
+
+    it('moves a subtree holding a closed <details> with insertBefore, keeping focus inside it', () => {
+      const { parent, a, c } = threeRows();
+      const moveBefore = stubMoveBefore(parent);
+      c.innerHTML =
+        '<details><summary tabindex="0">More</summary><input></details>';
+      const summary = c.querySelector<HTMLElement>('summary')!;
+      summary.focus();
+      // An engine whose detach blurs the moved subtree, as browsers do.
+      const insert = parent.insertBefore.bind(parent);
+      vi.spyOn(parent, 'insertBefore').mockImplementation(
+        <T extends Node>(node: T, ref: Node | null): T => {
+          (document.activeElement as HTMLElement | null)?.blur();
+          return insert(node, ref);
+        },
+      );
+      moveNode(parent, c, a);
+      expect(moveBefore).not.toHaveBeenCalled();
+      expect(order(parent)).toBe('Moreab');
+      expect(document.activeElement).toBe(summary);
+    });
+
+    it('leaves focus outside the moved subtree, and focus it kept, alone', () => {
+      const { parent, a, b, c } = threeRows();
+      stubMoveBefore(parent);
+      c.innerHTML = '<details><summary>More</summary></details>';
+      const outside = document.createElement('button');
+      document.body.append(outside);
+      outside.focus();
+      moveNode(parent, c, a);
+      expect(document.activeElement).toBe(outside);
+      // Focus an engine keeps across the move is not re-focused (modeled by
+      // an insertBefore that leaves the subtree connected and focused).
+      const input = document.createElement('input');
+      c.querySelector('details')!.append(input);
+      input.focus();
+      const focus = vi.spyOn(input, 'focus');
+      vi.spyOn(parent, 'insertBefore').mockImplementation(
+        <T extends Node>(node: T): T => node,
+      );
+      moveNode(parent, c, b);
+      expect(focus).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('keeps moveBefore for an open <details>, a text node, and a fresh node', () => {
+      const { parent, a, c } = threeRows();
+      const moveBefore = stubMoveBefore(parent);
+      c.innerHTML = '<details open><summary>More</summary></details>';
+      moveNode(parent, c, a);
+      expect(moveBefore).toHaveBeenCalledWith(c, a);
+      const text = document.createTextNode('t');
+      parent.append(text);
+      moveNode(parent, text, a);
+      expect(moveBefore).toHaveBeenCalledWith(text, a);
+      const fresh = document.createElement('details');
+      moveNode(parent, fresh, a);
+      expect(moveBefore).toHaveBeenCalledTimes(2);
+      expect(parent.contains(fresh)).toBe(true);
+    });
+  });
+
   describe('moveBefore path (engine supports state-preserving moves)', () => {
     it('routes a connected node through moveBefore, not insertBefore', () => {
       const { parent, a, c } = threeRows();

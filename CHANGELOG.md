@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A moved closed `<details>` keeps its content hidden in Chromium (KF-497T4B).** A reorder that moved a closed `<details>` (an unkeyed `Disclosure`, for example) through `moveBefore()` could leave its content painted and visible in Chromium. kerf now moves a node that is, or contains, a closed `<details>` with `insertBefore()` and puts back focus that was inside it.
+
 - **A Workbench rail reopened by a layout change leaves focus alone (KF-SDRK72).** When a narrow-to-wide crossing handed back a rail's open state, the wiring recorded the focused list row as the rail's opener and kept a focus hand-off pending. A later redraw of that row then moved focus to the rail's own control. Layout-driven reopens now record no opener and start no hand-off, and a toggle hand-off also ends after 250 ms of wall time.
 
 - **Compact sidebar and Workbench overlays keep Tab inside in Safari (KF-ZYWBMY).** The `wireSidebar` compact overlay and Workbench's overlay rails now move every Tab and Shift+Tab themselves, wrapping at either end, instead of intervening only at the first and last controls. macOS WebKit's plain Tab skips buttons by default, so focus could jump from a button inside the open overlay to a text field in the covered page.

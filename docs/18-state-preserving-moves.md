@@ -57,7 +57,7 @@ export function moveNode(parent: Node, node: Node, ref: Node | null): void {
 }
 ```
 
-Two guards, each load-bearing:
+Three guards, each load-bearing:
 
 1. **`move !== undefined`** — feature detection. kerf never infers engine
    support from a version; it reads the method off the actual parent instance.
@@ -68,6 +68,17 @@ Two guards, each load-bearing:
    (freshly-parsed) node. A brand-new row still lives in the parse fragment when
    the reconciler places it, so it is `isConnected === false` and correctly
    falls back to `insertBefore()` — there is no live state to preserve anyway.
+3. **No closed `<details>` in the moved subtree** (KF-497T4B). Chromium 153
+   could leave a closed `<details>` that `moveBefore()` relocated painting its
+   content: `open` was false and `::details-content` computed
+   `content-visibility: hidden`, yet a field inside kept a box and passed
+   `checkVisibility()` across frames. It reproduced only in a full application
+   page; the same move through `insertBefore()` never did. So a node that is,
+   or contains, a closed `<details>` moves with `insertBefore()`, and focus
+   that was inside the moved subtree is put back (`preventScroll`). A closed
+   `<details>` shows only its summary, so little live state is at stake. The
+   Chromium bug report waits for a reduced case (KF-TVP67D: reduce the page
+   and file it upstream).
 
 The second guard is what lets a _mixed_ call site — a reverse pass that both
 inserts new rows and relocates surviving ones in one loop — route per node

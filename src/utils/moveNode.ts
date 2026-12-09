@@ -84,6 +84,25 @@ function saveScrollOffsets(node: Node): ScrollOffset[] {
 }
 
 /**
+ * KF-497T4B: whether `node` is, or contains, a closed `<details>`. Chromium
+ * (153) can leave a closed `<details>` that `moveBefore` relocates painting
+ * its content: `open` is false and its `::details-content` computes
+ * `content-visibility: hidden`, yet the content keeps a box and passes
+ * `checkVisibility()` across frames. Only a full page reproduced it, and
+ * `insertBefore` reliably did not, so such a move takes `insertBefore`. A
+ * closed `<details>` shows only its summary, so little live state is lost;
+ * focus inside the moved subtree is put back.
+ */
+const CLOSED_DETAILS = 'details:not([open])';
+function holdsClosedDetails(node: Node): boolean {
+  return (
+    node.nodeType === 1 &&
+    ((node as Element).matches(CLOSED_DETAILS) ||
+      (node as Element).querySelector(CLOSED_DETAILS) !== null)
+  );
+}
+
+/**
  * Move `node` to sit before `ref` inside `parent` (or to the end when `ref` is
  * `null`), preserving the node's live state via `moveBefore` where the engine
  * supports it and the node is already connected; otherwise `insertBefore`.
@@ -92,10 +111,16 @@ export function moveNode(parent: Node, node: Node, ref: Node | null): void {
   const connected = node.isConnected;
   const saved = connected ? saveScrollOffsets(node) : [];
   const move = (parent as Partial<MoveBeforeCapable>).moveBefore;
-  if (move !== undefined && connected) {
-    move.call(parent, node, ref);
-  } else {
+  if (move === undefined || !connected) parent.insertBefore(node, ref);
+  else if (!holdsClosedDetails(node)) move.call(parent, node, ref);
+  else {
+    // A closed-details subtree on a moveBefore engine (KF-497T4B): detach and
+    // reinsert, then give focus back to the element inside that held it.
+    const doc = node.ownerDocument!;
+    const active = doc.activeElement as HTMLElement | null;
     parent.insertBefore(node, ref);
+    if (active && active !== doc.activeElement && node.contains(active))
+      active.focus({ preventScroll: true });
   }
   // Restore after the whole move pass (still before paint), once the moved
   // subtree has its final position and layout.
