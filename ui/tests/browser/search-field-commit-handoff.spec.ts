@@ -30,7 +30,7 @@ async function mountFixture(page: Page) {
     file.path.endsWith('.js'),
   )!;
   await page.setContent(
-    '<body style="margin:16px"><main style="max-width:620px"><input aria-label="Before Search" style="position:absolute;top:-100px"><div data-app></div><input aria-label="After Search" readonly style="position:absolute;top:-100px"></main></body>',
+    '<body style="margin:16px"><main style="max-width:620px"><input aria-label="Before Search" style="position:absolute;top:-100px"><div data-app></div><input aria-label="After Search" readonly style="position:absolute;top:-100px"><div data-managed-app style="margin-top:16px"></div></main></body>',
   );
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: javascript.text });
@@ -44,6 +44,60 @@ const state = (page: Page) =>
       }
     ).commitState(),
   );
+
+test('managed plain text updates Clear and placeholder without rendering the host', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({
+    width: testInfo.project.name === 'chromium' ? 390 : 1100,
+    height: 500,
+  });
+  await mountFixture(page);
+  const host = page.locator('[data-managed-app]');
+  const field = host.locator('[data-search-field-id="managed"]');
+  const editor = field.getByRole('searchbox', { name: 'Managed' });
+  const clear = field.getByRole('button', { name: 'Clear Search' });
+  const collapsed = host.locator('[data-search-field-id="collapsed"]');
+
+  await expect(
+    collapsed.getByRole('button', { name: 'Collapsed' }),
+  ).toBeVisible();
+  expect(
+    await collapsed.evaluate(
+      (element) => window.getComputedStyle(element, '::before').content,
+    ),
+  ).toBe('none');
+  await expect(field).toHaveAttribute('data-placeholder-visible', 'true');
+  await expect(clear).toBeHidden();
+  await editor.pressSequentially('h');
+  await expect(field).toHaveAttribute('data-placeholder-visible', 'false');
+  await expect(clear).toBeVisible();
+  await expect(host).toHaveAttribute('data-renders', '1');
+  if (testInfo.project.name === 'chromium')
+    await host.screenshot({
+      path: testInfo.outputPath('managed-search-first-key.png'),
+    });
+
+  await editor.press('Backspace');
+  await expect(field).toHaveAttribute('data-placeholder-visible', 'true');
+  await expect(clear).toBeHidden();
+  await expect(editor).toBeFocused();
+  await expect(host).toHaveAttribute('data-renders', '1');
+  if (testInfo.project.name === 'chromium')
+    await host.screenshot({
+      path: testInfo.outputPath('managed-search-empty.png'),
+    });
+  const trigger = collapsed.getByRole('button', { name: 'Collapsed' });
+  const collapsedEditor = collapsed.getByRole('searchbox', {
+    name: 'Collapsed',
+  });
+  await trigger.click();
+  await expect(collapsedEditor).toBeFocused();
+  await expect(trigger).toBeHidden();
+  await collapsedEditor.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(collapsedEditor).toBeHidden();
+});
 
 test('an expanded editor stops editing while disabled and keeps its live query', async ({
   page,
@@ -143,7 +197,7 @@ test('typing at full speed across app-committed chips keeps every key and the ca
       tokens: ['site:north', 'site:annex'],
       query: 'pump',
     });
-  await expect(page.locator('[data-search-field-editor]')).toBeFocused();
+  await expect(editor).toBeFocused();
   // The caret stayed after the last chip, at the end of the query.
   await page.keyboard.type('s');
   await expect
@@ -164,7 +218,7 @@ test('typing at full speed across app-committed chips keeps every key and the ca
       tokens: ['site:north'],
       query: 'pumps',
     });
-  await expect(page.locator('[data-search-field-editor]')).toBeFocused();
+  await expect(editor).toBeFocused();
   await page.keyboard.type('x', { delay: 0 });
   await expect.poll(async () => (await state(page)).query).toBe('xpumps');
 });

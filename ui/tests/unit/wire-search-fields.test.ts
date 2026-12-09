@@ -475,28 +475,41 @@ describe('wireSearchFields', () => {
       );
     };
     const firstEditor = editor();
+    const field = root.querySelector<HTMLElement>(
+      '[data-component="search-field"]',
+    )!;
+    const clear = root.querySelector<HTMLButtonElement>(
+      '.kui-search-field__clear',
+    )!;
+    expect(clear.hidden).toBe(true);
+    expect(field.dataset.placeholderVisible).toBe('true');
 
     type('h');
-    expect(renders).toBe(2); // empty -> non-empty shows the clear button
-    expect(root.querySelector('.kui-search-field__clear')).not.toBeNull();
+    expect(renders).toBe(1);
+    expect(clear.hidden).toBe(false);
+    expect(field.dataset.placeholderVisible).toBe('false');
+    type('');
+    expect(renders).toBe(1);
+    expect(clear.hidden).toBe(true);
+    expect(field.dataset.placeholderVisible).toBe('true');
     const text = 'hello world release notes';
     for (let length = 2; length <= text.length; length += 1)
       type(text.slice(0, length));
-    expect(renders).toBe(2);
+    expect(renders).toBe(1);
     expect(model.state.peek().query).toBe(text);
     expect(editor()).toBe(firstEditor);
 
     type(`${text} tag:c`);
-    expect(renders).toBe(3); // suggestions appear
+    expect(renders).toBe(2); // suggestions appear
     type(`${text} tag:cl`);
     type(`${text} tag:cli`);
-    expect(renders).toBe(3);
+    expect(renders).toBe(2);
     expect(
       root.querySelectorAll('[data-search-field-suggestion]'),
     ).toHaveLength(1);
 
     type(`${text} tag:client `);
-    expect(renders).toBe(4); // token committed, suggestions hidden
+    expect(renders).toBe(3); // token committed, suggestions hidden
     expect(
       root.querySelectorAll('[data-component="search-field-token"]'),
     ).toHaveLength(1);
@@ -505,14 +518,41 @@ describe('wireSearchFields', () => {
     root
       .querySelector<HTMLButtonElement>('.kui-search-field__token-remove')!
       .click();
-    expect(renders).toBe(5); // chip removal re-renders
+    expect(renders).toBe(4); // chip removal re-renders
     expect(
       root.querySelectorAll('[data-component="search-field-token"]'),
     ).toHaveLength(0);
 
     root.querySelector<HTMLButtonElement>('.kui-search-field__clear')!.click();
-    expect(renders).toBe(6); // clear is one batched structural change
-    expect(root.querySelector('.kui-search-field__clear')).toBeNull();
+    expect(renders).toBe(5); // clear replaces editor text in one render
+    expect(clear.hidden).toBe(true);
+    stop();
+    stopMount();
+  });
+
+  it('collapses a managed field when its last plain-text character is deleted', () => {
+    const model = createSearchFieldModel({
+      rules: [],
+      initial: { query: 'x', tokens: [] },
+    });
+    const root = document.createElement('div');
+    const render = vi.fn(() =>
+      SearchField({ id: 'tickets', label: 'Search', collapsible: true, model }),
+    );
+    const stopMount = mount(root, render);
+    const stop = wireSearchFields(root, { models: { tickets: model } });
+    const field = root.firstElementChild!;
+    const editor = field.querySelector<HTMLElement>(
+      '[data-search-field-editor]',
+    )!;
+
+    expect(field.getAttribute('data-expanded')).toBe('true');
+    editor.textContent = '';
+    editor.dispatchEvent(inputEvent('input', 'deleteContentBackward'));
+    expect(field.getAttribute('data-expanded')).toBe('false');
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(field.querySelector('[data-search-field-editor]')).toBe(editor);
+
     stop();
     stopMount();
   });

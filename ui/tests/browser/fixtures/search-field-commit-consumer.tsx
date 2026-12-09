@@ -3,6 +3,7 @@ import {
   SearchField,
   type SearchFieldToken,
 } from '@kerfjs/ui/search-field';
+import { createSearchFieldModel } from '@kerfjs/ui/search-field-model';
 import { wireSearchFields } from '@kerfjs/ui/wire-search-fields';
 import { batch, mount, signal } from 'kerfjs';
 
@@ -61,4 +62,35 @@ Object.assign(globalThis, {
     tokens: tokens.value.map((token) => token.value),
     query: query.value,
   }),
+});
+
+const managedRoot = document.querySelector<HTMLElement>('[data-managed-app]')!;
+const managed = createSearchFieldModel({ rules: [] });
+const collapsed = createSearchFieldModel({ rules: [] });
+const expanded = signal(false);
+let renders = 0;
+mount(managedRoot, () => {
+  managedRoot.dataset.renders = String(++renders);
+  return (
+    <>
+      <SearchField
+        id="managed"
+        label="Managed"
+        placeholder="Search tickets"
+        model={managed}
+      />
+      <SearchField
+        id="collapsed"
+        label="Collapsed"
+        placeholder="Search all tickets"
+        model={collapsed}
+        collapsible
+        expanded={expanded.value}
+      />
+    </>
+  );
+});
+wireSearchFields(managedRoot, {
+  models: { managed, collapsed },
+  collapsible: { signals: { collapsed: expanded } },
 });

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 485800,
-  "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 485745,
+  "totalJavaScriptGzip": 486000,
+  "measuredLargestJavaScriptGzip": 164544,
+  "measuredTotalJavaScriptGzip": 485953,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8531,6 +8531,22 @@
         "measuredTotalJavaScriptGzip": 485745,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 485800
+      }
+    },
+    {
+      "at": "2026-12-09T05:00:59.686Z",
+      "reason": "Bind managed SearchField text presence without a host render",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 485745,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 485800
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 485953,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486000
       }
     }
   ]

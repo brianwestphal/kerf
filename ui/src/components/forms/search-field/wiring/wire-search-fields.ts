@@ -825,6 +825,8 @@ function createFocusController(
       );
       const target = field?.querySelector<HTMLElement>(selector);
       if (!field || !target) return;
+      const editor = target.matches('[data-search-field-editor]');
+      if (field.dataset.expanded === (editor ? 'false' : 'true')) return;
       const active = field.ownerDocument.activeElement;
       // A later focus move to another control wins. The original editor may
       // have been replaced, leaving body active; controls of this field are
@@ -837,12 +839,15 @@ function createFocusController(
       )
         return stop();
       stop();
-      if (target.matches('[data-search-field-editor]'))
-        placeSearchFieldCaret(target);
+      if (editor) placeSearchFieldCaret(target);
       else target.focus();
     };
     const observer = new (realmOf(root).MutationObserver)(restore);
-    observer.observe(root, { childList: true, subtree: true });
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['data-expanded'],
+    });
     focusing.set(id, stop);
     view().queueMicrotask(restore);
     // A collapsed field may reveal its editor in the next render frame.
@@ -1167,7 +1172,11 @@ export function wireSearchFields(
         const field = label.parentElement?.querySelector<HTMLElement>(
           '[data-component="search-field"]',
         );
-        if (field?.dataset.disabled === 'true') return;
+        if (
+          field?.dataset.disabled === 'true' ||
+          field?.dataset.expanded === 'false'
+        )
+          return;
         field
           ?.querySelector<HTMLElement>('[data-search-field-editor]')
           ?.focus();

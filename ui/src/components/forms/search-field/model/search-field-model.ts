@@ -38,8 +38,8 @@ export interface SearchFieldSuggestion {
 }
 
 /**
- * The render-relevant shape of a managed field: everything a host render
- * needs to re-run for. Plain text edits do not change it.
+ * The token, editor revision, and text-presence state of a managed field.
+ * SearchField binds text presence directly to its chrome.
  */
 export interface SearchFieldStructure {
   /** Whether the free text is non-empty (drives clear, placeholder, and collapsed state). */
@@ -61,8 +61,8 @@ export interface SearchFieldModel<Result = unknown> {
   /**
    * Changes only on structural edits (a token committed, removed, or
    * reordered; the text becoming empty or non-empty; an editor revision), and
-   * keeps the same reference otherwise. `SearchField` subscribes to this
-   * instead of `state`, so typing does not re-run the host render.
+   * keeps the same reference otherwise. `SearchField` re-renders for token and
+   * revision changes and binds text presence without re-rendering.
    */
   structure: ReadonlySignal<SearchFieldStructure>;
   /** Visible suggestions. Publishes only when the list's content changes. */

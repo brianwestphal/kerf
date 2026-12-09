@@ -1,4 +1,4 @@
-import type { SafeHtml } from 'kerfjs';
+import { computed, type SafeHtml } from 'kerfjs';
 import { Search, X } from 'lucide';
 
 import type { KerfUiContent } from '../../../shared/content/semantic-content.js';
@@ -8,6 +8,32 @@ import {
 } from '../../../shared/dom/extension-attributes.js';
 import { LucideIcon } from '../../media/lucide-icon/lucide-icon.js';
 import type { SearchFieldModel } from './model/search-field-model.js';
+
+function createRenderSignals(model: SearchFieldModel) {
+  return {
+    editorKey: computed(() => {
+      const { editorRevision, tokenValues } = model.structure.value;
+      return JSON.stringify([editorRevision, tokenValues]);
+    }),
+    hasText: computed(() => String(model.structure.value.hasQuery)),
+    empty: computed(() => !model.structure.value.hasQuery),
+    placeholder: computed(() => String(!model.structure.value.hasQuery)),
+  };
+}
+
+const renderSignals = new WeakMap<
+  SearchFieldModel,
+  ReturnType<typeof createRenderSignals>
+>();
+
+function renderSignalsFor(model: SearchFieldModel) {
+  let bindings = renderSignals.get(model);
+  if (!bindings) {
+    bindings = createRenderSignals(model);
+    renderSignals.set(model, bindings);
+  }
+  return bindings;
+}
 
 export interface SearchFieldToken {
   value: string;
@@ -245,22 +271,20 @@ export function SearchField({
   slot,
   rootAttributes = {},
 }: SearchFieldProps) {
-  // A managed model subscribes the host render to `structure` (token,
-  // emptiness, and revision changes) only. The live text is DOM-owned between
-  // structural changes, so it is peeked, not read: typing must not re-run the
-  // host render on every keystroke.
-  const structure = model?.structure.value;
+  // The host reads a token/revision key. Emptiness stays in attribute bindings
+  // so the first and last character can update the chrome in place.
+  const bindings = model && renderSignalsFor(model);
   if (model) ({ query, tokens } = model.state.peek());
   const suggestions = model?.suggestions.value ?? [];
   const parts = orderedParts(query, tokens);
   const tokenKey = tokens.map((token) => token.value).join('|');
-  const key = structure
-    ? `${id}@${String(revision ?? '')}:${structure.editorRevision}:${tokenKey}`
+  const key = bindings
+    ? `${id}@${String(revision ?? '')}:${bindings.editorKey.value}`
     : revision === undefined
       ? `${id}:${tokenKey}`
       : `${id}@${String(revision)}:${tokenKey}`;
-  const resolvedExpanded =
-    !collapsible || expanded || query.length > 0 || tokens.length > 0;
+  const canCollapse = collapsible && !expanded && tokens.length === 0;
+  const resolvedExpanded = !canCollapse || query.length > 0;
   const control = (
     <div
       {...(presentation === 'form-field'
@@ -271,17 +295,21 @@ export function SearchField({
       data-search-field-id={id}
       data-disabled={String(disabled)}
       data-collapsible={String(collapsible)}
-      data-expanded={String(resolvedExpanded)}
+      data-expanded={
+        canCollapse && bindings ? bindings.hasText : String(resolvedExpanded)
+      }
       data-fill={String(fill)}
       data-has-trailing={String(Boolean(trailing || trailingAction))}
       data-presentation={presentation}
       data-placeholder={tokens.length ? tokenPlaceholder : placeholder}
-      data-placeholder-visible={String(
-        query.length === 0 && tokens.length === 0,
-      )}
+      data-placeholder-visible={
+        tokens.length > 0
+          ? 'false'
+          : (bindings?.placeholder ?? String(query.length === 0))
+      }
       slot={slot}
     >
-      {!resolvedExpanded ? (
+      {(!resolvedExpanded || (bindings && canCollapse)) && (
         <button
           type="button"
           class="kui-search-field__expand"
@@ -292,7 +320,8 @@ export function SearchField({
         >
           <LucideIcon icon={Search} name="search" />
         </button>
-      ) : (
+      )}
+      {(bindings || resolvedExpanded) && (
         <>
           <span class="kui-search-field__leading" aria-hidden="true">
             {leading ?? <LucideIcon icon={Search} name="search" />}
@@ -383,13 +412,14 @@ export function SearchField({
               />
             </>
           )}
-          {(query || tokens.length > 0) && (
+          {(bindings || query || tokens.length > 0) && (
             <button
               type="button"
               class="kui-search-field__clear"
               data-action={clearAction}
               aria-label={clearLabel}
               title={clearLabel}
+              hidden={tokens.length ? undefined : bindings?.empty}
               disabled={disabled}
             >
               {clearIcon ?? <CloseIcon />}
