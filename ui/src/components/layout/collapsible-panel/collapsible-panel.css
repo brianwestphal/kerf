@@ -230,7 +230,7 @@
           [data-collapsible-overlay="true"] *,
           [data-collapsible-responsive="hidden"] *
         )
-        ~ *
+        ~ .kui-collapsible-panel--left
     )
 ) {
   --kui-edge-inset-inline-start: inherit;

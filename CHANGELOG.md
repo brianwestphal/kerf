@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **List moves no longer restyle whole lists beside a left CollapsiblePanel (KF-7R7XJ9).** The left panel's edge-inset restore keys its inner sibling selector, so Chromium invalidates only panels when a row moves or is inserted.
+
 - **Managed SearchField updates empty-state controls in place (KF-AYTQ2P).** The first and last plain-text characters update the placeholder and Clear visibility without re-running the host render.
 
 - **TextField label accessories accept controls in the composition rule (KF-Y10H6X).** The catalog marks `labelAccessory` as a sibling of the native label, so an independently named control in that slot passes `KUI-L205`.

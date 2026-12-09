@@ -28,6 +28,12 @@ import { describe, expect, it } from 'vitest';
 // candidate, so each insertion into a long list restyles the list's other
 // rows (measured ~14.6ms -> ~0.2ms per insertion in a 1000-row list once the
 // three CollapsiblePanel rules moved to a container flag + style query).
+//
+// KF-7R7XJ9 (the left restore rule kept `L:not(L ~ *)`): a universal subject
+// INSIDE `:not()` / `:is()` / `:where()` costs the same, because Chromium
+// builds the invalidation set from the inner selector. A list move restyled
+// ~4,330 elements (22-24ms) until the inner subject became `~ L` (~800
+// elements, 6-7ms). Arguments are now checked as complex selectors too.
 
 const src = resolve(import.meta.dirname, '../../src');
 
@@ -82,10 +88,13 @@ function keyed(compound: string): boolean {
   return /^[a-z]|[.#[]/i.test(bare);
 }
 
-/** Top-level `:is()` / `:where()` arguments of a compound. */
-function forgivingArguments(compound: string): string[] {
+/**
+ * Top-level `:is()` / `:where()` arguments of a compound, or with
+ * `withNot`, its `:not()` arguments too.
+ */
+function forgivingArguments(compound: string, withNot = false): string[] {
   const found: string[] = [];
-  const pattern = /:(?:is|where)\(/g;
+  const pattern = withNot ? /:(?:is|where|not)\(/g : /:(?:is|where)\(/g;
   for (
     let match = pattern.exec(compound);
     match;
@@ -148,8 +157,16 @@ function subjectCombinator(complex: string): string {
  * an unkeyed rightmost compound, an unkeyed subject whose `:has()` looks
  * across siblings (`:has(~ …)` / `:has(+ …)`) or through all descendants, or
  * an unkeyed subject after a general sibling combinator (`.a ~ *`).
+ *
+ * The subject's `:not()` / `:is()` / `:where()` arguments are checked as
+ * their own complex selectors (KF-7R7XJ9: `.a:not(.b ~ *)` restyled a whole
+ * list on each insertion, because Chromium builds the sibling invalidation set
+ * from the inner selector, whose subject is universal even though the outer
+ * compound is keyed). `keyedOuter` says the argument's subject is an element
+ * an enclosing keyed compound already matches, which only exempts the `:has()`
+ * subject check: Chromium tracks `:has()` invalidation on that keyed element.
  */
-function costlyShapes(complex: string): string[] {
+function costlyShapes(complex: string, keyedOuter = false): string[] {
   const parts = compounds(complex);
   const subject = parts.at(-1) ?? '';
   const problems: string[] = [];
@@ -164,6 +181,7 @@ function costlyShapes(complex: string): string[] {
   // argument (those are checked as their own complex selectors below).
   const own = withoutForgiving(subject);
   if (
+    !keyedOuter &&
     !keyed(own.replace(/:has\(.*$/, '')) &&
     /:has\(\s*(?:[~+]|[^>\s~+])/.test(own)
   ) {
@@ -171,11 +189,13 @@ function costlyShapes(complex: string): string[] {
       problems.push('universal :has() sibling subject');
     else problems.push('universal :has() descendant subject');
   }
-  // An unkeyed subject such as `:is(…)` is only as keyed as its arguments.
-  if (!keyed(subject))
-    for (const argument of forgivingArguments(subject))
-      for (const inner of splitTopLevel(argument, (char) => char === ','))
-        problems.push(...costlyShapes(inner));
+  // An unkeyed subject such as `:is(…)` is only as keyed as its arguments,
+  // and a keyed compound's arguments still build their own invalidation sets.
+  // Earlier compounds are bounded by the subject's key, so only the subject's
+  // own arguments are checked.
+  for (const argument of forgivingArguments(subject, true))
+    for (const inner of splitTopLevel(argument, (char) => char === ','))
+      problems.push(...costlyShapes(inner, keyedOuter || keyed(subject)));
   return problems;
 }
 
@@ -210,7 +230,13 @@ describe('package CSS :has() cost', () => {
     expect(costlyShapes('.a[x]:not(.b) ~ :not(.c)')).not.toEqual([]);
     expect(costlyShapes('.a ~ .b')).toEqual([]);
     expect(costlyShapes('.a + *')).toEqual([]);
-    expect(costlyShapes('.a:not(.a ~ *)')).toEqual([]);
+    expect(costlyShapes('.a:not(.a ~ *)')).not.toEqual([]);
+    expect(costlyShapes('.a:not(.b ~ *)')).not.toEqual([]);
+    expect(costlyShapes(':where(.a:not(.b, .a:not(.c) ~ *))')).not.toEqual([]);
+    expect(costlyShapes(':is(.x ~ *) > .b')).toEqual([]);
+    expect(costlyShapes('.a:not(.a ~ .a)')).toEqual([]);
+    expect(costlyShapes(':where(.a:not(.b, .a:not(.c) ~ .a))')).toEqual([]);
+    expect(costlyShapes('.a:not([data-x] *)')).toEqual([]);
     expect(costlyShapes(':where(.a:not(:has(~ .a)))')).toEqual([]);
     expect(costlyShapes(':where(:has(~ .a))')).not.toEqual([]);
     expect(costlyShapes(':where(.b):has(~ .a)')).not.toEqual([]);
