@@ -6861,7 +6861,7 @@
           "required": false
         },
         {
-          "id": "contextmenu event handling and identification of the menu root when using a pointer-anchored context menu",
+          "id": "choosing the menu root for a context menu; wireContextMenuTrigger(root, selector, open) calls open once per right-click, Shift+F10, or context-menu key (WebKit sends no keyboard contextmenu) with the point and opener to pass to openPopupMenuAt",
           "owner": "application",
           "required": false
         }

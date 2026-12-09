@@ -1298,3 +1298,37 @@ test('a tall PopupMenu never covers its trigger at a short viewport', async ({
     await expectOpen(root, false);
   }
 });
+
+test('Shift+F10 and the context-menu key open the context menu once at the focused row (KF-0EKJS5)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1140, height: 860 });
+  await page.goto('/?component=popup-menu');
+  const demo = page.locator('[data-demo="popup-menu"]');
+  const menu = demo.locator('[data-popup-context-menu]');
+  const row = demo.getByRole('button', { name: 'Demand draft' });
+  for (const key of ['Shift+F10', 'ContextMenu']) {
+    await row.focus();
+    await page.keyboard.press(key);
+    await expectOpen(menu);
+    await expect(menu.getByRole('menuitem', { name: 'Open' })).toBeFocused();
+    // The keyboard opening anchors below the focused row. A duplicate open
+    // from the engine's own keyboard contextmenu would move it elsewhere.
+    const rowBox = (await row.boundingBox())!;
+    const anchor = (await openerOf(menu).boundingBox())!;
+    expect(Math.abs(anchor.x - rowBox.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(anchor.y - (rowBox.y + rowBox.height))).toBeLessThanOrEqual(
+      2,
+    );
+    await page.keyboard.press('Escape');
+    await expectOpen(menu, false);
+    await expect(row).toBeFocused();
+  }
+  // A pointer opening still works after the keyboard gesture.
+  await row.click({ button: 'right', position: { x: 24, y: 12 } });
+  await expectOpen(menu);
+  const rowBox = (await row.boundingBox())!;
+  const anchor = (await openerOf(menu).boundingBox())!;
+  expect(Math.abs(anchor.x - (rowBox.x + 24))).toBeLessThanOrEqual(2);
+  expect(Math.abs(anchor.y - (rowBox.y + 12))).toBeLessThanOrEqual(2);
+});

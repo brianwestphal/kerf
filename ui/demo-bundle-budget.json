@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 486400,
-  "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 486332,
+  "totalJavaScriptGzip": 486600,
+  "measuredLargestJavaScriptGzip": 164542,
+  "measuredTotalJavaScriptGzip": 486561,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8595,6 +8595,22 @@
         "measuredTotalJavaScriptGzip": 486332,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 486400
+      }
+    },
+    {
+      "at": "2026-12-09T08:48:25.924Z",
+      "reason": "wireContextMenuTrigger helper, its catalog guidance, and the context-menu demo wiring (KF-0EKJS5)",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 486332,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486400
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164542,
+        "measuredTotalJavaScriptGzip": 486561,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486600
       }
     }
   ]

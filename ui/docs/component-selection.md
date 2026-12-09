@@ -892,6 +892,13 @@ supplied viewport point is the fallback if the opener is unavailable.
 If the opener is removed while the menu is open, dismissal skips focus return
 to that element. Call `closePopupMenu` for programmatic dismissal.
 
+Open a row's context menu with `wireContextMenuTrigger` (`root`, `selector`,
+`open`) rather than a bare `contextmenu` listener. It calls
+`open(target, { x, y, opener, source })` once per right-click, Shift+F10, or
+context-menu key press (WebKit sends no keyboard `contextmenu`, and Chromium
+and Firefox send a duplicate one that it drops); pass the origin to
+`openPopupMenuAt(menu, x, y, { opener })`.
+
 Read a rendered root's state with `isPopupMenuOpen` (`root`). To observe root
 dismissal, capture native `toggle` events on an ancestor and pass each event
 to `closedPopupMenuRoot` (`event`); it returns the root only for its own closed

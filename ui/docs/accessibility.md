@@ -343,6 +343,16 @@ focus to the trigger. An interaction-revealed trigger stays visible while its
 menu is open. A pointer opening through `openPopupMenuAt` (for example from
 the row's `contextmenu`) keeps the same keyboard and dismissal behavior.
 
+Wire a row's context menu with `wireContextMenuTrigger(root, selector, open)`
+from `@kerfjs/ui/popup-menu` rather than a bare `contextmenu` listener. It
+calls `open(target, { x, y, opener, source })` once per gesture: from a
+right-click or ctrl-click at the pointer, or from Shift+F10 or the
+context-menu key at the focused element's bottom-start corner, with the
+focused element as `opener` so Escape returns focus to it. WebKit on macOS
+sends no `contextmenu` for those keys, and Chromium and Firefox send one after
+them; the helper handles the keys itself and drops that duplicate. Pass the
+origin to `openPopupMenuAt(menu, x, y, { opener })`.
+
 ## Reorderable list rows
 
 A draggable `ListItem`, `ListItemLink`, `ListActionRow`, or interactive

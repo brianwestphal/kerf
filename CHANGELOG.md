@@ -54,6 +54,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`wireContextMenuTrigger` (KF-0EKJS5).** `@kerfjs/ui/popup-menu` now has a helper that opens a context menu once per gesture. It handles a right-click, Shift+F10, and the context-menu key, including in WebKit, which sends no keyboard `contextmenu`. It also drops the duplicate keyboard `contextmenu` that Chromium and Firefox send. Pass its origin to `openPopupMenuAt`.
+
 - **`ProgressBar` `flush` (KF-SKK87D).** A flush bar drops its own 1px border and 8px padding, so inside a `ContentItem` card it shares one text column with a title `Row` and a `flush` `Text` due line.
 
 - **Public query hooks for Toolbar, ToolbarText, Pane, and Workbench parts (KF-MWMMTW).** Toolbar zones carry `data-toolbar-zone`, the ToolbarText title carries `data-toolbar-text-title`, Pane header and footer carry `data-pane-header` / `data-pane-footer`, and `data-workbench-panel-content` is now documented. Applications can measure these parts without private `.kui-*` classes. A DialogSurface bottom-sheet grabber also restores its live `aria-value*` attributes after an application morph strips them.

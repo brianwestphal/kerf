@@ -8861,7 +8861,8 @@
         "openPopupMenuAt",
         "closePopupMenu",
         "isPopupMenuOpen",
-        "closedPopupMenuRoot"
+        "closedPopupMenuRoot",
+        "wireContextMenuTrigger"
       ],
       "useWhen": [
         "Offer a short list of commands behind one trigger, such as a toolbar sort or More menu.",
@@ -8889,7 +8890,7 @@
         "which items are enabled",
         "the checked state of checkbox choices, which the menu reports as requested in its kui-menu-select event",
         "reactions to the menu opening or closing",
-        "contextmenu event handling and identification of the menu root when using a pointer-anchored context menu"
+        "choosing the menu root for a context menu; wireContextMenuTrigger(root, selector, open) calls open once per right-click, Shift+F10, or context-menu key (WebKit sends no keyboard contextmenu) with the point and opener to pass to openPopupMenuAt"
       ],
       "variants": [
         "icon trigger",

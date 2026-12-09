@@ -36,6 +36,11 @@ export {
   type PopupMenuRadioItem,
 } from './components/actions/popup-menu/popup-menu.js';
 export {
+  type ContextMenuOpener,
+  type ContextMenuOrigin,
+  wireContextMenuTrigger,
+} from './components/actions/popup-menu/wiring/wire-context-menu-trigger.js';
+export {
   SplitButton,
   type SplitButtonEmphasis,
   type SplitButtonIconProps,

@@ -33,6 +33,7 @@ import {
   isPopupMenuOpen,
   openPopupMenuAt,
   type PopupMenuElement,
+  wireContextMenuTrigger,
 } from '@kerfjs/ui/popup-menu';
 import { readSearchField } from '@kerfjs/ui/search-field';
 import { applySelection, selectionGesture } from '@kerfjs/ui/selection';
@@ -2454,18 +2455,16 @@ const stopListActionRowContextMenu = delegate(
     actionLog.value = `Context menu for ${(element as HTMLElement).dataset.itemId ?? 'row'} primary`;
   },
 );
-const stopPopupMenuContextDemo = delegate(
+// A right-click, Shift+F10, or the context-menu key opens the demo's context
+// menu once, including in WebKit, which sends no keyboard contextmenu.
+const stopPopupMenuContextDemo = wireContextMenuTrigger(
   app,
-  'contextmenu',
   '[data-popup-menu-context-target]',
-  (event, element) => {
-    event.preventDefault();
+  (_target, { x, y, opener }) => {
     const menu = app.querySelector<PopupMenuElement>(
       '[data-popup-context-menu]',
     );
-    if (!menu) return;
-    const { clientX, clientY } = event as MouseEvent;
-    openPopupMenuAt(menu, clientX, clientY, { opener: element as HTMLElement });
+    if (menu) openPopupMenuAt(menu, x, y, { opener });
   },
 );
 const stopSplitButtonDestinationMenu = delegateCapture(

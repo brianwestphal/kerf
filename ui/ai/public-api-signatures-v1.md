@@ -636,206 +636,36 @@ export { FloatingToolbar, type FloatingToolbarPosition, type FloatingToolbarProp
 ## `@kerfjs/ui/popup-menu`
 
 ```ts
-import { SafeHtml } from 'kerfjs';
-import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
+export { P as PopupMenu, a as PopupMenuAnchor, b as PopupMenuDivider, c as PopupMenuElement, n as PopupMenuEmphasis, d as PopupMenuEntry, e as PopupMenuHeading, f as PopupMenuItem, g as PopupMenuPlacement, h as PopupMenuProps, i as PopupMenuRadioItem, p as PopupMenuSize, j as closePopupMenu, k as closedPopupMenuRoot, l as isPopupMenuOpen, o as openPopupMenu, m as openPopupMenuAt } from './popup-menu-Dak9cqS8.js';
+import 'kerfjs';
+import './semantic-content-BbzjvSu9.js';
 
-type PopupMenuPlacement = 'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
-type PopupMenuDataAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
-    'data-action'?: never;
-    'data-component'?: never;
-    'data-key'?: never;
-    'data-morph-skip-children'?: never;
-}>;
-/** One command in the menu. */
-interface PopupMenuItem {
-    kind?: 'item';
-    label: string;
-    /** Quiet secondary text beneath the label, announced as the item description. */
-    description?: string;
-    /** Delegated `data-action` the app handles when the item is chosen. */
-    action?: string;
-    /** The item's value, reported in the menu's `kui-menu-select` event. */
-    value?: string;
-    /** Leading icon, typically a `LucideIcon`, before the label. */
-    icon?: SafeHtml;
-    /** A checkbox choice, including nested choices; omit for a plain command. */
-    checked?: boolean;
-    /** Trailing safe content, such as secondary status. */
-    details?: SafeHtml;
-    /** Destructive command styling. */
-    tone?: 'default' | 'danger';
-    disabled?: boolean;
-    /** Native tooltip text for a disabled command. */
-    disabledReason?: string;
-    /** Application `data-*` metadata such as a record id. */
-    attributes?: PopupMenuDataAttributes;
-    /** Child commands, headings, and dividers opened by hover or keyboard navigation. */
-    submenu?: readonly PopupMenuEntry[];
-}
-/** One controlled choice in a run of mutually exclusive menu items. */
-interface PopupMenuRadioItem extends Omit<PopupMenuItem, 'kind' | 'checked' | 'submenu'> {
-    kind: 'radio';
-    checked: boolean;
-    submenu?: never;
-}
-/** A labeled group heading; items that follow it belong to the group. */
-interface PopupMenuHeading {
-    kind: 'heading';
-    label: string;
-}
-/** A separator between groups of items. */
-interface PopupMenuDivider {
-    kind: 'divider';
-}
-type PopupMenuEntry = PopupMenuItem | PopupMenuRadioItem | PopupMenuHeading | PopupMenuDivider;
-type PopupMenuTriggerName = {
-    /** Visible trigger text, which is also its accessible name. */
-    text: string;
-    label?: never;
-    triggerContent?: never;
-} | {
-    text?: never;
-    /**
-     * Accessible name of an icon-only trigger, rendered as visually hidden
-     * text inside the trigger button.
-     */
-    label: string;
-    triggerContent?: never;
-} | {
-    text?: never;
-    /**
-     * The trigger's accessible name ("Status: Started"); the visible
-     * content is hidden from assistive technology.
-     */
-    label: string;
-    /**
-     * Visible content that is the whole trigger, such as a `Badge` showing
-     * the current status. Kerf owns the bare button around it (no chrome,
-     * a pill focus ring, the pointer cursor, `aria-haspopup`), and the
-     * caret is off unless `caret` is set.
-     */
-    triggerContent: KerfUiContent;
-    icon?: never;
-};
-/** A borderless, outlined, or filled brand button trigger. */
-type PopupMenuEmphasis = 'plain' | 'secondary' | 'primary';
-/** A PopupMenu button trigger's height: the default control or compact. */
-type PopupMenuSize = 'default' | 'compact' | /** @deprecated Use default. */ 'standard';
-/** A context PopupMenu's viewport anchor point. */
-interface PopupMenuAnchor {
+/** Where and how a context menu was requested. */
+type ContextMenuOrigin = {
+    /** Viewport x: the pointer, or the focused element's inline-start edge. */
     x: number;
+    /** Viewport y: the pointer, or the focused element's bottom edge. */
     y: number;
-}
-type PopupMenuTrigger = (PopupMenuTriggerName & {
-    context?: false;
-    anchor?: never;
-}) | {
-    context: true;
-    label: string;
-    triggerContent?: never;
-    /**
-     * The viewport point (CSS pixels, as in `MouseEvent.clientX/Y`) the
-     * menu opens from. Rendered into the menu itself, so it survives
-     * re-renders and replacement; open it with `openPopupMenu`.
-     */
-    anchor?: PopupMenuAnchor;
-    text?: never;
-    icon?: never;
-    caret?: never;
-    disabled?: never;
+    /** The element focus returns to when the menu closes. */
+    opener: HTMLElement;
+    /** `pointer` for a right-click or ctrl-click, `keyboard` for Shift+F10 or the context-menu key. */
+    source: 'pointer' | 'keyboard';
 };
-type PopupMenuProps = PopupMenuTrigger & {
-    /** Trigger icon, typically a `LucideIcon`, before any visible text. */
-    icon?: KerfUiContent;
-    items: readonly PopupMenuEntry[];
-    /**
-     * Where the menu opens relative to its trigger, or to its anchor point for
-     * a `context` menu (`top-start` opens above the point). Defaults to
-     * `bottom-start`.
-     */
-    placement?: PopupMenuPlacement;
-    /** Show the disclosure caret after the trigger content. Defaults to true. */
-    caret?: boolean;
-    disabled?: boolean;
-    /**
-     * The button trigger's emphasis: `plain` (default) is borderless,
-     * `secondary` is outlined outside toolbar groups, and `primary` uses
-     * the filled brand treatment, including in a `ToolbarControlGroup`.
-     * Use `text` for a visible action label and add `icon` as needed.
-     */
-    emphasis?: PopupMenuEmphasis;
-    /**
-     * The button trigger's size: `standard` (default), the 44px control
-     * height, or `compact`, the height and type of a compact `Button`.
-     */
-    size?: PopupMenuSize;
-    /**
-     * Quiet text at the bottom of the open menu, below its items, announced as
-     * the menu's description. Submenus don't show it.
-     */
-    popupNote?: string;
-    /** Application `data-*` metadata on the menu root. */
-    rootAttributes?: PopupMenuDataAttributes;
-    /** Native named-slot assignment when composed inside a web component. */
-    slot?: string;
-};
-/** A rendered PopupMenu root, the element the open and close helpers take. */
-type PopupMenuElement = HTMLElement;
+/** Opens the menu for `target`, the element matching the wired selector. */
+type ContextMenuOpener = (target: HTMLElement, origin: ContextMenuOrigin) => void;
 /**
- * Open a PopupMenu at viewport pointer coordinates. A `context` menu rendered
- * without `anchor` moves its invisible anchor there and opens at its
- * `placement` (a menu rendered with `anchor` opens with `openPopupMenu`
- * instead). A button-triggered menu (such
- * as a `ListActionRow` trailing menu) opens `bottom-start` from the point,
- * like a context menu, for this opening only; its next opening returns to its
- * trigger and placement. `options.placement` sets the placement at the point
- * for this opening instead (`top-start` sits above it, say), for either kind
- * of menu; flipping, shifting, and the height cap still apply.
- * `options.opener` sets the focus return target for this opening. Context
- * menus default to the currently focused control, while button menus use
- * their trigger. With `anchorTo: 'opener'`, the connected opener's box sets
- * the placement edges. The menu flips around the box and scrolls on the
- * chosen side. If the opener is unavailable, the point applies.
- * An outside press moves focus normally. Needs `/register`.
+ * Call `open` once per context-menu gesture on an element matching `selector`
+ * inside `root` (KF-0EKJS5): from a pointer `contextmenu` with the pointer
+ * point, or from Shift+F10 or the context-menu key with the focused element as
+ * the anchor and focus-return opener. WebKit on macOS sends no `contextmenu`
+ * for those keys, so the helper handles them itself, and it suppresses the
+ * keyboard `contextmenu` that Chromium and Firefox send after them, so the
+ * menu never opens twice. Pass the origin to `openPopupMenuAt`. Returns a
+ * disposer.
  */
-declare function openPopupMenuAt(menu: PopupMenuElement, x: number, y: number, { placement, opener, anchorTo, }?: {
-    placement?: PopupMenuPlacement;
-    opener?: HTMLElement;
-    anchorTo?: 'opener';
-}): void;
-/**
- * Open a PopupMenu from its trigger, or a context PopupMenu at the `anchor`
- * it was rendered with (or the point a previous `openPopupMenuAt` set).
- * Needs the `/register` entry.
- */
-declare function openPopupMenu(menu: PopupMenuElement): void;
-/** Close an open PopupMenu, and any submenu it shows. */
-declare function closePopupMenu(menu: PopupMenuElement): void;
-/** Whether a rendered PopupMenu root is open, for trigger or context menus. */
-declare function isPopupMenuOpen(menu: PopupMenuElement): boolean;
-/**
- * Return the PopupMenu root whose own panel just closed, or undefined for an
- * opening, submenu closure, or unrelated event. Native `toggle` does not
- * bubble: observe it with a capture listener on an ancestor (such as the app
- * root), then pass each event here. The controller resets open state during
- * `beforetoggle`; a focus return, when appropriate, precedes the closed
- * `toggle` notification.
- */
-declare function closedPopupMenuRoot(event: Event): PopupMenuElement | undefined;
-/**
- * An action menu: a trigger button that opens a list of commands in the top
- * layer. A `single` `ToolbarControlGroup` (with `nestedDropdown`) or a
- * `PopupSurface` sizes and insets it as usual. Items dispatch through
- * delegated `data-action`s, and the root reports each choice as a bubbling
- * `kui-menu-select` event; the app owns the commands and any open-state reaction.
- * Import `@kerfjs/ui/popup-menu/register` once to wire opening, keyboard
- * navigation, submenus, and dismissal. At viewport widths up to 480px,
- * submenus appear above or below their parent menu so their rows do not cover
- * the parent list.
- */
-declare function PopupMenu(props: PopupMenuProps): SafeHtml;
+declare function wireContextMenuTrigger(root: Element, selector: string, open: ContextMenuOpener): () => void;
 
-export { PopupMenu, type PopupMenuAnchor, type PopupMenuDivider, type PopupMenuElement, type PopupMenuEmphasis, type PopupMenuEntry, type PopupMenuHeading, type PopupMenuItem, type PopupMenuPlacement, type PopupMenuProps, type PopupMenuRadioItem, type PopupMenuSize, closePopupMenu, closedPopupMenuRoot, isPopupMenuOpen, openPopupMenu, openPopupMenuAt };
+export { type ContextMenuOpener, type ContextMenuOrigin, wireContextMenuTrigger };
 ```
 
 ## `@kerfjs/ui/list-header`
@@ -1318,7 +1148,7 @@ export { CssFlex, CssFlexKeyword, CssLength, HorizontalAlignment, List, type Lis
 import { SafeHtml } from 'kerfjs';
 import { L as ListIconTile } from './list-icon-tile-B8dr97OW.js';
 export { a as ListIconTileColor, b as ListIconTileTone } from './list-icon-tile-B8dr97OW.js';
-import { PopupMenuEntry, PopupMenuPlacement } from './popup-menu.js';
+import { d as PopupMenuEntry, g as PopupMenuPlacement } from './popup-menu-Dak9cqS8.js';
 import './css-values.js';
 import './semantic-content-BbzjvSu9.js';
 
@@ -6515,7 +6345,7 @@ import './semantic-content-BbzjvSu9.js';
 import './list-action-row.js';
 import './list-icon-tile-B8dr97OW.js';
 import './css-values.js';
-import './popup-menu.js';
+import './popup-menu-Dak9cqS8.js';
 
 interface TreeListProps {
     /** Identifies the tree for `wireTreeList` and in tests. */
@@ -6575,7 +6405,7 @@ import { T as TreeListNode } from './tree-rows-DIQgpe2N.js';
 import './semantic-content-BbzjvSu9.js';
 import './list-action-row.js';
 import './list-icon-tile-B8dr97OW.js';
-import './popup-menu.js';
+import './popup-menu-Dak9cqS8.js';
 
 /** One column: the children of the node chosen in the column before it. */
 interface ExplorerColumn {

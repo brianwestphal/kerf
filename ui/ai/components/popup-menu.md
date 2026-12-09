@@ -26,7 +26,7 @@ A typed action menu with nested choices, selected state, and optional pointer-an
 
 ## Imports
 
-- JavaScript: `@kerfjs/ui/popup-menu` — exports `PopupMenu`, `openPopupMenu`, `openPopupMenuAt`, `closePopupMenu`, `isPopupMenuOpen`, `closedPopupMenuRoot`.
+- JavaScript: `@kerfjs/ui/popup-menu` — exports `PopupMenu`, `openPopupMenu`, `openPopupMenuAt`, `closePopupMenu`, `isPopupMenuOpen`, `closedPopupMenuRoot`, `wireContextMenuTrigger`.
 - CSS: the browser build of `@kerfjs/ui/popup-menu` pulls its CSS automatically; import `@kerfjs/ui/popup-menu.css` manually only without the `browser` export condition.
 - Theme CSS: import `@kerfjs/ui/webawesome.css` once.
 - Registration: import `@kerfjs/ui/popup-menu/register` once (a side effect).
@@ -62,7 +62,7 @@ Exact prop names and types: [`@kerfjs/ui/popup-menu`](../public-api-signatures-v
 
 ## State and wiring
 
-**The app owns:** commands and their delegated actions; which items are enabled; the checked state of checkbox choices, which the menu reports as requested in its kui-menu-select event; reactions to the menu opening or closing; contextmenu event handling and identification of the menu root when using a pointer-anchored context menu.
+**The app owns:** commands and their delegated actions; which items are enabled; the checked state of checkbox choices, which the menu reports as requested in its kui-menu-select event; reactions to the menu opening or closing; choosing the menu root for a context menu; wireContextMenuTrigger(root, selector, open) calls open once per right-click, Shift+F10, or context-menu key (WebKit sends no keyboard contextmenu) with the point and opener to pass to openPopupMenuAt.
 
 No wiring helper.
 
