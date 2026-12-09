@@ -41,6 +41,7 @@ Exact prop names and types: [`@kerfjs/ui/progress-bar`](../public-api-signatures
 - brand, success, warning, or danger tone
 - default 6px or compact 4px track
 - ariaLabel without a visible label
+- flush drops its own 1px + 8px inset inside a parent that already owns it, so a sibling title Row and flush Text share the bar's column
 
 ## Composition
 

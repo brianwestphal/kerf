@@ -1,8 +1,11 @@
+import { Badge } from '@kerfjs/ui/badge';
 import { Button } from '@kerfjs/ui/button';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
+import { ContentItem } from '@kerfjs/ui/content-item';
 import { List } from '@kerfjs/ui/list';
 import { ProgressBar } from '@kerfjs/ui/progress-bar';
 import { Row } from '@kerfjs/ui/row';
+import { Text } from '@kerfjs/ui/text';
 import { signal } from 'kerfjs';
 
 /** The delegated action that advances the demo upload by one file. */
@@ -84,6 +87,35 @@ export function ProgressBarDemo() {
           />
           <ProgressBar ariaLabel="Sync Progress" value={0.4} size="compact" />
         </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Flush in a Card"
+        viewport={{ width: 'medium' }}
+        align="none"
+        note="flush drops the bar's own 1px + 8px inset when its parent already owns it, so a title Row, the bar, and a flush Text due line share one text column inside a ContentItem."
+      >
+        <ContentItem
+          appearance="surface"
+          rootAttributes={{ 'data-demo-item': 'flush-progress' }}
+        >
+          <List gap="xs">
+            <Row vAlign="middle" gap="xs" wrap>
+              <Text variant="span" weight="strong">
+                Beta Launch
+              </Text>
+              <Badge tone="info">In Progress</Badge>
+            </Row>
+            <ProgressBar
+              ariaLabel="Beta Launch progress"
+              size="compact"
+              value={0.6}
+              flush
+            />
+            <Text flush size="compact" tone="quiet">
+              Due March 14
+            </Text>
+          </List>
+        </ContentItem>
       </CatalogExample>
     </CatalogExampleStack>
   );

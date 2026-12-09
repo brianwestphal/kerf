@@ -191,3 +191,22 @@ test('ProgressRing reports its value as a named progressbar and spins when indet
     }),
   ).toEqual([0, -1, 1, 0].map((value) => expect.closeTo(value, 5)));
 });
+
+test('a flush ProgressBar shares the text column of its card siblings (KF-SKK87D)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/?component=progress-bar');
+  const card = page.locator('[data-demo-item="flush-progress"]');
+  const edges = await card.evaluate((item) => {
+    const left = (selector: string) =>
+      item.querySelector(selector)!.getBoundingClientRect().left;
+    return {
+      title: left('[data-component="row"] .kui-text'),
+      track: left('.kui-progress-bar__track'),
+      due: left('.kui-text[data-flush="true"]'),
+    };
+  });
+  expect(edges.track).toBeCloseTo(edges.title, 0);
+  expect(edges.due).toBeCloseTo(edges.title, 0);
+});

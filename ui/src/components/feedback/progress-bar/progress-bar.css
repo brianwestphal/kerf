@@ -22,6 +22,11 @@
   border: var(--kui-layout-item-border-width, 1px) solid transparent;
 }
 
+.kui-progress-bar[data-flush="true"] {
+  padding: 0;
+  border: 0;
+}
+
 .kui-progress-bar[data-size="compact"] {
   --_kui-progress-bar-height: remify(4px);
 }

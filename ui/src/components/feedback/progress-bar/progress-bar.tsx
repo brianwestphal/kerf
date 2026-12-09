@@ -18,6 +18,7 @@ const PROGRESS_BAR_PROTECTED = new Set([
   'data-tone',
   'data-size',
   'data-indeterminate',
+  'data-flush',
 ]);
 
 export type ProgressBarProps = {
@@ -37,6 +38,13 @@ export type ProgressBarProps = {
   showValue?: boolean;
   tone?: ProgressTone;
   size?: ProgressBarSize;
+  /**
+   * Drop the shared block-content inset (the transparent 1px border and 8px
+   * padding) so the bar sits on its parent's content edge, like `Text flush`.
+   * Use it when the parent already owns that inset, so a sibling `Row` or
+   * flush `Text` shares the bar's text column.
+   */
+  flush?: boolean;
   id?: string;
   rootAttributes?: ProgressBarRootAttributes;
   className?: string;
@@ -75,6 +83,7 @@ export function ProgressBar({
   ariaLabel,
   tone = 'brand',
   size = 'default',
+  flush = false,
   id,
   rootAttributes = {},
   className = '',
@@ -98,6 +107,7 @@ export function ProgressBar({
       data-tone={tone}
       data-size={size}
       data-indeterminate={clamped === undefined ? '' : undefined}
+      data-flush={flush ? 'true' : undefined}
       slot={slot}
     >
       {label === undefined && !shownValue ? null : (

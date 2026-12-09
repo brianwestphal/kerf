@@ -37,6 +37,23 @@ The bar takes the full available width and the shared block-content inset (a
 transparent 1px border and 8px padding), so its label sits on the same text
 column as `Text`.
 
+Inside a parent that already owns that inset, such as a `ContentItem` card
+holding a title `Row`, the bar, and a due line, set `flush`: the bar drops its
+own border and padding and sits on the parent's content edge, so the title,
+the track, and a `flush` `Text` share one column.
+
+```tsx
+<ContentItem appearance="surface">
+  <List gap="xs">
+    <Row>
+      <Text variant="span" weight="strong">Beta Launch</Text>
+    </Row>
+    <ProgressBar ariaLabel="Beta Launch progress" size="compact" value={0.6} flush />
+    <Text flush size="compact" tone="quiet">Due March 14</Text>
+  </List>
+</ContentItem>
+```
+
 ## ProgressRing
 
 - **Name.** `label` is required: the ring is `role="progressbar"` with

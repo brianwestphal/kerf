@@ -8742,6 +8742,13 @@ type ProgressBarProps = {
     showValue?: boolean;
     tone?: ProgressTone;
     size?: ProgressBarSize;
+    /**
+     * Drop the shared block-content inset (the transparent 1px border and 8px
+     * padding) so the bar sits on its parent's content edge, like `Text flush`.
+     * Use it when the parent already owns that inset, so a sibling `Row` or
+     * flush `Text` shares the bar's text column.
+     */
+    flush?: boolean;
     id?: string;
     rootAttributes?: ProgressBarRootAttributes;
     className?: string;
@@ -8763,7 +8770,7 @@ type ProgressBarProps = {
  * native element carries the progressbar role and its value to assistive
  * technology; `valueText` replaces the spoken percentage.
  */
-declare function ProgressBar({ value, max, valueText, showValue, label, ariaLabel, tone, size, id, rootAttributes, className, slot, }: ProgressBarProps): kerfjs.SafeHtml;
+declare function ProgressBar({ value, max, valueText, showValue, label, ariaLabel, tone, size, flush, id, rootAttributes, className, slot, }: ProgressBarProps): kerfjs.SafeHtml;
 
 export { ProgressBar, type ProgressBarProps, type ProgressBarRootAttributes, type ProgressBarSize, type ProgressTone };
 ```

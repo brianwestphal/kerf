@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 486200,
-  "measuredLargestJavaScriptGzip": 164545,
-  "measuredTotalJavaScriptGzip": 486150,
+  "totalJavaScriptGzip": 486400,
+  "measuredLargestJavaScriptGzip": 164544,
+  "measuredTotalJavaScriptGzip": 486332,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8579,6 +8579,22 @@
         "measuredTotalJavaScriptGzip": 486150,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 486200
+      }
+    },
+    {
+      "at": "2026-12-09T08:22:27.456Z",
+      "reason": "ProgressBar flush prop and its Flush in a Card demo example (KF-SKK87D)",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 486150,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486200
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 486332,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486400
       }
     }
   ]

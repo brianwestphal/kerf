@@ -99,6 +99,24 @@ describe('ProgressBar', () => {
     expect(host.querySelector('.kui-progress-bar__value')).toBeNull();
   });
 
+  it('drops its own inset when flush (KF-SKK87D)', () => {
+    const flush = String(<ProgressBar ariaLabel="Sync" value={0.5} flush />);
+    expect(flush).toContain('data-flush="true"');
+    expect(String(<ProgressBar ariaLabel="Sync" value={0.5} />)).not.toContain(
+      'data-flush',
+    );
+    // An application data-flush cannot override the prop.
+    expect(
+      String(
+        <ProgressBar
+          ariaLabel="Sync"
+          value={0.5}
+          rootAttributes={{ 'data-flush': 'true' }}
+        />,
+      ),
+    ).not.toContain('data-flush');
+  });
+
   it('rejects an invalid max or value', () => {
     expect(() => ProgressBar({ ariaLabel: 'X', max: 0 })).toThrow(
       'ProgressBar max must be a positive number.',
