@@ -35,7 +35,7 @@ describe('ToolbarText description', () => {
       /\b(id|role|aria-level)=/,
     );
     expect(output).toContain(
-      '<span class="kui-toolbar-text__text" id="title" role="heading" aria-level="2">Custom Commands</span>',
+      '<span class="kui-toolbar-text__text" data-toolbar-text-title id="title" role="heading" aria-level="2">Custom Commands</span>',
     );
   });
 
@@ -45,7 +45,7 @@ describe('ToolbarText description', () => {
     );
     expect(output).toContain('id="title" role="heading" aria-level="1"');
     expect(output).toContain(
-      '<span class="kui-toolbar-text__text">Inbox</span>',
+      '<span class="kui-toolbar-text__text" data-toolbar-text-title>Inbox</span>',
     );
     expect(output).not.toContain('data-has-description');
   });

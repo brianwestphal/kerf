@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 486100,
-  "measuredLargestJavaScriptGzip": 164542,
-  "measuredTotalJavaScriptGzip": 486049,
+  "totalJavaScriptGzip": 486200,
+  "measuredLargestJavaScriptGzip": 164545,
+  "measuredTotalJavaScriptGzip": 486150,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8563,6 +8563,22 @@
         "measuredTotalJavaScriptGzip": 486049,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 486100
+      }
+    },
+    {
+      "at": "2026-12-09T07:54:35.751Z",
+      "reason": "Public query hooks: data-toolbar-zone, data-toolbar-text-title, data-pane-header/footer markers, the sheet grabber's aria-value restore, and their catalog variants (KF-MWMMTW)",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164542,
+        "measuredTotalJavaScriptGzip": 486049,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486100
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164545,
+        "measuredTotalJavaScriptGzip": 486150,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486200
       }
     }
   ]

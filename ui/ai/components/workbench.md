@@ -57,6 +57,7 @@ Exact prop names and types: [`@kerfjs/ui/workbench`](../public-api-signatures-v1
 - narrow or compact single-track responsive fill
 - safe-area restore control
 - chrome dividers only while scrolled (wired by wireScrollDividers)
+- query hook: each rail or drawer content region carries data-workbench-panel-content for runtime queries (not styling)
 
 ## Composition
 

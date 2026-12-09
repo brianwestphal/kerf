@@ -84,7 +84,7 @@ describe('NavStack markup', () => {
     expect(html).not.toContain('data-nav-back');
     expect(html).toContain('data-nav-active="true"');
     expect(html).toContain(
-      '<span class="kui-toolbar-text" data-component="toolbar-text" data-size="xlarge" data-fill="true"><span class="kui-toolbar-text__text">Home</span></span>',
+      '<span class="kui-toolbar-text" data-component="toolbar-text" data-size="xlarge" data-fill="true"><span class="kui-toolbar-text__text" data-toolbar-text-title>Home</span></span>',
     );
   });
 
@@ -99,7 +99,7 @@ describe('NavStack markup', () => {
     expect(html).toContain('data-nav-back');
     expect(html).toContain('aria-label="Back"');
     expect(html).toContain(
-      '<div class="kui-toolbar__center"><span class="kui-toolbar-text" data-component="toolbar-text" data-size="large"><span class="kui-toolbar-text__text">Detail</span></span></div>',
+      '<div class="kui-toolbar__center" data-toolbar-zone="center"><span class="kui-toolbar-text" data-component="toolbar-text" data-size="large"><span class="kui-toolbar-text__text" data-toolbar-text-title>Detail</span></span></div>',
     );
     // Non-top views are hidden but kept mounted.
     expect(html).toContain(
@@ -124,7 +124,7 @@ describe('NavStack markup', () => {
     expect(html).toContain('aria-label="Go back"');
     expect(html).toContain('kui-nav-stack tall');
     expect(html).toContain(
-      '<div class="kui-toolbar__trailing"><button>Edit</button></div>',
+      '<div class="kui-toolbar__trailing" data-toolbar-zone="trailing"><button>Edit</button></div>',
     );
     expect(html).toContain('data-nav-stack-bottom');
   });
@@ -415,7 +415,7 @@ describe('NavStack markup', () => {
     expect(html).not.toContain('data-nav-back');
     expect(html).not.toContain('kui-nav-stack__actions');
     expect(html).toContain(
-      '<span class="kui-toolbar-text" data-component="toolbar-text" data-size="xlarge" data-fill="true"><span class="kui-toolbar-text__text"></span></span>',
+      '<span class="kui-toolbar-text" data-component="toolbar-text" data-size="xlarge" data-fill="true"><span class="kui-toolbar-text__text" data-toolbar-text-title></span></span>',
     );
   });
 

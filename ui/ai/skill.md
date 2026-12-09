@@ -1,7 +1,7 @@
 ---
 name: kerf-ui
 description: Build interfaces with kerfjs and the @kerfjs/ui production component package. Use whenever code imports @kerfjs/ui or a task asks for Kerf UI components.
-kerf-ui-skill-version: 1.76.0
+kerf-ui-skill-version: 1.77.0
 ---
 
 # Building with @kerfjs/ui
@@ -75,6 +75,16 @@ tooltip to the same signal. Whether an optional line or badge exists is
 still decided by the host render, so pass `undefined`, not a signal holding
 `''`, to drop it. `enableWarnings({ valueOnlyRerender: true })` from
 `kerfjs/dev` flags the remaining re-renders whose only change was text.
+
+### Query parts through data hooks
+
+To measure or locate a component part at runtime, query its documented
+`data-*` hook, never a `.kui-*` class: `[data-toolbar-zone="leading"]` (also
+`center` / `trailing`), `[data-toolbar-text-title]`, `[data-pane-header]` /
+`[data-pane-footer]`, and `[data-workbench-panel-content]`. Hooks are for
+queries and measurement only. A DialogSurface bottom-sheet grabber restores
+its own `aria-value*` after a morph, so never replace it to rewire it. See
+[`docs/component-contract.md`](../docs/component-contract.md#public-query-hooks).
 
 ### Lowered surfaces are translucent
 

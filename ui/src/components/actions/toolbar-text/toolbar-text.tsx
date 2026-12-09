@@ -153,7 +153,9 @@ export function ToolbarText({
         id={id}
         slot={slot}
       >
-        <span class="kui-toolbar-text__text">{text}</span>
+        <span class="kui-toolbar-text__text" data-toolbar-text-title>
+          {text}
+        </span>
       </button>
     );
   const described = description !== undefined && !placeholder;
@@ -162,6 +164,7 @@ export function ToolbarText({
   ) : (
     <span
       class="kui-toolbar-text__text"
+      data-toolbar-text-title
       id={described ? id : undefined}
       role={described && headingLevel ? 'heading' : undefined}
       aria-level={described && headingLevel ? String(headingLevel) : undefined}

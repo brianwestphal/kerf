@@ -692,6 +692,15 @@ describe('while open', () => {
     dialog.setAttribute('style', '');
     await flush();
     expect(dialog.style.getPropertyValue(SHEET_HEIGHT_PROPERTY)).toBe('416px');
+    // KF-MWMMTW: a morph strips the live values from the unchanged grabber
+    // (the template carries none); the grabber re-asserts them in place.
+    const min = handle.getAttribute('aria-valuemin');
+    handle.removeAttribute('aria-valuenow');
+    handle.removeAttribute('aria-valuemin');
+    await flush();
+    expect(handle.getAttribute('aria-valuenow')).toBe('400');
+    expect(handle.getAttribute('aria-valuemin')).toBe(min);
+    expect(handle.hasAttribute('aria-valuemax')).toBe(true);
     // A re-render that replaces the grabber rewires the new one.
     const replaced = handle.cloneNode(true) as HTMLElement;
     handle.replaceWith(replaced);

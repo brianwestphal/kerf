@@ -874,6 +874,28 @@ ancestor to change that surface for its tables; the table reads the inherited
 token and falls back to the lowered surface when it is absent. The application
 is responsible for checking text contrast when it supplies a custom background.
 
+### Public query hooks
+
+Applications that measure or locate a component part at runtime query a
+documented `data-*` hook, never a `.kui-*` anatomy class (KF-MWMMTW). Hooks
+are versioned public API: a rename is a breaking change. They identify parts
+for queries and measurement only; styling still goes through props and
+tokens.
+
+| Hook                                              | Element                                                                                              |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `[data-toolbar-zone="leading\|center\|trailing"]` | Each `Toolbar` zone, for measuring siblings or reading a zone's `column-gap`                         |
+| `[data-toolbar-text-title]`                       | The `ToolbarText` title text element (plain, described, or `action`), for its font and natural width |
+| `[data-pane-header]`, `[data-pane-footer]`        | A `Pane`'s header and footer regions, direct children of `[data-component="pane"]`                   |
+| `[data-workbench-panel-content]`                  | The region inside a `Workbench` rail or drawer that holds the panel's content                        |
+
+For example, `rail.querySelector(':scope > [data-workbench-panel-content] >
+[data-component="pane"] > [data-pane-header] [data-component="…"]')` checks
+which header a rail shows. A `DialogSurface` bottom-sheet grabber needs no
+hook: it re-asserts its live `aria-valuemin` / `aria-valuemax` /
+`aria-valuenow` when an application morph strips them, so the app never
+replaces it to rewire it.
+
 ## Imports and side effects
 
 Every component has an explicit JS and CSS subpath. In CSS-aware browser builds,

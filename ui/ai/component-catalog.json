@@ -783,7 +783,8 @@
         "scoped tint re-deriving surface and text tokens from an app color (tint)",
         "clear (transparent) overlay header, optionally with the scroll-edge material (headerPresentation: clear, scrollEdge: material)",
         "compactChrome { header, footer }: fixed, scroll, or overlay (opened by compactChromeOpen), applied by a NavStack view, TabNavigator scene, full-screen dialog, or compact Workbench",
-        "content height (default) or filling a definite-height parent (fill)"
+        "content height (default) or filling a definite-height parent (fill)",
+        "query hooks: the header and footer regions carry data-pane-header and data-pane-footer for runtime queries (not styling)"
       ],
       "accessibility": [
         "Choose semantic root and content elements that match the region and provide labels for landmark elements.",
@@ -1434,7 +1435,8 @@
         "inline, overlay, or hidden responsive presentation",
         "narrow or compact single-track responsive fill",
         "safe-area restore control",
-        "chrome dividers only while scrolled (wired by wireScrollDividers)"
+        "chrome dividers only while scrolled (wired by wireScrollDividers)",
+        "query hook: each rail or drawer content region carries data-workbench-panel-content for runtime queries (not styling)"
       ],
       "accessibility": [
         "Give the Workbench and each meaningful rail or drawer an accessible label.",
@@ -1985,7 +1987,8 @@
         "compact density: a 40px header (34px band, 3px block insets) for an embedded panel, filled with compact ToolbarControlGroups",
         "app bar or bottom bar claiming its screen edges (safeAreaEdges)",
         "typed hideBelow/showBelow thresholds at the nearest Toolbar content width",
-        "ToolbarButton corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone"
+        "ToolbarButton corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone",
+        "query hooks: each zone carries data-toolbar-zone=\"leading|center|trailing\" for runtime measurement (not styling)"
       ],
       "accessibility": [
         "Supply a label when the toolbar needs an accessible name."
@@ -2404,7 +2407,8 @@
         "header with label text or heading content, headerActions, a close button, and an optional footer; withoutHeader for content that owns its heading and close control",
         "normal (default) or quiet closeEmphasis on the built-in close button",
         "accessible description by describedBy: the heading ToolbarText descriptionId or app-owned body summary copy",
-        "light dismiss (a backdrop press closes; otherwise the panel pulses)"
+        "light dismiss (a backdrop press closes; otherwise the panel pulses)",
+        "a resizable bottom sheet's grabber re-asserts its live aria-value* attributes after an application morph strips them"
       ],
       "accessibility": [
         "DialogSurface is a native <dialog> opened modally (showModal): it is in the top layer, the rest of the page is inert, focus stays inside, and it returns to the opener on close. Focus starts on an autofocus element, otherwise on the panel.",
@@ -3037,7 +3041,8 @@
         "description: quiet single-line supporting copy under a read-only title, aligned with its text, with descriptionId for aria-describedby",
         "dark (loud-surface foreground)",
         "typed hideBelow/showBelow thresholds at the nearest Toolbar content width",
-        "bound text: text and description accept a ReadonlySignal<string> (BoundText) that updates in place without a host render"
+        "bound text: text and description accept a ReadonlySignal<string> (BoundText) that updates in place without a host render",
+        "query hook: the title text element carries data-toolbar-text-title for runtime font and width measurement (not styling)"
       ],
       "accessibility": [
         "Plain text is not a heading; pass headingLevel to expose role=heading + aria-level for a page/section title.",

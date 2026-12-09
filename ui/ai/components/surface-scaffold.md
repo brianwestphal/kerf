@@ -66,6 +66,7 @@ Exact prop names and types: [`@kerfjs/ui/surface-scaffold`](../public-api-signat
 - normal (default) or quiet closeEmphasis on the built-in close button
 - accessible description by describedBy: the heading ToolbarText descriptionId or app-owned body summary copy
 - light dismiss (a backdrop press closes; otherwise the panel pulses)
+- a resizable bottom sheet's grabber re-asserts its live aria-value\* attributes after an application morph strips them
 
 **CSS-value props** (typed builders from `@kerfjs/ui/css-values`; raw CSS strings are rejected):
 

@@ -346,6 +346,15 @@ unchanged. Presence stays structural: an optional detail line or badge exists
 when the prop is set, so drop it with `undefined`. Core's
 `valueOnlyRerender` dev warning finds remaining text-only re-renders.
 
+**Public query hooks (KF-MWMMTW, shipped).** Applications measure component
+parts through documented `data-*` hooks rather than `.kui-*` anatomy classes:
+`data-toolbar-zone` (`leading` / `center` / `trailing`),
+`data-toolbar-text-title`, `data-pane-header` / `data-pane-footer`, and
+`data-workbench-panel-content`. A DialogSurface bottom-sheet grabber re-asserts
+its live `aria-value*` attributes after an application morph strips them.
+The hook table lives in
+[`ui/docs/component-contract.md`](../ui/docs/component-contract.md#public-query-hooks).
+
 Catalog demos follow the single
 [`ui/docs/catalog.md` authoring contract](../ui/docs/catalog.md#catalog-demo-authoring-contract).
 The published `ui/ai/catalog-authoring.json` companion artifact lets AI tools

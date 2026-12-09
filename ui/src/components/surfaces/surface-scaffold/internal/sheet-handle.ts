@@ -1,3 +1,5 @@
+import { realmOf } from '../../../../shared/dom/realm.js';
+
 /**
  * The bottom-sheet resize grabber shared by `DialogSurface` and the core
  * `kerfjs/overlay` sheets `wireOverlaySheets` wires: a `role="separator"`
@@ -6,6 +8,13 @@
  * its ARIA values. The sheet's height rule reads the published property and
  * adds back its block-end clearance.
  */
+
+/** The live separator values a grabber keeps on its element. */
+const VALUE_ATTRIBUTES = [
+  'aria-valuemin',
+  'aria-valuemax',
+  'aria-valuenow',
+] as const;
 
 /** Arrow-key step, and the Page Up/Down step, in px. */
 const STEP = 16;
@@ -84,7 +93,19 @@ export function wireSheetHandle(
   handle.addEventListener('focus', onFocus);
   handle.addEventListener('keydown', onKeydown);
   handle.addEventListener('pointerdown', onPointerdown);
+  // The rendered handle carries no values, so an application morph removes
+  // the live ones as stale attributes. Re-assert them on the same element
+  // (KF-MWMMTW): the app need not replace the handle to rewire it.
+  const restore = new (realmOf(handle).MutationObserver)(() => {
+    if (VALUE_ATTRIBUTES.some((name) => !handle.hasAttribute(name)))
+      syncSheetHandleValues(handle, target.panel);
+  });
+  restore.observe(handle, {
+    attributes: true,
+    attributeFilter: [...VALUE_ATTRIBUTES],
+  });
   return () => {
+    restore.disconnect();
     handle.removeEventListener('focus', onFocus);
     handle.removeEventListener('keydown', onKeydown);
     handle.removeEventListener('pointerdown', onPointerdown);

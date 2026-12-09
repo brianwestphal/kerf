@@ -159,9 +159,15 @@ export function Toolbar({
   };
   const zones = (
     <>
-      <div class="kui-toolbar__leading">{leading}</div>
-      <div class="kui-toolbar__center">{center}</div>
-      <div class="kui-toolbar__trailing">{trailing}</div>
+      <div class="kui-toolbar__leading" data-toolbar-zone="leading">
+        {leading}
+      </div>
+      <div class="kui-toolbar__center" data-toolbar-zone="center">
+        {center}
+      </div>
+      <div class="kui-toolbar__trailing" data-toolbar-zone="trailing">
+        {trailing}
+      </div>
     </>
   );
   return position === 'footer' ? (

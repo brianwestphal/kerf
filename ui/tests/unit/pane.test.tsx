@@ -42,13 +42,13 @@ describe('Pane', () => {
     );
     expect(html).toContain('aria-label="Workspace"');
     expect(html).toContain(
-      '<header class="kui-pane__header kui-pane__toolbar rail-header"><strong>Primary</strong><span>Secondary</span></header>',
+      '<header class="kui-pane__header kui-pane__toolbar rail-header" data-pane-header><strong>Primary</strong><span>Secondary</span></header>',
     );
     expect(html).toContain(
       '<nav class="kui-pane__content kui-content rail-content" aria-label="Workspace pages"><a href="/inbox">Inbox</a></nav>',
     );
     expect(html).toContain(
-      '<footer class="kui-pane__footer rail-footer"><small>Ready</small></footer>',
+      '<footer class="kui-pane__footer rail-footer" data-pane-footer><small>Ready</small></footer>',
     );
     expect(html.match(/data-separator-[^=]+="true"/g)).toHaveLength(4);
   });

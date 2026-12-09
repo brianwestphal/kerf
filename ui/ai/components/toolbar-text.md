@@ -47,6 +47,7 @@ Exact prop names and types: [`@kerfjs/ui/toolbar-text`](../public-api-signatures
 - dark (loud-surface foreground)
 - typed hideBelow/showBelow thresholds at the nearest Toolbar content width
 - bound text: text and description accept a ReadonlySignal\<string> (BoundText) that updates in place without a host render
+- query hook: the title text element carries data-toolbar-text-title for runtime font and width measurement (not styling)
 
 **CSS-value props** (typed builders from `@kerfjs/ui/css-values`; raw CSS strings are rejected):
 

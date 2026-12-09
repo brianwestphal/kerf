@@ -45,6 +45,7 @@ Exact prop names and types: [`@kerfjs/ui/toolbar`](../public-api-signatures-v1.m
 - app bar or bottom bar claiming its screen edges (safeAreaEdges)
 - typed hideBelow/showBelow thresholds at the nearest Toolbar content width
 - ToolbarButton corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone
+- query hooks: each zone carries data-toolbar-zone="leading|center|trailing" for runtime measurement (not styling)
 
 ## Composition
 

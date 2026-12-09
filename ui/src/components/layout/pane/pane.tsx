@@ -422,13 +422,17 @@ export function Pane({
       {header === undefined ? null : (
         <header
           class={`kui-pane__header kui-pane__toolbar ${headerClassName}`.trim()}
+          data-pane-header
         >
           {header}
         </header>
       )}
       {content}
       {footer === undefined ? null : (
-        <footer class={`kui-pane__footer ${footerClassName}`.trim()}>
+        <footer
+          class={`kui-pane__footer ${footerClassName}`.trim()}
+          data-pane-footer
+        >
           {footer}
         </footer>
       )}

@@ -12,7 +12,7 @@ describe('Toolbar position semantics', () => {
     expect(footer).toMatch(/^<footer class="kui-toolbar"/);
     expect(footer).toContain('aria-label="Commands"');
     expect(footer).toContain(
-      '<div class="kui-toolbar__leading"><button>Run</button></div>',
+      '<div class="kui-toolbar__leading" data-toolbar-zone="leading"><button>Run</button></div>',
     );
     expect(footer.replaceAll('footer', 'header')).toBe(header);
   });

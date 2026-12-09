@@ -54,6 +54,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Public query hooks for Toolbar, ToolbarText, Pane, and Workbench parts (KF-MWMMTW).** Toolbar zones carry `data-toolbar-zone`, the ToolbarText title carries `data-toolbar-text-title`, Pane header and footer carry `data-pane-header` / `data-pane-footer`, and `data-workbench-panel-content` is now documented. Applications can measure these parts without private `.kui-*` classes. A DialogSurface bottom-sheet grabber also restores its live `aria-value*` attributes after an application morph strips them.
+
 - **StateBanner, ToolbarText, and Badge text props accept signals (KF-DV0HVG).** `StateBanner` `title` / `detail` / `badge`, `ToolbarText` `text` / `description`, and `Badge` text children take a `BoundText` (`string | ReadonlySignal<string>`). A ticking value such as `Working · 8s` updates its text node in place without re-running the host render. A truncating Badge binds its tooltip to the same signal.
 
 - **TreeList supports controlled multiple selection (KF-07424X).** Use the platform modifier to toggle rows, Shift to select a visible range, and row menus to act on the selected group.

@@ -63,6 +63,7 @@ Exact prop names and types: [`@kerfjs/ui/pane`](../public-api-signatures-v1.md#k
 - clear (transparent) overlay header, optionally with the scroll-edge material (headerPresentation: clear, scrollEdge: material)
 - compactChrome { header, footer }: fixed, scroll, or overlay (opened by compactChromeOpen), applied by a NavStack view, TabNavigator scene, full-screen dialog, or compact Workbench
 - content height (default) or filling a definite-height parent (fill)
+- query hooks: the header and footer regions carry data-pane-header and data-pane-footer for runtime queries (not styling)
 
 ## Composition
 

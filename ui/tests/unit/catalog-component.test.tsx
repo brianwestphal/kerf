@@ -85,7 +85,7 @@ describe('Catalog', () => {
       '<nav aria-label="Acme UI Components" data-catalog-sidebar>',
     );
     expect(html).toContain(
-      'data-component="toolbar-text" data-size="large" role="heading" aria-level="1"><span class="kui-toolbar-text__text">Acme UI</span>',
+      'data-component="toolbar-text" data-size="large" role="heading" aria-level="1"><span class="kui-toolbar-text__text" data-toolbar-text-title>Acme UI</span>',
     );
     expect(html).toContain(
       'data-component="text" data-tone="quiet" data-size="compact"',
@@ -112,7 +112,7 @@ describe('Catalog', () => {
     );
     // Detail header shows the active name + description
     expect(html).toContain(
-      'data-component="toolbar-text" data-size="xlarge" role="heading" aria-level="2"><span class="kui-toolbar-text__text">Select</span>',
+      'data-component="toolbar-text" data-size="xlarge" role="heading" aria-level="2"><span class="kui-toolbar-text__text" data-toolbar-text-title>Select</span>',
     );
     expect(html).toContain('A value list.');
     // Stage renders the app-provided content
@@ -301,7 +301,7 @@ describe('Catalog', () => {
       }),
     );
     expect(html).toContain(
-      'data-component="toolbar-text" data-size="xlarge" role="heading" aria-level="2"><span class="kui-toolbar-text__text"></span>',
+      'data-component="toolbar-text" data-size="xlarge" role="heading" aria-level="2"><span class="kui-toolbar-text__text" data-toolbar-text-title></span>',
     );
     expect(html).not.toContain('kui-catalog__description');
     expect(html).not.toContain('kui-catalog__resource"');
@@ -445,7 +445,7 @@ describe('Catalog', () => {
       }),
     );
     expect(html).toContain(
-      'data-component="toolbar-text" data-size="xlarge" role="heading" aria-level="2"><span class="kui-toolbar-text__text">Input</span>',
+      'data-component="toolbar-text" data-size="xlarge" role="heading" aria-level="2"><span class="kui-toolbar-text__text" data-toolbar-text-title>Input</span>',
     );
     expect(html).toContain('A form field.');
   });
