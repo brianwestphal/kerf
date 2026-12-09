@@ -36,6 +36,7 @@ No props: this entry has no JavaScript API.
 - empty
 - busy
 - spinner
+- bound text: title, detail, and badge accept a ReadonlySignal\<string> (BoundText) that updates in place without a host render
 
 ## Composition
 

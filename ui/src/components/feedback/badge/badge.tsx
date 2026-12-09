@@ -1,5 +1,6 @@
-import type { SafeHtml } from 'kerfjs';
+import { isSafeHtml, type SafeHtml } from 'kerfjs';
 
+import type { BoundText } from '../../../shared/content/bound-text.js';
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
 import type { CssLength } from '../../../shared/styles/css-values.js';
 import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
@@ -58,7 +59,12 @@ interface BadgeCommonProps {
 
 /** A badge that shows a short status, count, or category as visible text. */
 export interface BadgeTextProps extends BadgeCommonProps {
-  children: SafeHtml | string | number;
+  /**
+   * The visible text. A signal renders as a value hole that updates in place
+   * without a host render (KF-DV0HVG); a truncating badge binds its tooltip
+   * to the same signal.
+   */
+  children: SafeHtml | BoundText | number;
   /** Decorative leading icon, normally an unsized LucideIcon, 4px before the text. */
   icon?: SafeHtml;
   appearance?: BadgeAppearance;
@@ -159,9 +165,13 @@ export function Badge(props: BadgeProps) {
   // A truncated label keeps its full text as the hover tooltip.
   const tooltip =
     title ??
-    (truncates && (typeof children === 'string' || typeof children === 'number')
-      ? String(children)
-      : undefined);
+    (!truncates
+      ? undefined
+      : typeof children === 'string' || typeof children === 'number'
+        ? String(children)
+        : isSafeHtml(children)
+          ? undefined
+          : children);
   return (
     <span
       {...identity}

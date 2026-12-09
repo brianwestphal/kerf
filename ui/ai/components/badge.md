@@ -38,6 +38,7 @@ Exact prop names and types: [`@kerfjs/ui/badge`](../public-api-signatures-v1.md#
 - title tooltip and data-\* rootAttributes
 - maxWidth caps the badge and truncates long text with an ellipsis, defaulting the title to string or number content
 - placement="corner": a count or dot straddling the top-trailing corner of an icon-only Button or a ToolbarControlGroup button
+- bound text: string children may be a ReadonlySignal\<string> (BoundText) that updates in place without a host render; a truncating badge binds its tooltip to it
 
 ## Composition
 

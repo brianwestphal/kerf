@@ -46,6 +46,7 @@ Exact prop names and types: [`@kerfjs/ui/toolbar-text`](../public-api-signatures
 - description: quiet single-line supporting copy under a read-only title, aligned with its text, with descriptionId for aria-describedby
 - dark (loud-surface foreground)
 - typed hideBelow/showBelow thresholds at the nearest Toolbar content width
+- bound text: text and description accept a ReadonlySignal\<string> (BoundText) that updates in place without a host render
 
 **CSS-value props** (typed builders from `@kerfjs/ui/css-values`; raw CSS strings are rejected):
 

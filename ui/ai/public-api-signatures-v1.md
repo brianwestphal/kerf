@@ -265,6 +265,7 @@ export { Sides, Toolbar, type ToolbarConfig, type ToolbarDensity, type ToolbarPo
 
 ```ts
 import * as kerfjs from 'kerfjs';
+import { B as BoundText } from './bound-text-APboV7wZ.js';
 import { R as RootDataAttributes } from './extension-attributes-CnqvBmj3.js';
 import { CssLength } from './css-values.js';
 
@@ -273,7 +274,11 @@ type ToolbarTextTone = 'default' | 'dark';
 /** ARIA heading level for a title exposed as a heading landmark. */
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 interface ToolbarTextBaseProps {
-    text: string;
+    /**
+     * The title. A signal renders as a value hole, so the text updates in place
+     * without re-running the host render; truncation still applies.
+     */
+    text: BoundText;
     size?: ToolbarTextSize;
     /**
      * Use loud-toolbar foregrounds on a toolbar painted with the inverse loud
@@ -331,9 +336,10 @@ type ToolbarTextProps = ToolbarTextBaseProps & (({
      * share the toolbar's control band and the same text start, with or
      * without a leading icon group. With a description, `id` and
      * `headingLevel` apply to the title alone, so a dialog's
-     * `aria-labelledby` names only the title.
+     * `aria-labelledby` names only the title. A signal ("Working · 8s")
+     * updates in place without re-running the host render.
      */
-    description?: string;
+    description?: BoundText;
     /** Id for the description, for a dialog's `aria-describedby`. */
     descriptionId?: string;
 } & ToolbarTextWrappingProps) | {
@@ -348,7 +354,7 @@ type ToolbarTextProps = ToolbarTextBaseProps & (({
 });
 declare function ToolbarText({ text, size, tone, hideBelow, showBelow, className, id, headingLevel, placeholder, wrap, ellipsis, maxLines, fill, slot, action, description, descriptionId, rootAttributes, }: ToolbarTextProps): kerfjs.SafeHtml;
 
-export { type HeadingLevel, ToolbarText, type ToolbarTextProps, type ToolbarTextSize, type ToolbarTextTone };
+export { BoundText, type HeadingLevel, ToolbarText, type ToolbarTextProps, type ToolbarTextSize, type ToolbarTextTone };
 ```
 
 ## `@kerfjs/ui/toolbar-control-group`
@@ -361,6 +367,7 @@ import { CssLength } from './css-values.js';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
 import { ButtonLabel } from './button.js';
 import './badge.js';
+import './bound-text-APboV7wZ.js';
 
 type ToolbarControlGroupAppearance = 'contained' | 'borderless';
 type ToolbarControlGroupTone = 'default' | 'dark';
@@ -836,6 +843,7 @@ export { PopupMenu, type PopupMenuAnchor, type PopupMenuDivider, type PopupMenuE
 ```ts
 import { SafeHtml } from 'kerfjs';
 import { HeadingLevel } from './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './extension-attributes-CnqvBmj3.js';
 import './css-values.js';
 
@@ -2332,6 +2340,7 @@ import './toolbar.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 ```
 
 ## `@kerfjs/ui/wire-nav-stack`
@@ -2378,6 +2387,7 @@ import './toolbar.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 
 /**
  * The roomy list pane's `ResizableRegion`: its committed `size` and `min` /
@@ -2764,6 +2774,7 @@ import { ToolbarConfig } from './toolbar.js';
 import './css-values.js';
 import './surface-tint-DQgYCaP9.js';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './flex-alignment-4ms8ZbV8.js';
 import './scroll-clearance-BikHljTc.js';
 import './sides-BPSWde0A.js';
@@ -3811,6 +3822,7 @@ import './panel-toolbar-CEcHHDkn.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './resizable-region.js';
 
 /**
@@ -3969,6 +3981,7 @@ import './panel-toolbar-CEcHHDkn.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './resizable-region.js';
 
 /** The shipped Kerf UI catalog, including its curated Web Awesome integration catalog. */
@@ -3999,6 +4012,7 @@ import './panel-toolbar-CEcHHDkn.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './resizable-region.js';
 
 /**
@@ -4056,6 +4070,7 @@ import './panel-toolbar-CEcHHDkn.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './resizable-region.js';
 
 interface WireCatalogOptions {
@@ -4665,6 +4680,7 @@ export { Select, type SelectChoice, type SelectFocusRingOwner, type SelectMultip
 
 ```ts
 import { SafeHtml } from 'kerfjs';
+import { B as BoundText } from './bound-text-APboV7wZ.js';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 import { S as Sides } from './sides-BPSWde0A.js';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
@@ -4685,10 +4701,18 @@ type StateBannerRootAttributes = Readonly<Record<`data-${string}`, string | unde
     'data-placeholder'?: never;
 }>;
 interface StateBannerProps {
-    title: string;
-    detail?: string;
-    /** Optional compact status or count shown beside the title. */
-    badge?: string;
+    /**
+     * The banner's headline. A signal renders as a value hole, so ticking copy
+     * ("No activity for 6m") updates in place without a host render.
+     */
+    title: BoundText;
+    /** Supporting copy; a signal updates in place like `title`. */
+    detail?: BoundText;
+    /**
+     * Optional compact status or count shown beside the title; a signal
+     * updates in place like `title`.
+     */
+    badge?: BoundText;
     icon?: SafeHtml;
     /**
      * The banner's action: one or more controls, laid out as a wrapping,
@@ -4732,7 +4756,7 @@ interface StateBannerProps {
 }
 declare function StateBanner({ title, detail, badge, icon, action, tone, urgency, copyLayout, actionPlacement, presentation, dividerSides, className, rootAttributes, placeholder, slot, }: StateBannerProps): SafeHtml;
 
-export { SemanticTone, StateBanner, type StateBannerActionPlacement, type StateBannerCopyLayout, type StateBannerPresentation, type StateBannerProps, type StateBannerRootAttributes, type StateBannerTone, type StateBannerUrgency };
+export { BoundText, SemanticTone, StateBanner, type StateBannerActionPlacement, type StateBannerCopyLayout, type StateBannerPresentation, type StateBannerProps, type StateBannerRootAttributes, type StateBannerTone, type StateBannerUrgency };
 ```
 
 ## `@kerfjs/ui/empty-state`
@@ -5094,6 +5118,7 @@ export { type ActionHandler, type DelegateActionsOptions, action, delegateAction
 
 ```ts
 import { SafeHtml } from 'kerfjs';
+import { B as BoundText } from './bound-text-APboV7wZ.js';
 import { CssLength } from './css-values.js';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
 
@@ -5133,7 +5158,12 @@ interface BadgeCommonProps {
 }
 /** A badge that shows a short status, count, or category as visible text. */
 interface BadgeTextProps extends BadgeCommonProps {
-    children: SafeHtml | string | number;
+    /**
+     * The visible text. A signal renders as a value hole that updates in place
+     * without a host render (KF-DV0HVG); a truncating badge binds its tooltip
+     * to the same signal.
+     */
+    children: SafeHtml | BoundText | number;
     /** Decorative leading icon, normally an unsized LucideIcon, 4px before the text. */
     icon?: SafeHtml;
     appearance?: BadgeAppearance;
@@ -5192,6 +5222,7 @@ export { Badge, type BadgeAppearance, type BadgeDotProps, type BadgePlacement, t
 import { SafeHtml } from 'kerfjs';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
 import { BadgeAppearance, BadgeShape, BadgeSize } from './badge.js';
+import './bound-text-APboV7wZ.js';
 import './css-values.js';
 
 /**
@@ -5933,6 +5964,7 @@ import './toolbar.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './resizable-region.js';
 
 /** The list column: a secondary title, its own controls, and the list. */
@@ -6069,6 +6101,7 @@ import './toolbar.js';
 import './lucide-icon.js';
 import 'lucide';
 import './toolbar-text.js';
+import './bound-text-APboV7wZ.js';
 import './resizable-region.js';
 
 /**
@@ -8265,6 +8298,7 @@ export { type AnchoredSurfaceOptions, type AnchoredSurfacePoint, type AnchoredSu
 import * as kerfjs from 'kerfjs';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 import { BadgeTone } from './badge.js';
+import './bound-text-APboV7wZ.js';
 import './css-values.js';
 import './semantic-tone-CdW013KF.js';
 
@@ -8522,6 +8556,7 @@ import { R as RootDataAttributes } from './extension-attributes-CnqvBmj3.js';
 import { ButtonTone, ButtonEmphasis, ButtonSize } from './button.js';
 import './semantic-content-BbzjvSu9.js';
 import './badge.js';
+import './bound-text-APboV7wZ.js';
 import './css-values.js';
 import './semantic-tone-CdW013KF.js';
 

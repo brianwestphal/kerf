@@ -54,6 +54,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **StateBanner, ToolbarText, and Badge text props accept signals (KF-DV0HVG).** `StateBanner` `title` / `detail` / `badge`, `ToolbarText` `text` / `description`, and `Badge` text children take a `BoundText` (`string | ReadonlySignal<string>`). A ticking value such as `Working · 8s` updates its text node in place without re-running the host render. A truncating Badge binds its tooltip to the same signal.
+
 - **TreeList supports controlled multiple selection (KF-07424X).** Use the platform modifier to toggle rows, Shift to select a visible range, and row menus to act on the selected group.
 
 - **Content-width TabBars (KF-NC70QT).** Set `allocation="content"` so tabs keep their full labels and icons. A narrow strip scrolls through an oversized tab, and fit reports tell the application how much more space the selected tab needs.

@@ -334,6 +334,18 @@ inherited 1em size. `LoadingSpinner.color` accepts the same typed foreground
 colors as `LucideIcon.color`, paints the SVG inline, and inherits the surrounding
 text color when omitted.
 
+**Bound text props (KF-DV0HVG, shipped).** `StateBanner` `title` / `detail` /
+`badge`, `ToolbarText` `text` / `description`, and `Badge` text children accept
+`BoundText` (`string | ReadonlySignal<string>`, exported from `@kerfjs/ui` and
+the component subpaths). A signal renders as a core value hole, so inside
+`mount()` a write updates that text node without re-running the host render
+(a ticking `Working · 8s` description, a `No activity for 6m` title); outside a
+mount it renders the current value. Truncation, a truncating Badge's tooltip
+(bound to the same signal), and StateBanner's `role="status"` semantics are
+unchanged. Presence stays structural: an optional detail line or badge exists
+when the prop is set, so drop it with `undefined`. Core's
+`valueOnlyRerender` dev warning finds remaining text-only re-renders.
+
 Catalog demos follow the single
 [`ui/docs/catalog.md` authoring contract](../ui/docs/catalog.md#catalog-demo-authoring-contract).
 The published `ui/ai/catalog-authoring.json` companion artifact lets AI tools

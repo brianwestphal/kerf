@@ -1,3 +1,4 @@
+import type { BoundText } from '../../../shared/content/bound-text.js';
 import {
   filterDataAttributes,
   type RootDataAttributes,
@@ -5,6 +6,7 @@ import {
 import { type CssLength, em } from '../../../shared/styles/css-values.js';
 import { Skeleton } from '../../feedback/skeleton/skeleton.js';
 
+export type { BoundText } from '../../../shared/content/bound-text.js';
 export type ToolbarTextSize =
   'xlarge' | 'xlarge-fixed' | 'large' | 'default' | 'small' | 'xsmall';
 
@@ -14,7 +16,11 @@ export type ToolbarTextTone = 'default' | 'dark';
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface ToolbarTextBaseProps {
-  text: string;
+  /**
+   * The title. A signal renders as a value hole, so the text updates in place
+   * without re-running the host render; truncation still applies.
+   */
+  text: BoundText;
   size?: ToolbarTextSize;
   /**
    * Use loud-toolbar foregrounds on a toolbar painted with the inverse loud
@@ -75,9 +81,10 @@ export type ToolbarTextProps = ToolbarTextBaseProps &
          * share the toolbar's control band and the same text start, with or
          * without a leading icon group. With a description, `id` and
          * `headingLevel` apply to the title alone, so a dialog's
-         * `aria-labelledby` names only the title.
+         * `aria-labelledby` names only the title. A signal ("Working · 8s")
+         * updates in place without re-running the host render.
          */
-        description?: string;
+        description?: BoundText;
         /** Id for the description, for a dialog's `aria-describedby`. */
         descriptionId?: string;
       } & ToolbarTextWrappingProps)

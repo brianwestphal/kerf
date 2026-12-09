@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 486000,
-  "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 485953,
+  "totalJavaScriptGzip": 486100,
+  "measuredLargestJavaScriptGzip": 164542,
+  "measuredTotalJavaScriptGzip": 486049,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8547,6 +8547,22 @@
         "measuredTotalJavaScriptGzip": 485953,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 486000
+      }
+    },
+    {
+      "at": "2026-12-09T07:45:18.048Z",
+      "reason": "BoundText props: catalog variants document signal-bound StateBanner/ToolbarText/Badge text and Badge binds its truncation tooltip (KF-DV0HVG)",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 485953,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164542,
+        "measuredTotalJavaScriptGzip": 486049,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486100
       }
     }
   ]

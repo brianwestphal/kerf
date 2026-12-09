@@ -90,7 +90,8 @@
         "leading icon",
         "title tooltip and data-* rootAttributes",
         "maxWidth caps the badge and truncates long text with an ellipsis, defaulting the title to string or number content",
-        "placement=\"corner\": a count or dot straddling the top-trailing corner of an icon-only Button or a ToolbarControlGroup button"
+        "placement=\"corner\": a count or dot straddling the top-trailing corner of an icon-only Button or a ToolbarControlGroup button",
+        "bound text: string children may be a ReadonlySignal<string> (BoundText) that updates in place without a host render; a truncating badge binds its tooltip to it"
       ],
       "accessibility": [
         "Badge is non-interactive. Supply label when visible content is abbreviated, and ariaHidden when it repeats an accessible name owned by the surrounding component. A text-free dot must take either label (exposed as an image) or ariaHidden, which the types enforce.",
@@ -3035,7 +3036,8 @@
         "placeholder (loading)",
         "description: quiet single-line supporting copy under a read-only title, aligned with its text, with descriptionId for aria-describedby",
         "dark (loud-surface foreground)",
-        "typed hideBelow/showBelow thresholds at the nearest Toolbar content width"
+        "typed hideBelow/showBelow thresholds at the nearest Toolbar content width",
+        "bound text: text and description accept a ReadonlySignal<string> (BoundText) that updates in place without a host render"
       ],
       "accessibility": [
         "Plain text is not a heading; pass headingLevel to expose role=heading + aria-level for a page/section title.",
@@ -9381,7 +9383,8 @@
         "banner",
         "empty",
         "busy",
-        "spinner"
+        "spinner",
+        "bound text: title, detail, and badge accept a ReadonlySignal<string> (BoundText) that updates in place without a host render"
       ],
       "accessibility": [
         "Choose polite status versus assertive alert deliberately."

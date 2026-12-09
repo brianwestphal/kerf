@@ -1,5 +1,6 @@
 import type { SafeHtml } from 'kerfjs';
 
+import type { BoundText } from '../../../shared/content/bound-text.js';
 import type { KerfUiContent } from '../../../shared/content/semantic-content.js';
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
 import type { Sides } from '../../../shared/layout/sides.js';
@@ -8,6 +9,7 @@ import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
 import { Badge } from '../badge/badge.js';
 import { Skeleton } from '../skeleton/skeleton.js';
 
+export type { BoundText } from '../../../shared/content/bound-text.js';
 export type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
 /** @deprecated Use SemanticTone. */
 export type StateBannerTone = SemanticTone;
@@ -38,10 +40,18 @@ export type StateBannerRootAttributes = Readonly<
 >;
 
 export interface StateBannerProps {
-  title: string;
-  detail?: string;
-  /** Optional compact status or count shown beside the title. */
-  badge?: string;
+  /**
+   * The banner's headline. A signal renders as a value hole, so ticking copy
+   * ("No activity for 6m") updates in place without a host render.
+   */
+  title: BoundText;
+  /** Supporting copy; a signal updates in place like `title`. */
+  detail?: BoundText;
+  /**
+   * Optional compact status or count shown beside the title; a signal
+   * updates in place like `title`.
+   */
+  badge?: BoundText;
   icon?: SafeHtml;
   /**
    * The banner's action: one or more controls, laid out as a wrapping,

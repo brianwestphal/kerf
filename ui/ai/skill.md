@@ -1,7 +1,7 @@
 ---
 name: kerf-ui
 description: Build interfaces with kerfjs and the @kerfjs/ui production component package. Use whenever code imports @kerfjs/ui or a task asks for Kerf UI components.
-kerf-ui-skill-version: 1.75.3
+kerf-ui-skill-version: 1.76.0
 ---
 
 # Building with @kerfjs/ui
@@ -63,6 +63,18 @@ Migrate Badge/Chip `tone="brand"` to `tone="info"`; `BadgeTone` and
 When conditional `StateBanner` siblings share a parent, give each a stable
 `rootAttributes={{ 'data-key': key }}` so removing an earlier status keeps a
 surviving banner's action and focus on the same DOM nodes.
+
+### Ticking text binds
+
+`StateBanner` `title` / `detail` / `badge`, `ToolbarText` `text` /
+`description`, and `Badge` text children accept a `BoundText`
+(`string | ReadonlySignal<string>`). Pass the signal itself for copy that
+ticks, such as `Working · 8s` or `No activity for 6m`: the text node updates
+in place and the host render does not re-run. A truncating `Badge` binds its
+tooltip to the same signal. Whether an optional line or badge exists is
+still decided by the host render, so pass `undefined`, not a signal holding
+`''`, to drop it. `enableWarnings({ valueOnlyRerender: true })` from
+`kerfjs/dev` flags the remaining re-renders whose only change was text.
 
 ### Lowered surfaces are translucent
 
