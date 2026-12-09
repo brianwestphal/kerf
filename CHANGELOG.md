@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A keyed host keeps its scroll position when an earlier sibling leaves (KF-N0WRW8).** The morph moves a short run of preceding siblings past a keyed element instead of moving the keyed element, so WebKit no longer resets scroll containers or drops focus inside it.
+
 - **A right-click on a clipped snap tab reaches the tab (KF-A0JF2K).** TabBar keeps the tab under the pointer through a context-menu press as well as a primary click, so the app's tab menu opens. Keyboard focus still reveals clipped tabs.
 
 - **List moves no longer restyle whole lists beside a left CollapsiblePanel (KF-7R7XJ9).** The left panel's edge-inset restore keys its inner sibling selector, so Chromium invalidates only panels when a row moves or is inserted.

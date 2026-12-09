@@ -105,6 +105,131 @@ describe('morph()', () => {
     observer.disconnect();
   });
 
+  // KF-N0WRW8: without moveBefore (WebKit), re-inserting a keyed host resets
+  // its scroll containers and drops focus. When a short run of siblings ahead
+  // of it leaves or shifts, the run moves past the host instead.
+  describe('keeps a keyed host in place when earlier siblings leave', () => {
+    /** Live nodes removed or re-inserted under `live` by `run`. */
+    function movedBy(run: () => void): Node[] {
+      const observer = new MutationObserver(() => {});
+      observer.observe(live, { childList: true });
+      run();
+      const records = observer.takeRecords();
+      observer.disconnect();
+      return records.flatMap((record) => [...record.addedNodes]);
+    }
+
+    it('when a menu host before it closes', () => {
+      live.innerHTML =
+        '<span data-menu>menu</span>\n<div data-key="work"><input></div><span>status</span>';
+      const work = live.querySelector('[data-key="work"]')!;
+      const status = live.lastElementChild!;
+      const input = work.querySelector('input')!;
+      input.focus();
+      const added = movedBy(() =>
+        morph(
+          live,
+          renderTemplate(
+            '<div data-key="work"><input></div><span>status</span>',
+          ),
+        ),
+      );
+      expect(added).not.toContain(work);
+      expect(Array.from(live.children)).toEqual([work, status]);
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('when a differently keyed sibling before it leaves', () => {
+      live.innerHTML =
+        '<div data-key="menu">menu</div><div data-key="work">W</div>';
+      const work = live.lastElementChild!;
+      const added = movedBy(() =>
+        morph(live, renderTemplate('<div data-key="work">W</div>')),
+      );
+      expect(added).not.toContain(work);
+      expect(Array.from(live.children)).toEqual([work]);
+    });
+
+    it('while a preceding sibling the template still needs moves past it', () => {
+      live.innerHTML =
+        '<footer>F</footer><!-- note --><main data-key="a">A</main>';
+      const [footer, main] = Array.from(live.children);
+      const added = movedBy(() =>
+        morph(
+          live,
+          renderTemplate(
+            '<main data-key="a">A</main><!-- note --><footer>F</footer>',
+          ),
+        ),
+      );
+      expect(added).not.toContain(main);
+      expect(Array.from(live.children)).toEqual([main, footer]);
+      expect(live.innerHTML).toBe(
+        '<main data-key="a">A</main><!-- note --><footer>F</footer>',
+      );
+    });
+
+    it('but moves the keyed node itself past a long run', () => {
+      const items = Array.from({ length: 17 }, (_, i) => `<li>${i}</li>`);
+      live.innerHTML = `${items.join('')}<li data-key="k">K</li>`;
+      const keyed = live.lastElementChild!;
+      const added = movedBy(() =>
+        morph(live, renderTemplate(`<li data-key="k">K</li>${items.join('')}`)),
+      );
+      expect(added).toEqual([keyed]);
+      expect(live.firstElementChild).toBe(keyed);
+      expect(live.children).toHaveLength(18);
+    });
+
+    it('but never carries a list marker or list rows', () => {
+      live.innerHTML = '<!--kf-list:0--><li>row</li><i data-key="k">K</i>';
+      const row = live.querySelector('li')!;
+      const keyed = live.querySelector('i')!;
+      const added = movedBy(() =>
+        morph(
+          live,
+          renderTemplate('<i data-key="k">K</i><!--kf-list:0-->'),
+          new Set([row]),
+        ),
+      );
+      expect(added).toEqual([keyed]);
+      expect(live.firstChild).toBe(keyed);
+      expect(row.isConnected).toBe(true);
+
+      live.innerHTML = '<b>x</b><li>row</li><i data-key="k">K</i>';
+      const [, ownedRow, k] = Array.from(live.children);
+      const rowMoves = movedBy(() =>
+        morph(
+          live,
+          renderTemplate('<i data-key="k">K</i><b>x</b>'),
+          new Set([ownedRow]),
+        ),
+      );
+      expect(rowMoves).toEqual([k]);
+      expect(ownedRow.isConnected).toBe(true);
+    });
+
+    it('and moves a keyed node the cursor already passed', () => {
+      // The list-marker lookahead carries a keyed interloper behind the
+      // cursor along with the list region.
+      live.innerHTML =
+        '<p>x</p><!--kf-list:0--><b data-key="k">K</b><li>row</li>';
+      const row = live.querySelector('li')!;
+      const keyed = live.querySelector('b')!;
+      morph(
+        live,
+        renderTemplate('<!--kf-list:0--><b data-key="k">K</b>'),
+        new Set([row]),
+      );
+      expect(Array.from(live.childNodes).map((n) => n.nodeName)).toEqual([
+        '#comment',
+        'LI',
+        'B',
+      ]);
+      expect(live.querySelector('b')).toBe(keyed);
+    });
+  });
+
   it('removes a keyed live node that is missing from the template (orphan path)', () => {
     live.innerHTML = '<p id="a">A</p><p id="b">B</p><p id="c">C</p>';
     // Template skips "b" but keeps "a" and "c".

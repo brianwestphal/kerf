@@ -127,6 +127,43 @@ test('removing a stale prefix leaves a keyed host and its native popover connect
   });
 });
 
+// KF-N0WRW8: WebKit has no moveBefore, so a keyed host the morph re-inserted
+// lost its scroll offsets and focus. A closing menu host before the keyed work
+// area now moves past it, and the work area never leaves the document.
+test('a sibling leaving before a keyed host keeps its scroll and focus (all engines)', async ({
+  page,
+}) => {
+  expect(
+    await page.evaluate(() => {
+      const { morph } = (window as any).kerf;
+      const rows = Array.from({ length: 60 }, (_, i) => `<p>Row ${i}</p>`).join(
+        '',
+      );
+      const work = `<div data-key="work"><div class="list" style="height:200px;overflow:auto">${rows}</div><button>Menu</button></div>`;
+      const root = document.createElement('main');
+      root.innerHTML = `<span data-menu>open menu</span>${work}<span>status</span>`;
+      document.body.append(root);
+      const host = root.querySelector('[data-key="work"]')!;
+      const list = host.querySelector<HTMLElement>('.list')!;
+      const button = host.querySelector('button')!;
+      list.scrollTop = 301;
+      button.focus();
+      const observer = new MutationObserver(() => {});
+      observer.observe(root, { childList: true });
+      morph(root, `${work}<span>status</span>`);
+      const added = observer
+        .takeRecords()
+        .flatMap((record) => [...record.addedNodes]);
+      observer.disconnect();
+      return {
+        hostStayed: !added.includes(host) && root.firstElementChild === host,
+        scrollTop: list.scrollTop,
+        focused: document.activeElement === button,
+      };
+    }),
+  ).toEqual({ hostStayed: true, scrollTop: 301, focused: true });
+});
+
 test('where moveBefore is supported, a running CSS animation survives the reorder without restarting', async ({
   page,
 }) => {

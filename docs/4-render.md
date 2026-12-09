@@ -46,7 +46,14 @@ The rule of thumb: **bind values, re-render structure.** A signal handed straigh
 When a keyed element follows ordinary unkeyed siblings whose tags have no
 remaining match in the template, the morph removes those siblings in place.
 The keyed element stays connected, preserving native state such as an open
-popover inside it.
+popover inside it. When a short run of other siblings (at most 16 nodes, with
+no `each()` marker or row) still sits before the keyed element, for example a
+differently keyed node or a tag the template needs later, the morph moves that
+run past the keyed element instead of moving the keyed element. The order is
+the same either way, but engines without `moveBefore()` (WebKit) reset scroll
+offsets and drop focus inside a re-inserted subtree (KF-N0WRW8, a closing menu
+host before a keyed work area reset its list's scroll). A longer run keeps the
+single move of the keyed element.
 
 Elements without a key are matched positionally by tag name, with a forward lookahead: when the element at a position doesn't match (say, a conditional banner was removed this render, shifting everything after it), the diff scans later live siblings for the first same-tag unkeyed element and moves it up instead of rebuilding it from the template. Stateful subtrees — most importantly the parent of an `each()` list — keep their node identity when a sibling before them appears or disappears. Pure-HTML diffs work fine without keys; you only need keys when list rows reorder, are inserted in the middle, or removed.
 

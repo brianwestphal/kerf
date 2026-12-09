@@ -268,6 +268,41 @@ function afterListRegion(
   return last.nextSibling;
 }
 
+/** The most nodes {@link moveRunPast} moves to keep one keyed host still. */
+const RUN_MOVE_LIMIT = 16;
+
+/**
+ * Moves the live nodes from `from` up to (not including) the keyed `matched`
+ * to just after it, and reports whether it did. Moving `matched` before `from`
+ * gives the same order, but without `moveBefore` (WebKit) re-inserting the
+ * keyed host detaches it: its scroll containers reset and focus drops
+ * (KF-N0WRW8: a closing menu host before a keyed work area reset the list's
+ * scroll on every close). The run is usually one conditional sibling the walk
+ * will match later or remove. A long run, a list marker or a list row keeps the
+ * old single move, so a keyed reorder stays one move and rows never travel.
+ */
+function moveRunPast(
+  parent: Element,
+  from: Node | null,
+  matched: Node,
+  ownedItems: ReadonlySet<Element>,
+): boolean {
+  const run: Node[] = [];
+  for (let node = from; node !== matched; node = node.nextSibling) {
+    if (
+      node === null ||
+      run.length === RUN_MOVE_LIMIT ||
+      isListMarker(node) ||
+      (node.nodeType === ELEMENT_NODE && ownedItems.has(node as Element))
+    )
+      return false;
+    run.push(node);
+  }
+  const ref = matched.nextSibling;
+  for (const node of run) moveNode(parent, node, ref);
+  return true;
+}
+
 function morphChildren(
   fromParent: Element,
   toParent: Element,
@@ -324,8 +359,10 @@ function morphChildren(
       if (matched !== fromChild) {
         // A keyed match found elsewhere is a genuine move of a connected node —
         // `moveNode` preserves its live state (focus / animation / iframe) via
-        // `moveBefore` where supported.
-        moveNode(fromParent, matched, fromChild);
+        // `moveBefore` where supported. A short run before the match moves
+        // past it instead (same order), keeping the keyed host in place.
+        if (!moveRunPast(fromParent, fromChild, matched, ownedItems))
+          moveNode(fromParent, matched, fromChild);
       } else {
         fromChild = skipOwned(fromChild.nextSibling, ownedItems);
       }
