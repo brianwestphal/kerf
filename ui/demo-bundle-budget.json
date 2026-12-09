@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 484100,
+  "totalJavaScriptGzip": 485800,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 484078,
+  "measuredTotalJavaScriptGzip": 485745,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8515,6 +8515,22 @@
         "measuredTotalJavaScriptGzip": 484078,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 484100
+      }
+    },
+    {
+      "at": "2026-12-09T01:50:13.515Z",
+      "reason": "Support controlled TreeList multiple selection and its catalog demo",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 484078,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 484100
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 485745,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 485800
       }
     }
   ]

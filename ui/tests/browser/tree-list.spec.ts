@@ -8,7 +8,7 @@ test('TreeList opens, navigates, and chooses with the pointer and keyboard', asy
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?component=tree-list');
-  const tree = page.getByRole('tree', { name: 'Files' });
+  const tree = page.getByRole('tree', { name: 'Files', exact: true });
   const row = (name: string) => tree.getByRole('treeitem', { name });
   await expect(row('button.tsx')).toHaveAttribute('aria-selected', 'true');
 
@@ -126,6 +126,120 @@ test('TreeList row actions share one menu across pointer and keyboard input', as
   ).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('TreeList chooses visible ranges while focus and collapsed selections stay independent', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/?component=tree-list');
+  const tree = page.getByRole('tree', { name: 'Changed files' });
+  const row = (name: string) =>
+    tree.getByRole('treeitem', { name, exact: true });
+  const choose = (name: string) => row(name).getByText(name, { exact: true });
+  const selection = () =>
+    tree
+      .locator('[role="treeitem"][aria-selected="true"]')
+      .evaluateAll((rows) =>
+        rows.map((item) => item.getAttribute('data-item-id')),
+      );
+  const modifier = await page.evaluate(() =>
+    /mac|iphone|ipad/.test(window.navigator.platform.toLowerCase())
+      ? 'Meta'
+      : 'Control',
+  );
+  await expect(tree).toHaveAttribute('aria-multiselectable', 'true');
+  await expect.poll(selection).toEqual(['app', 'styles']);
+  await choose('styles.css').click();
+  await expect.poll(selection).toEqual(['styles']);
+  await choose('app.tsx').click({ modifiers: [modifier] });
+  await expect.poll(selection).toEqual(['app', 'styles']);
+  await choose('README.md').click({ modifiers: ['Shift'] });
+  await expect.poll(selection).toEqual(['app', 'routes', 'styles', 'readme']);
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
+
+  await row('app.tsx').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(row('routes.ts')).toBeFocused();
+  await expect.poll(selection).toEqual(['app', 'routes', 'styles', 'readme']);
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(row('styles.css')).toBeFocused();
+  await expect(row('styles.css')).toHaveAttribute('tabindex', '0');
+  await expect.poll(selection).toEqual(['app', 'routes', 'styles']);
+  await page.keyboard.press('Shift+Home');
+  await expect.poll(selection).toEqual(['src', 'app']);
+  await page.keyboard.press('Shift+End');
+  await expect.poll(selection).toEqual(['app', 'routes', 'styles', 'readme']);
+  await page.keyboard.press(`${modifier}+a`);
+  await expect
+    .poll(selection)
+    .toEqual(['src', 'app', 'routes', 'styles', 'readme']);
+  await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
+  if (info.project.name === 'chromium') {
+    await tree.screenshot({
+      animations: 'disabled',
+      path: info.outputPath('KF-07424X-multiple-selection-1280.png'),
+    });
+  }
+
+  const disclosure = row('src').locator('.kui-list-item__disclosure');
+  await disclosure.click();
+  await expect(row('app.tsx')).toHaveCount(0);
+  await choose('README.md').click({ modifiers: [modifier] });
+  await expect.poll(selection).toEqual(['src']);
+  await disclosure.click();
+  await expect.poll(selection).toEqual(['src', 'app', 'routes', 'styles']);
+  await choose('README.md').click({ modifiers: ['Shift'] });
+  await expect.poll(selection).toEqual(['readme']);
+});
+
+test('TreeList menus keep a selected group and choose an outside row before opening', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/?component=tree-list');
+  const tree = page.getByRole('tree', { name: 'Changed files' });
+  const row = (name: string) =>
+    tree.getByRole('treeitem', { name, exact: true });
+  const menu = (name: string) =>
+    page.getByRole('menu', { name: `Actions for ${name}` });
+  const output = page.locator('[data-tree-list-demo-paths]');
+  const command = (name: string) =>
+    menu(name).getByRole('menuitem', { name: 'Show selected paths' });
+  const trigger = (name: string) =>
+    row(name).getByRole('button', { name: `Actions for ${name}` });
+  await expect(row('app.tsx')).toHaveAttribute('aria-selected', 'true');
+  await expect(row('styles.css')).toHaveAttribute('aria-selected', 'true');
+  if (info.project.name === 'chromium') {
+    await tree.screenshot({
+      animations: 'disabled',
+      path: info.outputPath('KF-07424X-multiple-selection-390.png'),
+    });
+  }
+  await trigger('styles.css').click();
+  await command('styles.css').click();
+  await expect(output).toHaveText('src/app.tsx, src/styles.css');
+
+  await row('README.md').hover();
+  await trigger('README.md').click();
+  await expect(row('README.md')).toHaveAttribute('aria-selected', 'true');
+  await expect(row('styles.css')).toHaveAttribute('aria-selected', 'false');
+  await command('README.md').click();
+  await expect(output).toHaveText('README.md');
+
+  await row('routes.ts')
+    .getByText('routes.ts', { exact: true })
+    .click({ button: 'right' });
+  await expect(row('routes.ts')).toHaveAttribute('aria-selected', 'true');
+  await command('routes.ts').click();
+  await expect(output).toHaveText('src/routes.ts');
+
+  await row('app.tsx').focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(row('app.tsx')).toHaveAttribute('aria-selected', 'true');
+  await expect(menu('app.tsx')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(row('app.tsx')).toBeFocused();
+});
+
 // KF-1XBJDT: flow layout must preserve real variable row heights and native
 // focus scrolling; the large-project benchmark must not assume fixed rows.
 test('TreeList preserves variable heights, density and focus scrolling', async ({
@@ -134,7 +248,7 @@ test('TreeList preserves variable heights, density and focus scrolling', async (
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?component=tree-list');
-    const tree = page.getByRole('tree', { name: 'Files' });
+    const tree = page.getByRole('tree', { name: 'Files', exact: true });
     const rows = tree.getByRole('treeitem');
     await tree.evaluate((element) => {
       const tree = element as HTMLElement;
@@ -218,8 +332,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/?component=tree-list');
       const demo = page.locator('[data-demo="tree-list"]');
-      await expect(demo.getByRole('tree', { name: 'Files' })).toBeVisible();
-      await demo.getByRole('treeitem', { name: 'src' }).focus();
+      const files = demo.getByRole('tree', { name: 'Files', exact: true });
+      await expect(files).toBeVisible();
+      await files.getByRole('treeitem', { name: 'src', exact: true }).focus();
       await page.keyboard.press('ArrowDown');
       await animationsSettled(page);
       await demo.screenshot({

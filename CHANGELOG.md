@@ -44,6 +44,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **TreeList supports controlled multiple selection (KF-07424X).** Use the platform modifier to toggle rows, Shift to select a visible range, and row menus to act on the selected group.
+
 - **Content-width TabBars (KF-NC70QT).** Set `allocation="content"` so tabs keep their full labels and icons. A narrow strip scrolls through an oversized tab, and fit reports tell the application how much more space the selected tab needs.
 
 - **Reorder rich cards (KF-74KN6X).** Interactive `ContentItem` cards can opt into pointer and keyboard reordering through `wireListReorder`. Selected cards move together, and nested controls keep their own actions.

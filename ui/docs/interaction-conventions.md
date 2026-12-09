@@ -28,6 +28,7 @@ Use the spacing scale by relationship: 8px within a group, 16px between like gro
 ## Lists and selection
 
 - Use ordinary row selection for browsing. Checkboxes mean multi-selection for a bulk task, not the default way to open an item. Keep selected, focused, disabled, loading, and error cues distinct and accessible without color alone.
+- In a multiple-selection tree, plain click replaces the selection, Cmd on Apple platforms or Ctrl elsewhere toggles a row, and Shift selects the visible range. Unmodified arrow keys move focus. A row menu keeps the group when opened on a selected row and selects just that row when opened outside the group. See [TreeList multiple selection](tree-list.md#multiple-selection).
 - Put secondary row actions in a meaningful “…” menu and expose the same actions through the row's context menu. Every actionable menu entry has an icon from the application's shared icon set. Double-click opens an editable item; always offer a keyboard and visible edit route too.
 - A collapsible section that has its own commands shows them from one trailing overflow button on its header; the header's label and arrow toggle the section, and the overflow button never does (`ListHeader` `toggle` with `overflowAction`).
 - A section header above summary rows starts its label on the rows' leading-content edge; the header and the rows compact together (`ListHeader` `leadingEdge="summary-row"`).

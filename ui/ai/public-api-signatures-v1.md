@@ -6499,8 +6499,12 @@ interface TreeListProps {
      * Default false preserves ordinary markup composition, including nested lists.
      */
     keyedRows?: boolean;
-    /** The selected node's id. */
-    selected?: string;
+    /** The selected node's id, or an array of ids in multiple-selection mode. */
+    selected?: string | readonly string[];
+    /** Multiple selection opts into controlled pointer and keyboard gestures. */
+    selectionMode?: 'single' | 'multiple';
+    /** The app-owned anchor for the next Shift range in multiple-selection mode. */
+    selectionAnchor?: string;
     /** Delegated action for choosing a row; the row's `data-item-id` names it. */
     action: string;
     /**
@@ -6523,7 +6527,7 @@ interface TreeListProps {
  * which is selected, and handles `action` and `toggleAction`. Wire keyboard
  * navigation with `wireTreeList`.
  */
-declare function TreeList({ id, label, nodes, expanded, selected, action, toggleAction, density, keyedRows, className, rootAttributes, slot, }: TreeListProps): kerfjs.SafeHtml;
+declare function TreeList({ id, label, nodes, expanded, selected, selectionMode, selectionAnchor, action, toggleAction, density, keyedRows, className, rootAttributes, slot, }: TreeListProps): kerfjs.SafeHtml;
 
 export { TreeList, TreeListNode, type TreeListProps };
 ```

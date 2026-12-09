@@ -6,3 +6,12 @@
   display: block;
   min-width: 0;
 }
+
+/* Shift extends the row selection without also selecting the label text. */
+.kui-tree-list[aria-multiselectable="true"] > button[role="treeitem"],
+.kui-tree-list[aria-multiselectable="true"]
+  > [role="treeitem"]
+  > [data-action] {
+  -webkit-user-select: none;
+  user-select: none;
+}

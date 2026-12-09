@@ -23,6 +23,7 @@ const PICK = 'tree-list-demo-pick';
 const NEW_NODE = 'tree-list-demo-new';
 const TOGGLE = 'tree-list-demo-toggle';
 const SHOW_PROJECT = 'tree-list-demo-show-project';
+const SHOW_PATHS = 'tree-list-demo-show-paths';
 
 const folder = <LucideIcon icon={Folder} name="folder" />;
 const code = <LucideIcon icon={FileCode} name="file-code" />;
@@ -40,6 +41,7 @@ const INITIAL_EXPANDED: Record<string, readonly string[]> = {
   files: ['src', 'components'],
   outline: ['pane', 'toolbar', 'folders'],
   projects: ['core'],
+  changes: ['src'],
 };
 const expanded = signal<Record<string, ReadonlySet<string>>>(
   Object.fromEntries(
@@ -50,6 +52,11 @@ const INITIAL_SELECTED = { files: 'button', projects: 'core' };
 const selected = signal<Record<string, string>>(INITIAL_SELECTED);
 const loaded = signal<ReadonlySet<string>>(new Set());
 const projectResult = signal('');
+const INITIAL_CHANGES = { selected: ['app', 'styles'], anchor: 'app' };
+const changes = signal<{ selected: readonly string[]; anchor: string }>(
+  INITIAL_CHANGES,
+);
+const pathsResult = signal('');
 /** How many nodes the outline's "New node" source has added. */
 const added = signal(0);
 
@@ -71,6 +78,8 @@ export function resetTreeListDemo(): void {
   selected.value = INITIAL_SELECTED;
   loaded.value = new Set();
   projectResult.value = '';
+  changes.value = INITIAL_CHANGES;
+  pathsResult.value = '';
   outline.value = OUTLINE;
   added.value = 0;
 }
@@ -96,6 +105,11 @@ export function wireTreeListDemo(canvas: HTMLElement): () => void {
     [SHOW_PROJECT]: (_event, target) => {
       projectResult.value = `Opened ${target.dataset.projectName}`;
     },
+    [SHOW_PATHS]: () => {
+      pathsResult.value = changes.value.selected
+        .map((id) => CHANGED_PATHS[id])
+        .join(', ');
+    },
     [TOGGLE]: (_event, target) => {
       const tree = treeOf(target);
       const id = target.dataset.itemId!;
@@ -118,6 +132,9 @@ export function wireTreeListDemo(canvas: HTMLElement): () => void {
   };
   const stopKeys = wireTreeList(canvas, {
     canDrop,
+    onSelectionChange: ({ treeId, selected, anchor }) => {
+      if (treeId === 'changes') changes.value = { selected, anchor };
+    },
     onMove: (move) => {
       outline.value = moveTreeListNode(outline.value, move);
     },
@@ -309,6 +326,38 @@ const PROJECTS: readonly TreeListNode[] = [
   },
 ];
 
+const CHANGED_PATHS: Record<string, string> = {
+  src: 'src',
+  app: 'src/app.tsx',
+  routes: 'src/routes.ts',
+  styles: 'src/styles.css',
+  readme: 'README.md',
+};
+const changedLeaf = (id: string, label: string): TreeListNode => ({
+  id,
+  label,
+  icon: code,
+  trailingMenu: {
+    label: `Actions for ${label}`,
+    icon: <LucideIcon icon={Ellipsis} name="ellipsis" />,
+    items: [{ label: 'Show selected paths', action: SHOW_PATHS }],
+  },
+});
+const CHANGED_FILES: readonly TreeListNode[] = [
+  {
+    id: 'src',
+    label: 'src',
+    icon: folder,
+    children: [
+      changedLeaf('app', 'app.tsx'),
+      changedLeaf('routes', 'routes.ts'),
+      changedLeaf('styles', 'styles.css'),
+    ],
+  },
+  changedLeaf('readme', 'README.md'),
+  { id: 'lock', label: 'package-lock.json', icon: file, disabled: true },
+];
+
 export function TreeListDemo() {
   const open = expanded.value;
   const chosen = selected.value;
@@ -374,6 +423,25 @@ export function TreeListDemo() {
           toggleAction={TOGGLE}
         />
         <output data-tree-list-demo-command="">{projectResult.value}</output>
+      </CatalogExample>
+      <CatalogExample
+        label="Changed Files"
+        note="Cmd or Ctrl toggles a file. Shift selects a visible range. Open an action menu on any selected file to act on the group."
+        viewport={{ width: 'compact' }}
+      >
+        <TreeList
+          keyedRows
+          id="changes"
+          label="Changed files"
+          nodes={CHANGED_FILES}
+          expanded={open.changes ?? new Set()}
+          selectionMode="multiple"
+          selected={changes.value.selected}
+          selectionAnchor={changes.value.anchor}
+          action={PICK}
+          toggleAction={TOGGLE}
+        />
+        <output data-tree-list-demo-paths="">{pathsResult.value}</output>
       </CatalogExample>
     </CatalogExampleStack>
   );

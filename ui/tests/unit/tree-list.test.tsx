@@ -89,6 +89,30 @@ describe('treeListRows', () => {
 });
 
 describe('TreeList reconciliation', () => {
+  it('updates multiple selections in keyed rows without replacing their elements', () => {
+    const host = document.createElement('div');
+    const selected = signal<readonly string[]>(['index', 'readme']);
+    const dispose = mount(host, () =>
+      TreeList({
+        id: 'multi',
+        label: 'Files',
+        nodes,
+        expanded: ['src'],
+        keyedRows: true,
+        selectionMode: 'multiple',
+        selected: selected.value,
+        action: 'pick',
+        toggleAction: 'toggle',
+      }),
+    );
+    const readme = host.querySelector('[data-item-id="readme"]');
+    expect(readme?.getAttribute('aria-selected')).toBe('true');
+    selected.value = ['index'];
+    expect(host.querySelector('[data-item-id="readme"]')).toBe(readme);
+    expect(readme?.getAttribute('aria-selected')).toBe('false');
+    dispose();
+  });
+
   it('refreshes mutated application nodes in default markup mode', () => {
     const host = document.createElement('div');
     const mutable = { id: 'node', label: 'Before' };
@@ -368,6 +392,44 @@ describe('TreeList markup', () => {
         }),
       ),
     ).not.toContain('treeitem');
+  });
+
+  it('renders multiple selected ids, including a collapsed selection, and one Tab stop', () => {
+    const tree = render({
+      selectionMode: 'multiple',
+      selected: ['badge', 'readme', 'index', 'readme'],
+      selectionAnchor: 'index',
+      rootAttributes: {
+        'data-kui-tree-selected-ids': 'forged',
+        'data-kui-tree-selection-anchor': 'forged',
+      },
+    });
+    expect(tree.getAttribute('aria-multiselectable')).toBe('true');
+    expect(tree.getAttribute('data-kui-tree-selected-ids')).toBe(
+      '["badge","readme","index"]',
+    );
+    expect(tree.getAttribute('data-kui-tree-selection-anchor')).toBe('index');
+    expect(
+      [...tree.querySelectorAll<HTMLElement>('[aria-selected="true"]')].map(
+        (row) => row.dataset.itemId,
+      ),
+    ).toEqual(['index', 'readme']);
+    expect(
+      [...tree.querySelectorAll<HTMLElement>('[tabindex="0"]')].map(
+        (row) => row.dataset.itemId,
+      ),
+    ).toEqual(['index']);
+  });
+
+  it('starts at a visible selection when the multiple-selection anchor is missing from the tree', () => {
+    const tree = render({
+      selectionMode: 'multiple',
+      selected: ['badge', 'readme'],
+      selectionAnchor: 'removed',
+    });
+    expect(
+      tree.querySelector<HTMLElement>('[tabindex="0"]')?.dataset.itemId,
+    ).toBe('readme');
   });
 
   it('keeps a disabled row focusable but without actions', () => {

@@ -11,8 +11,9 @@ A hierarchical list of ListItem rows indented by depth, with a disclosure arrow 
 Show and navigate a hierarchy (a file tree, a document outline, nested categories) as expandable, selectable rows that look like the app's lists.
 
 - People browse or pick from nested items: render TreeList with nodes, expanded, and selected; handle action (choose) and toggleAction (open or close) with delegateActions and re-render; wire wireTreeList for the keyboard.
+- People apply batch actions to a tree: set selectionMode to multiple, pass selected ids and selectionAnchor, and update both in wireTreeList's onSelectionChange callback.
 - Children load on demand: mark the node hasChildren and load them when toggleAction expands it.
-- A node has secondary actions: set trailingMenu and import @kerfjs/ui/popup-menu/register once. The button, right-click, and Shift+F10 open the same menu, and choosing its command preserves the tree selection.
+- A node has secondary actions: set trailingMenu and import @kerfjs/ui/popup-menu/register once. The button, right-click, and Shift+F10 open the same menu. In multiple selection, these menus keep a selected group or select the outside row first.
 
 **Not when:**
 
@@ -43,6 +44,7 @@ Exact prop names and types: [`@kerfjs/ui/tree-list`](../public-api-signatures-v1
 - standard density
 - compact density
 - rows with icons, descriptions, trailing content, and optional overflow menus
+- controlled single or multiple selection
 - disabled rows
 - lazy children (hasChildren)
 
@@ -55,7 +57,7 @@ Exact prop names and types: [`@kerfjs/ui/tree-list`](../public-api-signatures-v1
 
 ## State and wiring
 
-**The app owns:** the nodes and loading their children; which nodes are expanded (flip the id in toggleAction) and which is selected (set it in action); each trailing menu command and any row identity carried in its item attributes.
+**The app owns:** the nodes and loading their children; which nodes are expanded (flip the id in toggleAction), which are selected (set it in action for single selection or onSelectionChange for multiple selection), and the multiple-selection anchor; each trailing menu command and any row identity carried in its item attributes.
 
 **Wiring:** `wireTreeList` is required.
 
@@ -76,6 +78,7 @@ Margin: child · border: child · padding: child (layout role: structure). `self
 
 - The tree is role=tree named by label. Each treeitem has aria-level, aria-posinset, aria-setsize, aria-expanded on rows that expand, and aria-selected. A disabled row is aria-disabled and stays reachable.
 - With wireTreeList: one Tab stop in the tree; Down and Up move, Home and End jump, Right opens a row or enters its first child, Left closes it or returns to its parent, Enter and Space choose, and typing a label's first letters finds the next match.
+- Multiple selection exposes aria-multiselectable. The platform modifier toggles a row, Shift selects a visible range, Shift+Arrow and Shift+Home/End extend it, and Cmd/Ctrl+A selects visible enabled rows.
 - A row with a trailing menu names a distinct menu button and advertises Shift+F10 and ContextMenu on its treeitem. Escape returns focus to the treeitem when the shortcut opened the menu.
 
 The component renders controls inside it, so it cannot sit in the zones of a component whose root is a control or link. (`KUI-V014`)

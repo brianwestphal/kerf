@@ -20,7 +20,12 @@ export {
   treeListRows,
 } from './model/tree-rows.js';
 
-const TREE_LIST_PROTECTED = new Set(['data-component', 'data-tree-list-id']);
+const TREE_LIST_PROTECTED = new Set([
+  'data-component',
+  'data-tree-list-id',
+  'data-kui-tree-selected-ids',
+  'data-kui-tree-selection-anchor',
+]);
 const domToken = (id: string) =>
   Array.from(id, (character) => character.codePointAt(0)!.toString(16)).join(
     '_',
@@ -41,8 +46,12 @@ export interface TreeListProps {
    * Default false preserves ordinary markup composition, including nested lists.
    */
   keyedRows?: boolean;
-  /** The selected node's id. */
-  selected?: string;
+  /** The selected node's id, or an array of ids in multiple-selection mode. */
+  selected?: string | readonly string[];
+  /** Multiple selection opts into controlled pointer and keyboard gestures. */
+  selectionMode?: 'single' | 'multiple';
+  /** The app-owned anchor for the next Shift range in multiple-selection mode. */
+  selectionAnchor?: string;
   /** Delegated action for choosing a row; the row's `data-item-id` names it. */
   action: string;
   /**
@@ -72,6 +81,8 @@ export function TreeList({
   nodes,
   expanded,
   selected,
+  selectionMode = 'single',
+  selectionAnchor,
   action,
   toggleAction,
   density = 'default',
@@ -83,14 +94,26 @@ export function TreeList({
   const rows = treeListRows(nodes, expanded);
   const treeKey = domToken(id);
   const visible = new Set(rows.map((row) => row.node.id));
-  // The Tab stop: the selected row, or the nearest visible ancestor of a
-  // selection inside a collapsed node, or else the first row.
+  const multiple = selectionMode === 'multiple';
+  const selectedIds =
+    typeof selected === 'string'
+      ? [selected]
+      : multiple
+        ? (selected ?? [])
+        : (selected?.slice(0, 1) ?? []);
+  const selection = new Set(selectedIds);
+  const firstVisible = selectedIds.find((id) => visible.has(id));
+  const focusTarget =
+    (multiple ? selectionAnchor : undefined) ?? firstVisible ?? selectedIds[0];
+  // An anchor inside a collapsed subtree can use its nearest visible ancestor.
   const focusId =
-    (selected === undefined
+    (focusTarget === undefined
       ? undefined
-      : treeListPath(nodes, selected)
+      : treeListPath(nodes, focusTarget)
           .reverse()
-          .find((pathId) => visible.has(pathId))) ?? rows[0]?.node.id;
+          .find((pathId) => visible.has(pathId))) ??
+    firstVisible ??
+    rows[0]?.node.id;
   const renderRow = (row: (typeof rows)[number]) => (
     <ListTreeItem
       itemId={row.node.id}
@@ -109,7 +132,7 @@ export function TreeList({
       setSize={row.setSize}
       expandable={row.expandable}
       expanded={row.expanded}
-      selected={row.node.id === selected}
+      selected={selection.has(row.node.id)}
       focusable={row.node.id === focusId}
       disabled={row.node.disabled}
       draggable={row.node.draggable}
@@ -127,8 +150,13 @@ export function TreeList({
       role="tree"
       class={`kui-tree-list ${className}`.trim()}
       aria-label={label}
+      aria-multiselectable={multiple ? 'true' : undefined}
       data-component="tree-list"
       data-tree-list-id={id}
+      data-kui-tree-selected-ids={
+        multiple ? JSON.stringify([...selection]) : undefined
+      }
+      data-kui-tree-selection-anchor={multiple ? selectionAnchor : undefined}
       slot={slot}
     >
       {keyedRows
@@ -145,7 +173,7 @@ export function TreeList({
                   row.setSize,
                   row.expandable,
                   row.expanded,
-                  node.id === selected,
+                  selection.has(node.id),
                   node.id === focusId,
                   density,
                   action,

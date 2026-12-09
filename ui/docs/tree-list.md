@@ -35,6 +35,50 @@ delegateActions(root, "click", {
 const stop = wireTreeList(root);
 ```
 
+## Multiple selection
+
+Use `selectionMode="multiple"` for a tree with batch actions. Keep the ids
+and range anchor in application state. Pass them back as `selected` and
+`selectionAnchor` after each `onSelectionChange`.
+
+```tsx
+const selection = signal<{ selected: readonly string[]; anchor?: string }>({
+  selected: [],
+});
+
+<TreeList
+  id="changes"
+  label="Changed files"
+  nodes={nodes}
+  expanded={expanded.value}
+  selectionMode="multiple"
+  selected={selection.value.selected}
+  selectionAnchor={selection.value.anchor}
+  action="pick-file"
+  toggleAction="toggle-folder"
+/>;
+
+const stop = wireTreeList(root, {
+  onSelectionChange: ({ treeId, selected, anchor }) => {
+    if (treeId === "changes") selection.value = { selected, anchor };
+  },
+});
+```
+
+A plain click replaces the selection. Cmd on Apple platforms or Ctrl
+elsewhere toggles one row and keeps the other selections, including collapsed
+ones. Shift selects the visible range from the anchor. Both the range and
+Select All skip disabled and collapsed rows. Shift+Up/Down and Shift+Home/End
+extend from the same anchor, and Cmd/Ctrl+A selects all visible enabled rows.
+Arrow navigation without Shift moves focus independently of selection. The
+callback receives the resulting ids, anchor, and gesture. Re-render
+synchronously when handling a selection change so a menu command can read the
+current selection.
+
+The multiple-selection callback handles choosing rows when installed. Keep
+handling `toggleAction` and menu actions with the app's delegated handlers.
+With single selection, the delegated `action` still chooses the row.
+
 ## Nodes
 
 A `TreeListNode` has an `id` (the row's `data-item-id` and its key across
@@ -82,7 +126,10 @@ const project: TreeListNode = {
 };
 ```
 
-The trailing button opens the menu without choosing the row. A right-click
+In single selection, the trailing button opens the menu independently of
+the selected row. In multiple selection, a menu opened on a selected row
+keeps the group selected. Opening a menu on an unselected row selects just
+that row first. Batch commands read the application’s current selection. A right-click
 on the row opens the same commands at the pointer. Shift+F10 or the Context
 Menu key opens them from the focused treeitem. Escape returns focus to the
 treeitem when it opened the menu. The tree keeps one Tab stop. Menu actions
@@ -99,8 +146,12 @@ disabling the menu.
 - `id` and `label` (required): the tree's identity and accessible name.
 - `nodes` and `expanded` (required): the hierarchy and the ids of open nodes.
 - `keyedRows`: opt into native keyed rows; default false. Requires immutable node identities and placement outside an enclosing `each()` row.
-- `selected`: the chosen node's id. It is the tree's Tab stop; when it sits
-  inside a collapsed node, its nearest visible ancestor is.
+- `selectionMode`: `single` by default or `multiple` for controlled multi-selection.
+- `selected`: the chosen id, or an array of ids in multiple selection.
+  Its first visible row supplies the initial Tab stop. A selection inside a
+  collapsed node can use its nearest visible ancestor.
+- `selectionAnchor`: the id that anchors the next Shift range in multiple
+  selection. It also supplies the initial Tab stop when visible.
 - `action` and `toggleAction` (required): delegated actions for choosing a
   row and for its disclosure arrow. Both carry `data-item-id`.
 - `density`: `standard` (44px rows) or `compact` (36px).
