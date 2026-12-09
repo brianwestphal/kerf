@@ -67,7 +67,14 @@ test('restoring a button after a static morph preserves its scroll position', as
     scroller.style.cssText =
       'height: 240px; overflow: auto; overflow-anchor: none';
     const reordered = signal(false);
-    const adjacent = html`<div data-key="adjacent">Other group</div>`;
+    // More than morph's 16-node run limit sits before the control, so the
+    // reorder must move the focused control itself (KF-N0WRW8 moves a short
+    // run of preceding siblings past it instead, which never blurs it).
+    const adjacent = Array.from(
+      { length: 17 },
+      (_, index) =>
+        html`<div data-key=${`adjacent-${index}`}>Other group</div>`,
+    );
     const control = html`<div data-key="focused">
       <button style="position: absolute; top: 245px; height: 44px">
         Group actions
@@ -76,7 +83,7 @@ test('restoring a button after a static morph preserves its scroll position', as
     mount(
       scroller,
       () => html`<section style="position: relative; height: 950px">
-        ${reordered.value ? [control, adjacent] : [adjacent, control]}
+        ${reordered.value ? [control, ...adjacent] : [...adjacent, control]}
       </section>`,
     );
     const group = scroller.firstElementChild!;
