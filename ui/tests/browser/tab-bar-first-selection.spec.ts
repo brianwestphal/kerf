@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 function atSnapPoint(tab: Locator) {
   return tab.evaluate((button) => {
@@ -126,53 +126,60 @@ test('reveals the first selected snap tab while the bar stays below the viewport
   expect(await barTop()).toBeCloseTo(top, 0);
 });
 
+/** Narrows the snapping bar until the target tab is half clipped. */
+async function partlyClippedTab(page: Page, direction: 'ltr' | 'rtl') {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto('/?component=tab-bar');
+  await page.evaluate((dir) => {
+    document.documentElement.dir = dir;
+  }, direction);
+  const bar = page.getByRole('navigation', { name: 'Snapping Drawer Tabs' });
+  const strip = bar.getByRole('tablist');
+  const tab = strip.getByRole('tab', {
+    name: 'Release Runs and Deployment Watcher',
+  });
+  await bar.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect(tab).toHaveAttribute('aria-selected', 'false');
+  const point = await tab.evaluate((button, dir) => {
+    const list = button.closest<HTMLElement>('[role="tablist"]')!;
+    const bar = list.parentElement!;
+    const box = button.getBoundingClientRect();
+    const start = list.getBoundingClientRect().left + list.clientLeft;
+    const end = start + list.clientWidth;
+    const needed =
+      (dir === 'rtl' ? end - box.right : box.left - start) + box.width / 2;
+    bar.style.maxInlineSize = 'none';
+    bar.style.inlineSize = `${bar.getBoundingClientRect().width + needed - list.clientWidth}px`;
+    const clip = list.getBoundingClientRect();
+    const tab = button.getBoundingClientRect();
+    const left = Math.max(clip.left, tab.left);
+    const right = Math.min(clip.right, tab.right);
+    return {
+      x: (left + right) / 2,
+      y: (tab.top + tab.bottom) / 2,
+      visible: right - left,
+      width: tab.width,
+    };
+  }, direction);
+  expect(point.visible).toBeGreaterThan(10);
+  expect(point.visible).toBeLessThan(point.width - 10);
+  const hitsTab = () =>
+    tab.evaluate(
+      (button, { x, y }) => button.contains(document.elementFromPoint(x, y)),
+      point,
+    );
+  await expect.poll(hitsTab).toBe(true);
+  return { bar, tab, point, hitsTab };
+}
+
 for (const direction of ['ltr', 'rtl'] as const) {
   test(`a mouse click selects a partly clipped snap tab (${direction})`, async ({
     page,
   }, testInfo) => {
-    await page.setViewportSize({ width: 1024, height: 900 });
-    await page.goto('/?component=tab-bar');
-    await page.evaluate((dir) => {
-      document.documentElement.dir = dir;
-    }, direction);
-    const bar = page.getByRole('navigation', { name: 'Snapping Drawer Tabs' });
-    const strip = bar.getByRole('tablist');
-    const tab = strip.getByRole('tab', {
-      name: 'Release Runs and Deployment Watcher',
-    });
-    await bar.evaluate((element) =>
-      element.scrollIntoView({ block: 'center' }),
+    const { bar, tab, point, hitsTab } = await partlyClippedTab(
+      page,
+      direction,
     );
-    await expect(tab).toHaveAttribute('aria-selected', 'false');
-    const point = await tab.evaluate((button, dir) => {
-      const list = button.closest<HTMLElement>('[role="tablist"]')!;
-      const bar = list.parentElement!;
-      const box = button.getBoundingClientRect();
-      const start = list.getBoundingClientRect().left + list.clientLeft;
-      const end = start + list.clientWidth;
-      const needed =
-        (dir === 'rtl' ? end - box.right : box.left - start) + box.width / 2;
-      bar.style.maxInlineSize = 'none';
-      bar.style.inlineSize = `${bar.getBoundingClientRect().width + needed - list.clientWidth}px`;
-      const clip = list.getBoundingClientRect();
-      const tab = button.getBoundingClientRect();
-      const left = Math.max(clip.left, tab.left);
-      const right = Math.min(clip.right, tab.right);
-      return {
-        x: (left + right) / 2,
-        y: (tab.top + tab.bottom) / 2,
-        visible: right - left,
-        width: tab.width,
-      };
-    }, direction);
-    expect(point.visible).toBeGreaterThan(10);
-    expect(point.visible).toBeLessThan(point.width - 10);
-    const hitsTab = () =>
-      tab.evaluate(
-        (button, { x, y }) => button.contains(document.elementFromPoint(x, y)),
-        point,
-      );
-    await expect.poll(hitsTab).toBe(true);
     await page.mouse.move(point.x, point.y);
     await page.mouse.down();
     const hitDuringPress = await hitsTab();
@@ -189,5 +196,44 @@ for (const direction of ['ltr', 'rtl'] as const) {
         ),
       });
     }
+  });
+
+  // KF-A0JF2K: the context-menu press focuses the tab too. The tab must stay
+  // under the pointer so the app's `contextmenu` handler sees the tab.
+  test(`a right-click reaches a partly clipped snap tab (${direction})`, async ({
+    page,
+  }) => {
+    const { tab, point, hitsTab } = await partlyClippedTab(page, direction);
+    await page.evaluate(() => {
+      const w = window as typeof window & { contextTargets?: string[] };
+      w.contextTargets = [];
+      document.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        const target = event.target as Element;
+        w.contextTargets!.push(
+          target.closest('[role="tab"]')?.getAttribute('aria-label') ??
+            target.closest('[role="tab"]')?.textContent?.trim() ??
+            target.tagName,
+        );
+      });
+    });
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down({ button: 'right' });
+    const hitDuringPress = await hitsTab();
+    await page.mouse.up({ button: 'right' });
+    expect(hitDuringPress).toBe(true);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as typeof window & { contextTargets?: string[] })
+              .contextTargets,
+        ),
+      )
+      .toEqual([
+        expect.stringContaining('Release Runs and Deployment Watcher'),
+      ]);
+    await expect(tab).toHaveAttribute('aria-selected', 'false');
+    expect(await hitsTab()).toBe(true);
   });
 }

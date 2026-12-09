@@ -865,7 +865,14 @@ export function wireTabBars(
   let pressedTab: Element | undefined;
   let mouseFocusTimer: number | undefined;
   const onMouseDown = (event: MouseEvent) => {
-    if (event.button !== 0 || !(event.target instanceof Element)) return;
+    // The primary and context-menu buttons both focus the tab on press (a
+    // macOS ctrl-click is button 0). A right press that scrolled the tab would
+    // send `contextmenu` to the strip instead of the tab (KF-A0JF2K).
+    if (
+      (event.button !== 0 && event.button !== 2) ||
+      !(event.target instanceof Element)
+    )
+      return;
     const tab = event.target.closest('[role="tab"]');
     if (tab?.closest<HTMLElement>(TAB_LIST)?.dataset.snapTabs !== 'true')
       return;

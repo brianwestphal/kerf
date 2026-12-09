@@ -1242,12 +1242,20 @@ describe('TabBar wiring', () => {
         expect(extra()).toBe(100);
         expect(scroll).toBe(0);
 
+        // KF-A0JF2K: a context-menu press focuses the tab too and must keep
+        // it under the pointer so `contextmenu` reaches the tab.
+        button.blur();
+        press(label, 2);
+        button.focus();
+        expect(extra()).toBe(100);
+        expect(scroll).toBe(0);
+
         // A press which does not move focus must not suppress later focus.
         button.blur();
         press(label);
         await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         press(root);
-        press(label, 2);
+        press(label, 1);
         button.focus();
         expect(extra()).toBe(150);
         expect(scroll).toBe(180);
