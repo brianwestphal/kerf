@@ -98,7 +98,7 @@ const BUDGETS = [
     // delegate snapshot records its path (+0.03), and both list reconcilers
     // share one bulk row parse and offender diagnosis (parseRows), each() one
     // renderRow helper, and mount() a shorter nested-mount walk.
-    budgetKb: 15.52,
+    budgetKb: 15.7,
     description: 'realistic app import — the number the docs advertise',
     entry: `
       import { signal, computed, effect, batch, mount, each, delegate } from '${DIST}/index.js';
@@ -127,7 +127,7 @@ const BUDGETS = [
     // delegate snapshot records its path (+0.03), and both list reconcilers
     // share one bulk row parse and offender diagnosis (parseRows), each() one
     // renderRow helper, and mount() a shorter nested-mount walk.
-    budgetKb: 17.8,
+    budgetKb: 17.96,
     description: 'the whole public barrel — worst case for a consumer',
     entry: `
       import * as kerf from '${DIST}/index.js';
@@ -252,7 +252,7 @@ const BUDGETS = [
     // delegate snapshot records its path (+0.03), and both list reconcilers
     // share one bulk row parse and offender diagnosis (parseRows), each() one
     // renderRow helper, and mount() a shorter nested-mount walk.
-    budgetKb: 23.79,
+    budgetKb: 23.96,
     description:
       'the overlay/modal subpath (overlay + confirm + prompt + form + choice + popover + tooltip + positioning + toast) — includes shared core',
     entry: `
@@ -278,7 +278,7 @@ const BUDGETS = [
     // delegate snapshot records its path (+0.03), and both list reconcilers
     // share one bulk row parse and offender diagnosis (parseRows), each() one
     // renderRow helper, and mount() a shorter nested-mount walk.
-    budgetKb: 13.94,
+    budgetKb: 14.1,
     description:
       'the dispose-scope subpath (disposeScope + disposeSubtree + observeRemovals) — includes shared core',
     entry: `
@@ -322,7 +322,7 @@ const BUDGETS = [
     // throw and frozen virtualized frames after rejected arraySignal keys.
     // KF-ZMER8Y: Node 22.23.5 gzips this entry to 16,487 bytes (16.1006 KiB).
     // A 16.10 KiB cap admits 16,486 whole bytes; 16.11 leaves 9 bytes.
-    budgetKb: 16.31,
+    budgetKb: 16.47,
     description:
       'the bindList subpath (keyed per-row mount + virtualization) — includes shared core',
     entry: `
@@ -375,7 +375,7 @@ const BUDGETS = [
     // delegate snapshot records its path (+0.03), and both list reconcilers
     // share one bulk row parse and offender diagnosis (parseRows), each() one
     // renderRow helper, and mount() a shorter nested-mount walk.
-    budgetKb: 13.39,
+    budgetKb: 13.58,
     description:
       'the remount subpath (remountOn — keyed subtree replacement) — includes shared core',
     entry: `
@@ -406,7 +406,7 @@ const BUDGETS = [
     // Same figure as `main` (see its KF-G7N4PK note).
     // KF-GS850A: same measured growth as `main`, with the dev-code guard intact.
     // KF-FMGEJ6 + KF-7HMTZQ: same as `main`.
-    budgetKb: 15.52,
+    budgetKb: 15.7,
     description:
       'same as `main`, and asserts zero dev-diagnostic code leaked in',
     forbid: [

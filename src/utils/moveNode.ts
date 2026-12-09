@@ -37,16 +37,73 @@ interface MoveBeforeCapable {
   moveBefore(node: Node, ref: Node | null): void;
 }
 
+/*
+ * KF-F3Z229 scroll survival. `insertBefore` detaches a connected subtree, so an
+ * engine without `moveBefore` (WebKit today) resets the scroll offsets of every
+ * scroll container inside it, and Firefox's `moveBefore` resets them too
+ * (measured in Firefox 155). Chromium's `moveBefore` keeps them, where the
+ * restore below writes back the same values. Reading `scrollTop` across each
+ * moved subtree would force a layout after every preceding move, so a
+ * capture-phase `scroll` listener marks instead: the scrolled element and each
+ * of its ancestors join `scrollMarks`. A move whose node is unmarked costs one
+ * WeakSet lookup; only a marked one walks its subtree (no layout) and reads the
+ * offsets of its marked elements. The weak table's entries die with their
+ * nodes, so it sits outside Design rule 5's list.
+ */
+const scrollMarks = new WeakSet<Node>();
+
+/* c8 ignore next -- tests always have a document; the server arm runs in SSR */
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'scroll',
+    (event) => {
+      for (let node = event.target as Node | null; node; node = node.parentNode)
+        scrollMarks.add(node);
+    },
+    { capture: true, passive: true },
+  );
+}
+
+type ScrollOffset = readonly [Element, number, number];
+
+/**
+ * The non-zero scroll offsets of marked elements in `node`'s subtree (the node
+ * itself included). A zero offset is skipped, so a node moved twice in one pass
+ * never overwrites the offset its first move saved.
+ */
+function saveScrollOffsets(node: Node): ScrollOffset[] {
+  const saved: ScrollOffset[] = [];
+  if (scrollMarks.has(node))
+    for (const el of [
+      node as Element,
+      ...(node as Element).querySelectorAll('*'),
+    ])
+      if (scrollMarks.has(el) && (el.scrollTop || el.scrollLeft))
+        saved.push([el, el.scrollTop, el.scrollLeft]);
+  return saved;
+}
+
 /**
  * Move `node` to sit before `ref` inside `parent` (or to the end when `ref` is
  * `null`), preserving the node's live state via `moveBefore` where the engine
  * supports it and the node is already connected; otherwise `insertBefore`.
  */
 export function moveNode(parent: Node, node: Node, ref: Node | null): void {
+  const connected = node.isConnected;
+  const saved = connected ? saveScrollOffsets(node) : [];
   const move = (parent as Partial<MoveBeforeCapable>).moveBefore;
-  if (move !== undefined && node.isConnected) {
+  if (move !== undefined && connected) {
     move.call(parent, node, ref);
   } else {
     parent.insertBefore(node, ref);
   }
+  // Restore after the whole move pass (still before paint), once the moved
+  // subtree has its final position and layout.
+  if (saved.length > 0)
+    globalThis.queueMicrotask(() => {
+      for (const [el, top, left] of saved) {
+        el.scrollTop = top;
+        el.scrollLeft = left;
+      }
+    });
 }

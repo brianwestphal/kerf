@@ -164,6 +164,83 @@ test('a sibling leaving before a keyed host keeps its scroll and focus (all engi
   ).toEqual({ hostStayed: true, scrollTop: 301, focused: true });
 });
 
+test('keyed reorders keep the scroll offsets of moved scroll containers (all engines)', async ({
+  page,
+}) => {
+  // KF-F3Z229: a genuine reorder must move a keyed node. Without moveBefore
+  // (WebKit) insertBefore detaches it and resets its scrollers; kerf saves and
+  // restores their offsets around the move.
+  expect(
+    await page.evaluate(async () => {
+      const { morph, mount, each, signal } = (window as any).kerf;
+      const { jsx } = (window as any).jsxRuntime;
+      const lines = Array.from(
+        { length: 60 },
+        (_, i) => `<p>Line ${i}</p>`,
+      ).join('');
+      const pane = (key: string) =>
+        `<section data-key="${key}"><div class="list" style="height:120px;overflow:auto">${lines}</div></section>`;
+      const scrollTo = (el: HTMLElement, top: number) =>
+        new Promise<void>((resolve) => {
+          el.addEventListener('scroll', () => resolve(), { once: true });
+          el.scrollTop = top;
+        });
+      const frame = () =>
+        new Promise((resolve) => globalThis.requestAnimationFrame(resolve));
+
+      const root = document.createElement('main');
+      root.innerHTML = pane('one') + pane('two');
+      document.body.append(root);
+      const [one, two] = root.querySelectorAll<HTMLElement>('.list');
+      await scrollTo(one, 150);
+      await scrollTo(two, 260);
+      morph(root, pane('two') + pane('one'));
+
+      const listHost = document.createElement('div');
+      document.body.append(listHost);
+      const items = { a: { id: 'a' }, b: { id: 'b' }, c: { id: 'c' } };
+      const rows = signal([items.a, items.b, items.c]);
+      mount(listHost, () =>
+        jsx('ul', {
+          children: each(
+            rows.value,
+            ({ id }: { id: string }) =>
+              jsx('li', {
+                'data-key': id,
+                children: jsx('div', {
+                  class: 'row-list',
+                  style: 'height:60px;overflow:auto',
+                  children: jsx('div', { style: 'height:600px', children: id }),
+                }),
+              }),
+            ({ id }: { id: string }) => id,
+          ),
+        }),
+      );
+      const rowList = listHost.querySelector<HTMLElement>(
+        '[data-key="a"] .row-list',
+      )!;
+      await scrollTo(rowList, 90);
+      rows.value = [items.c, items.b, items.a];
+      await frame();
+
+      return {
+        order: [...root.children].map((el) => el.getAttribute('data-key')),
+        one: one.scrollTop,
+        two: two.scrollTop,
+        rowMoved: listHost.querySelector('li')!.getAttribute('data-key'),
+        row: rowList.scrollTop,
+      };
+    }),
+  ).toEqual({
+    order: ['two', 'one'],
+    one: 150,
+    two: 260,
+    rowMoved: 'c',
+    row: 90,
+  });
+});
+
 test('where moveBefore is supported, a running CSS animation survives the reorder without restarting', async ({
   page,
 }) => {

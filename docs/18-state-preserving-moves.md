@@ -97,6 +97,28 @@ Insert-only sites are deliberately left on `insertBefore()`:
 content-mode rebuild paths, and `morph()`'s clone-and-insert for an unmatched
 template node.
 
+### Scroll offsets of moved scroll containers (KF-F3Z229)
+
+A move that detaches the node (`insertBefore()`) resets the `scrollTop` /
+`scrollLeft` of every scroll container inside it. Firefox's `moveBefore()`
+resets them as well (measured in Firefox 155; Chromium's keeps them). So
+`moveNode` saves and restores scroll offsets around **both** paths:
+
+- A capture-phase, passive `scroll` listener on the document marks each
+  scrolled element and its ancestors in one `WeakSet`
+  (`utils/moveNode.ts:scrollMarks`, a side table whose entries die with their
+  nodes). It is installed once when the module loads in a browser.
+- Before moving a connected node, `moveNode` checks the node against that set.
+  An unmarked node, the usual case, costs one lookup and no layout.
+- A marked node's subtree is walked for marked elements with a non-zero
+  offset. Those offsets are restored in a microtask after the move, before
+  paint. Zero offsets are never recorded, so a node moved twice in one pass
+  keeps its first value.
+
+A 1,000-row `each()` reverse showed no measurable cost (WebKit 42 ms, Firefox
+12–14 ms median, before and after). The listener and restore account for about
+0.16 KB gzip of the main bundle (~16 KB).
+
 ## 18.4 Relationship to the focus snapshot
 
 `list-reconcile-focus.ts` runs around both `each()` and `bindList` move passes.

@@ -1,4 +1,4 @@
-<!-- kerf-skill-version: 1.29.0 -->
+<!-- kerf-skill-version: 1.29.1 -->
 
 # kerf.cursorrules — rules for building apps with kerf
 
@@ -10,7 +10,7 @@
 
 # These rules condense `docs/ai/usage-guide.md` into the form Cursor parses.
 
-You are writing a UI in kerf — a ~15 KB reactive framework (still ~15 KB with `arraySignal`): signals + DOM morphing + JSX → HTML strings. No virtual DOM, no compiler, no scheduler.
+You are writing a UI in kerf — a ~16 KB reactive framework (still ~16 KB with `arraySignal`): signals + DOM morphing + JSX → HTML strings. No virtual DOM, no compiler, no scheduler.
 
 ## Setup
 

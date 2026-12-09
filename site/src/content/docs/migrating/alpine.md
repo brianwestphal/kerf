@@ -9,11 +9,11 @@ The kerf side is the exact code shipping at [`site/src/examples/complete/todomvc
 
 ## 1. Bundle delta
 
-|                          | Min + gz, runtime only |
-| ------------------------ | ---------------------- |
-| `alpinejs` 3.14          | ~14 KB                 |
-| `kerfjs` (incl. signals) | ~15 KB                 |
-| **Delta**                | **~1 KB lighter**      |
+|                          | Min + gz, runtime only    |
+| ------------------------ | ------------------------- |
+| `alpinejs` 3.14          | ~14 KB                    |
+| `kerfjs` (incl. signals) | ~16 KB                    |
+| **Delta**                | **kerf is ~2 KB heavier** |
 
 But the realistic trade is bigger than the runtime row suggests: Alpine wants no build step, kerf wants one. If your Alpine app is currently `<script src="alpine.js">` + sprinkles of `x-data` on server-rendered HTML, kerf changes the shape of how the page is assembled. Static-site shells (Astro / Hono / 11ty / Rails / Phoenix) + per-island `mount()` is a clean fit; replacing Alpine on a fully server-rendered page is more disruptive.
 

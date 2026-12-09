@@ -56,6 +56,91 @@ describe('moveNode', () => {
     });
   });
 
+  describe('scroll offsets across a move (KF-F3Z229)', () => {
+    /** A connected scroll container scrolled to (top, left), marked by its scroll event. */
+    function scrolled(el: Element, top: number, left = 0): void {
+      el.scrollTop = top;
+      el.scrollLeft = left;
+      el.dispatchEvent(new Event('scroll'));
+    }
+    /** What WebKit does to a detached-and-reinserted scroll container. */
+    function reset(el: Element): void {
+      el.scrollTop = 0;
+      el.scrollLeft = 0;
+    }
+    const flush = () => Promise.resolve();
+
+    it('restores a scrolled container inside the moved row', async () => {
+      const { parent, a, c } = threeRows();
+      const pane = document.createElement('div');
+      c.appendChild(pane);
+      scrolled(pane, 40, 7);
+      moveNode(parent, c, a);
+      reset(pane);
+      await flush();
+      expect([pane.scrollTop, pane.scrollLeft]).toEqual([40, 7]);
+    });
+
+    it('restores the moved node itself when it is the scroller', async () => {
+      const { parent, a, c } = threeRows();
+      scrolled(c, 12);
+      moveNode(parent, c, a);
+      reset(c);
+      await flush();
+      expect(c.scrollTop).toBe(12);
+    });
+
+    it('keeps the first saved offset when a node moves twice in one pass', async () => {
+      const { parent, a, b, c } = threeRows();
+      scrolled(c, 30);
+      moveNode(parent, c, a);
+      reset(c);
+      moveNode(parent, c, b);
+      await flush();
+      expect(c.scrollTop).toBe(30);
+      expect(order(parent)).toBe('acb');
+    });
+
+    it('leaves scrollers outside the moved node and unscrolled ones alone', async () => {
+      const { parent, a, b, c } = threeRows();
+      scrolled(b, 0); // marked, but at rest
+      scrolled(a, 9);
+      moveNode(parent, b, null);
+      moveNode(parent, c, a);
+      a.scrollTop = 3;
+      b.scrollTop = 5;
+      await flush();
+      expect([a.scrollTop, b.scrollTop]).toEqual([3, 5]);
+    });
+
+    it('restores offsets a moveBefore resets too (Firefox)', async () => {
+      const { parent, a, c } = threeRows();
+      const pane = document.createElement('div');
+      c.appendChild(pane);
+      scrolled(pane, 55);
+      (parent as unknown as { moveBefore: unknown }).moveBefore = (
+        node: Node,
+        ref: Node | null,
+      ) => {
+        HTMLElement.prototype.insertBefore.call(parent, node, ref);
+        reset(pane);
+      };
+      moveNode(parent, c, a);
+      await flush();
+      expect(pane.scrollTop).toBe(55);
+    });
+
+    it('ignores a document scroll and moves of text nodes', async () => {
+      const { parent, a } = threeRows();
+      document.dispatchEvent(new Event('scroll'));
+      const text = document.createTextNode('t');
+      parent.appendChild(text);
+      moveNode(parent, text, a);
+      await flush();
+      expect(parent.firstChild).toBe(text);
+    });
+  });
+
   describe('moveBefore path (engine supports state-preserving moves)', () => {
     it('routes a connected node through moveBefore, not insertBefore', () => {
       const { parent, a, c } = threeRows();

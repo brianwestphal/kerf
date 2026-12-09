@@ -112,7 +112,7 @@ The original v0.1–v0.3 runtime design is shipped (`each` / native diff / list 
 
 ### §1 Overview
 
-States kerf's positioning: tiny reactive UI framework, ~15 KB (~16 KB with `arraySignal`), no virtual DOM, no compiler, no component lifecycle, no third-party DOM-diff dependency. Four primitives (signals / stores / render / delegation) plus a JSX runtime and an SVG-aware `toElement`. Rules out routing in the core (an optional `kerfjs/router` subpath ships separately), full SSR, styling opinions, and a framework ecosystem.
+States kerf's positioning: tiny reactive UI framework, ~16 KB (with or without `arraySignal`), no virtual DOM, no compiler, no component lifecycle, no third-party DOM-diff dependency. Four primitives (signals / stores / render / delegation) plus a JSX runtime and an SVG-aware `toElement`. Rules out routing in the core (an optional `kerfjs/router` subpath ships separately), full SSR, styling opinions, and a framework ecosystem.
 
 ### §2 Reactivity
 

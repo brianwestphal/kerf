@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 486600,
-  "measuredLargestJavaScriptGzip": 164542,
-  "measuredTotalJavaScriptGzip": 486561,
+  "totalJavaScriptGzip": 486700,
+  "measuredLargestJavaScriptGzip": 164544,
+  "measuredTotalJavaScriptGzip": 486693,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8611,6 +8611,22 @@
         "measuredTotalJavaScriptGzip": 486561,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 486600
+      }
+    },
+    {
+      "at": "2026-12-09T09:55:32.503Z",
+      "reason": "kerfjs core scroll-offset preservation across moves (KF-F3Z229) ships in the bundled core",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164542,
+        "measuredTotalJavaScriptGzip": 486561,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486600
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 486693,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486700
       }
     }
   ]
