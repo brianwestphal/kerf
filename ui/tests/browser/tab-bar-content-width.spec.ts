@@ -84,21 +84,8 @@ for (const direction of ['ltr', 'rtl'] as const) {
       });
     }
 
-    const travel = Math.floor(narrow.tabWidth - narrow.stripWidth);
-    await strip.evaluate(
-      (element, offset) => {
-        element.scrollBy({ left: offset, behavior: 'smooth' });
-      },
-      direction === 'rtl' ? -travel : travel,
-    );
-    await expect
-      .poll(async () => {
-        const { scroll } = await geometry(session);
-        return Math.abs(Math.abs(scroll - narrow.scroll) - travel);
-      })
-      .toBeLessThan(3);
-    await expect(item).not.toHaveAttribute('data-tab-clipped');
-    await expect(status).toBeInViewport({ ratio: 1 });
+    // KF-PEYQ8T: the close control stays leading, so it is reachable at the
+    // tab's start, before the strip pans to the tab's end.
     const closeBox = (await close.boundingBox())!;
     const x = closeBox.x + closeBox.width / 2;
     const y = closeBox.y + closeBox.height / 2;
@@ -115,16 +102,32 @@ for (const direction of ['ltr', 'rtl'] as const) {
       'data-content-tab-shortfall',
       String(narrow.shortfall),
     );
+    await page.mouse.click(x, y);
+    await expect(page.locator('.catalog-log')).toHaveText(
+      'Close requested for content-session',
+    );
+
+    const travel = Math.floor(narrow.tabWidth - narrow.stripWidth);
+    await strip.evaluate(
+      (element, offset) => {
+        element.scrollBy({ left: offset, behavior: 'smooth' });
+      },
+      direction === 'rtl' ? -travel : travel,
+    );
+    await expect
+      .poll(async () => {
+        const { scroll } = await geometry(session);
+        return Math.abs(Math.abs(scroll - narrow.scroll) - travel);
+      })
+      .toBeLessThan(3);
+    await expect(item).not.toHaveAttribute('data-tab-clipped');
+    await expect(status).toBeInViewport({ ratio: 1 });
     if (testInfo.project.name === 'chromium' && direction === 'ltr') {
       await bar.screenshot({
         animations: 'disabled',
         path: testInfo.outputPath('KF-NC70QT-tab-end-390.png'),
       });
     }
-    await page.mouse.click(x, y);
-    await expect(page.locator('.catalog-log')).toHaveText(
-      'Close requested for content-session',
-    );
 
     await session.press('End');
     await expect(neighbor).toBeFocused();
@@ -140,5 +143,48 @@ for (const direction of ['ltr', 'rtl'] as const) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(readout).toHaveAttribute('data-content-tab-shortfall', '0');
     expect((await geometry(session)).tabWidth).toBeCloseTo(wide.tabWidth, 1);
+  });
+}
+
+// KF-PEYQ8T: allocation never moves TabBarItem's close control. Each
+// allocation keeps the close button on the leading side of the tab's select
+// button, in both reading directions. The allocation styling keys only on the
+// TabBar's data-allocation attribute, so one closable bar covers all three.
+for (const direction of ['ltr', 'rtl'] as const) {
+  test(`every allocation keeps the close button leading (${direction})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/?component=tab-bar');
+    await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+    }, direction);
+    const bar = page.getByRole('navigation', {
+      name: 'Content-Width Terminal Tabs',
+    });
+    await bar.scrollIntoViewIfNeeded();
+    const close = bar.getByRole('button', { name: `Close ${sessionName}` });
+    const select = bar.getByRole('tab', { name: sessionName });
+    for (const allocation of ['intrinsic', 'fill', 'content'] as const) {
+      await bar.evaluate((element, value) => {
+        element.setAttribute('data-allocation', value);
+      }, allocation);
+      const placement = await close.evaluate((button, rtl) => {
+        const item = button.closest<HTMLElement>('.kui-tab-bar-item')!;
+        const tab = item.querySelector<HTMLElement>(
+          '.kui-tab-bar-item__select',
+        )!;
+        const closeBox = button.getBoundingClientRect();
+        const tabBox = tab.getBoundingClientRect();
+        return {
+          leading: rtl
+            ? closeBox.left >= tabBox.right - 0.5
+            : closeBox.right <= tabBox.left + 0.5,
+          order: window.getComputedStyle(button).order,
+        };
+      }, direction === 'rtl');
+      expect(placement, allocation).toEqual({ leading: true, order: '0' });
+      await expect(select).toBeVisible();
+    }
   });
 }

@@ -515,7 +515,8 @@ with an ellipsis and the full name as its `title`.
 
 With `TabBar allocation="content"`, names and descriptions keep their natural
 width even when a tab exceeds the strip. The strip scrolls through the tab to
-reach its name, trailing status, and close control. Per-tab label caps and
+reach its name and trailing status. The close control keeps its leading place
+before the name in every allocation; allocation never moves it. Per-tab label caps and
 truncation do not constrain content-width names. On focus or selection, the
 wiring reveals the oversized tab at its logical start. A tab that becomes
 oversized on resize is revealed the same way. `snapTabs` lets users pan within

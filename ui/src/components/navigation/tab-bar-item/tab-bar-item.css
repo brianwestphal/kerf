@@ -578,19 +578,14 @@
   min-width: 0;
 }
 /* Content allocation scrolls the original labels, even when a tab is wider
-   than the strip. Remove any tab-level cap and let the real text size itself. */
+   than the strip. Remove any tab-level cap and let the real text size itself.
+   The close button keeps its leading place, as in intrinsic and fill
+   allocation (KF-PEYQ8T: allocation never moves the close control). */
 .kui-tab-bar[data-allocation="content"]
   > .kui-tab-bar__tabs
   > .kui-tab-bar-item {
   max-inline-size: none;
   flex: none;
-}
-.kui-tab-bar[data-allocation="content"]
-  > .kui-tab-bar__tabs
-  > .kui-tab-bar-item
-  > .kui-tab-bar-item__close {
-  margin-inline: 0 var(--kui-space-xs);
-  order: 1;
 }
 .kui-tab-bar[data-allocation="content"]
   > .kui-tab-bar__tabs
