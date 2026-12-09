@@ -403,7 +403,7 @@ const escape = (target: Element = document.body) => {
 };
 
 describe('wireWorkbench transient overlays', () => {
-  it('remeasures restore clearance on resize and restores it if a render drops it', async () => {
+  it('remeasures restore clearance on resize and keeps it outside inline styles', async () => {
     const app = studio();
     const main = app.root.querySelector<HTMLElement>('[data-workbench-main]')!;
     const control = app.root.querySelector<HTMLElement>(
@@ -416,6 +416,7 @@ describe('wireWorkbench transient overlays', () => {
     Object.defineProperty(control, 'getBoundingClientRect', {
       value: () => cornerBox,
     });
+    const before = [...document.adoptedStyleSheets];
     app.wire({ dismissOverlays: false });
     const observer = observers.at(-1)!;
     const notify = () => {
@@ -433,7 +434,13 @@ describe('wireWorkbench transient overlays', () => {
       ]);
     };
     const property = '--_kui-workbench-restore-block-end';
-    const clearance = () => main.style.getPropertyValue(property);
+    const clearance = () => {
+      const sheet = document.adoptedStyleSheets.find(
+        (candidate) => !before.includes(candidate),
+      );
+      const rule = sheet?.cssRules[0] as CSSStyleRule | undefined;
+      return rule?.style.getPropertyValue(property) ?? '';
+    };
     expect(clearance()).toBe('70px');
 
     cornerBox = new DOMRect(320, 300, 44, 74);
@@ -441,8 +448,9 @@ describe('wireWorkbench transient overlays', () => {
     expect(clearance()).toBe('70px');
     await expect.poll(clearance).toBe('100px');
 
-    main.style.removeProperty(property);
-    await expect.poll(clearance).toBe('100px');
+    main.setAttribute('style', 'color: red');
+    main.removeAttribute('style');
+    expect(clearance()).toBe('100px');
 
     cornerBox = new DOMRect(320, 360, 44, 40);
     app.root.style.direction = 'rtl';
@@ -451,6 +459,10 @@ describe('wireWorkbench transient overlays', () => {
     cornerBox = new DOMRect(410, 360, 44, 40);
     notify();
     await expect.poll(clearance).toBe('');
+
+    cornerBox = new DOMRect(320, 360, 44, 40);
+    notify();
+    await expect.poll(clearance).toBe('40px');
   });
 
   it('keeps the named CSS breakpoint resize path synchronous', () => {

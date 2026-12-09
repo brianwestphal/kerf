@@ -345,7 +345,9 @@ export function wireWorkbench(
     disposers.push(
       wireWorkbenchCompactNavigation(root, findWorkbench, compactNavigation),
     );
-  disposers.push(wireWorkbenchRestoreClearance(root, findWorkbench));
+  disposers.push(
+    wireWorkbenchRestoreClearance(root, findWorkbench, workbenchSelector),
+  );
 
   return () => {
     stopResize?.();

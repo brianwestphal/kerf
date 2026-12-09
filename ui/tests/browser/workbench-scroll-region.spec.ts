@@ -1,7 +1,89 @@
+import { resolve } from 'node:path';
+
 import { expect, test } from '@playwright/test';
+import { build } from 'esbuild';
 import { raw } from 'kerfjs';
 
 import { Workbench } from '../../dist/workbench.js';
+
+const clearanceFixture = build({
+  entryPoints: [
+    resolve(import.meta.dirname, 'fixtures/workbench-restore-clearance.tsx'),
+  ],
+  bundle: true,
+  format: 'iife',
+  outdir: 'out',
+  platform: 'browser',
+  write: false,
+});
+
+test('keeps restore clearance and scroll position during a consumer render', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const { outputFiles } = await clearanceFixture;
+  await page.setContent(
+    '<!doctype html><html><body style="margin:0"><div class="kui-app-root" data-fixture-root></div></body></html>',
+  );
+  await page.addStyleTag({
+    content: outputFiles
+      .find((file) => file.path.endsWith('.css'))!
+      .text.replace(
+        /remify\(([\d.]+)px\)/g,
+        (_, pixels: string) => `${Number(pixels) / 16}rem`,
+      ),
+  });
+  await page.addScriptTag({
+    content: outputFiles.find((file) => file.path.endsWith('.js'))!.text,
+  });
+  const main = page.getByRole('region', { name: 'Tickets, revision 0' });
+  const property = '--_kui-workbench-restore-block-end';
+  await expect
+    .poll(() =>
+      main.evaluate(
+        (region, name) => getComputedStyle(region).getPropertyValue(name),
+        property,
+      ),
+    )
+    .toMatch(/^[1-9]\d*px$/);
+  const { before, after, label } = await main.evaluate((region, name) => {
+    const list = region.querySelector<HTMLElement>('[data-ticket-list]')!;
+    list.scrollTop = list.scrollHeight;
+    const read = () => ({
+      clearance: getComputedStyle(region).getPropertyValue(name),
+      height: list.scrollHeight,
+      top: list.scrollTop,
+    });
+    const before = read();
+    document.querySelector<HTMLElement>('[data-rerender]')!.click();
+    // Force layout in the same browser task, before observers can repair it.
+    return { before, after: read(), label: region.getAttribute('aria-label') };
+  }, property);
+  expect(label).toBe('Tickets, revision 1');
+  expect(before.top).toBeGreaterThan(0);
+  expect(after).toEqual(before);
+  if (testInfo.project.name === 'chromium') {
+    await page.screenshot({
+      path: testInfo.outputPath('KF-DS79PK-restore-clearance-390.png'),
+    });
+  }
+  await page
+    .getByRole('button', { name: 'Restore topics' })
+    .evaluate((button) => {
+      button.style.height = '90px';
+    });
+  await expect
+    .poll(() =>
+      page
+        .getByRole('region', { name: 'Tickets, revision 1' })
+        .evaluate(
+          (region, name) =>
+            parseFloat(getComputedStyle(region).getPropertyValue(name)),
+          property,
+        ),
+    )
+    .toBeGreaterThanOrEqual(parseFloat(before.clearance) + 29);
+});
 
 test('Workbench exposes its Pane scroll slot while nested app scrolling stays independent', async ({
   page,

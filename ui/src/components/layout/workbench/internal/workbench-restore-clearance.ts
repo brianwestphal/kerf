@@ -1,6 +1,6 @@
 import { realmOf } from '../../../../shared/dom/realm.js';
 
-const MAIN = ':scope > .kui-workbench__center > [data-workbench-main]';
+const MAIN = ' > .kui-workbench__center > [data-workbench-main]';
 const CORNERS =
   ':scope > .kui-workbench__restore, :scope > .kui-workbench__center > .kui-workbench__restore';
 const PROPERTY = '--_kui-workbench-restore-block-end';
@@ -25,26 +25,37 @@ function blockEndOverlap(
 export function wireWorkbenchRestoreClearance(
   root: HTMLElement,
   findWorkbench: () => HTMLElement | null,
+  workbenchSelector: string,
 ): () => void {
   const view = realmOf(root);
   let workbench: HTMLElement | null = null;
   let main: HTMLElement | null = null;
-  let published = '';
+  let sheet: CSSStyleSheet | undefined;
+  let styleScope: Document | ShadowRoot | null = null;
+  let published = 0;
   let frame: number | undefined;
   let sizes: ResizeObserver | undefined;
   const observed = new Set<Element>();
 
+  const removeStyles = () => {
+    if (!styleScope) return;
+    styleScope.adoptedStyleSheets = styleScope.adoptedStyleSheets.filter(
+      (style) => style !== sheet,
+    );
+    styleScope = null;
+  };
+
   const measure = (): void => {
     frame = undefined;
     workbench = findWorkbench();
-    const nextMain = workbench?.querySelector<HTMLElement>(MAIN) ?? null;
+    main = workbench?.querySelector<HTMLElement>(`:scope${MAIN}`) ?? null;
     const corners = [...(workbench?.querySelectorAll(CORNERS) ?? [])];
     const targets = new Set<Element>();
     let clearance = 0;
-    if (workbench && nextMain && corners.length) {
-      targets.add(workbench).add(nextMain);
-      const region = nextMain.getBoundingClientRect();
-      const { writingMode } = view.getComputedStyle(nextMain);
+    if (workbench && main && corners.length) {
+      targets.add(workbench).add(main);
+      const region = main.getBoundingClientRect();
+      const { writingMode } = view.getComputedStyle(main);
       while (corners.length) {
         const control = corners.pop()!;
         targets.add(control);
@@ -75,13 +86,26 @@ export function wireWorkbenchRestoreClearance(
       observed.add(element);
     }
 
-    if (main !== nextMain) main?.style.removeProperty(PROPERTY);
-    main = nextMain;
-    if (!main) return;
-    published = clearance > 0 ? `${Math.ceil(clearance)}px` : '';
-    if (main.style.getPropertyValue(PROPERTY) === published) return;
-    if (published) main.style.setProperty(PROPERTY, published);
-    else main.style.removeProperty(PROPERTY);
+    if (!main || clearance <= 0) {
+      removeStyles();
+      return;
+    }
+    // Consumer morphs own the main region's attributes. An adopted rule
+    // keeps the measured clearance in the cascade throughout the render.
+    sheet ??= new view.CSSStyleSheet();
+    const pixels = Math.ceil(clearance);
+    if (pixels !== published) {
+      sheet.replaceSync(
+        `${workbenchSelector}${MAIN} { ${PROPERTY}: ${pixels}px; }`,
+      );
+      published = pixels;
+    }
+    const tree = main.getRootNode();
+    const scope = tree instanceof view.ShadowRoot ? tree : root.ownerDocument;
+    if (scope === styleScope) return;
+    removeStyles();
+    scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
+    styleScope = scope;
   };
 
   // Updating padding from ResizeObserver delivery can cause a WebKit loop.
@@ -95,8 +119,7 @@ export function wireWorkbenchRestoreClearance(
       !root.contains(workbench) ||
       records.some(({ target, type }) =>
         target === main
-          ? type === 'attributes' &&
-            main?.style.getPropertyValue(PROPERTY) !== published
+          ? type === 'attributes'
           : target === workbench ||
             (target === root && type === 'attributes') ||
             target === main?.parentElement ||
@@ -117,6 +140,6 @@ export function wireWorkbenchRestoreClearance(
     view.removeEventListener('resize', schedule);
     mutations.disconnect();
     sizes?.disconnect();
-    main?.style.removeProperty(PROPERTY);
+    removeStyles();
   };
 }

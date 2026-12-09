@@ -22,13 +22,18 @@ describe('Workbench', () => {
   });
 
   it.each([
-    ['horizontal-tb', '70px'],
-    ['vertical-rl', '284px'],
-    ['vertical-lr', '60px'],
-  ])(
+    ['horizontal-tb', '70px', false],
+    ['vertical-rl', '284px', false],
+    ['vertical-lr', '60px', true],
+  ] as const)(
     'uses the largest overlap of its own restore corners in %s',
-    (writingMode, expected) => {
+    (writingMode, expected, inShadow) => {
       const host = document.createElement('div');
+      const scope = inShadow
+        ? document.createElement('div').attachShadow({ mode: 'open' })
+        : document;
+      if (inShadow) scope.append(host);
+      const previousSheets = [...scope.adoptedStyleSheets];
       const restore = {
         content: panel('Panel'),
         collapsed: true,
@@ -85,17 +90,21 @@ describe('Workbench', () => {
         .mockReturnValue({ writingMode } as CSSStyleDeclaration);
       const dispose = wireWorkbench(host, { id: 'outer', panels: {} });
       try {
-        expect(region.style.getPropertyValue(property)).toBe(expected);
+        const rule = scope.adoptedStyleSheets.at(-1)!
+          .cssRules[0] as CSSStyleRule;
+        expect(rule.style.getPropertyValue(property)).toBe(expected);
+        expect(region.matches(rule.selectorText)).toBe(true);
         expect(
           host
-            .querySelector<HTMLElement>('#inner [data-workbench-main]')
-            ?.style.getPropertyValue(property),
-        ).toBe('');
+            .querySelector('#inner [data-workbench-main]')!
+            .matches(rule.selectorText),
+        ).toBe(false);
+        expect(region.style.getPropertyValue(property)).toBe('');
       } finally {
         dispose();
         style.mockRestore();
       }
-      expect(region.style.getPropertyValue(property)).toBe('');
+      expect(scope.adoptedStyleSheets).toEqual(previousSheets);
     },
   );
 
