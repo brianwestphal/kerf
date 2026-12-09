@@ -55,6 +55,8 @@ draws a frame, a focus border, and a shadow.
 - **Enter to send.** `submitOnEnter` opts in to the keyboard contract below;
   it marks the root `data-submit-on-enter="true"` (protected from
   `rootAttributes`) and gives the field `aria-keyshortcuts="Enter"`.
+- **Buffered typing.** `commitDelay` (ms) marks the field
+  `data-commit-delay`; see [Buffered typing](#buffered-typing).
 
 The app owns sending, any other keyboard shortcut, what a sent message looks
 like, and where the composer sits.
@@ -95,6 +97,39 @@ newline, and send with the action alone. A visible `hint` may also state the
 shortcut ("Enter to send, Shift+Enter for a new line") when the audience may
 not expect it; `aria-keyshortcuts` already announces it to assistive
 technology.
+
+## Buffered typing
+
+When the app's draft signal re-renders a transcript or workspace, every
+keystroke waits on that render. Set `commitDelay` and listen for `kui-commit`
+instead of `input`; `wireMessageComposers` (the same call as Enter-to-send)
+dispatches it from the field with `detail.value`
+(`MessageComposerCommitDetail`):
+
+```ts
+import {
+  flushMessageComposerCommits,
+  wireMessageComposers,
+} from '@kerfjs/ui/wire-message-composers';
+
+const stopMessageComposers = wireMessageComposers(app);
+app.addEventListener('kui-commit', (event) => {
+  draft.value = (event as CustomEvent<{ value: string }>).detail.value;
+});
+```
+
+| When                                                       | Commit                      |
+| ---------------------------------------------------------- | --------------------------- |
+| Typing pauses for `commitDelay` ms                         | Once, with the latest text  |
+| The message turns empty or non-empty (whitespace is empty) | At once, so Send enables    |
+| Blur, a click in the composer outside the field (Send)     | At once, before app code    |
+| Enter-to-send, form submit                                 | At once, before app code    |
+| During an IME composition                                  | Never; it waits for the end |
+
+The field keeps the person's text the whole time, and native `input` events
+are unchanged. Call `flushMessageComposerCommits(root)` before reading the
+draft elsewhere (saving, switching conversations, a page hide). Disposing the
+wiring cancels pending commits.
 
 ## In a chat dialog
 

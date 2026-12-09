@@ -310,9 +310,9 @@ interchangeable. `ListItem` and `ListActionRow` deliberately expose no raw
 | `RadioGroup`                                                 | `@kerfjs/ui/radio-group`                | `@kerfjs/ui/radio-group.css`             |
 | `Switch`                                                     | `@kerfjs/ui/switch`                     | `@kerfjs/ui/switch.css`                  |
 | `MessageComposer`                                            | `@kerfjs/ui/message-composer`           | `@kerfjs/ui/message-composer.css`        |
-| `wireMessageComposers`                                       | `@kerfjs/ui/wire-message-composers`     | —                                        |
+| `wireMessageComposers`, `flushMessageComposerCommits`        | `@kerfjs/ui/wire-message-composers`     | —                                        |
 | `SearchField`, `readSearchField`, `placeSearchFieldCaret`    | `@kerfjs/ui/search-field`               | `@kerfjs/ui/search-field.css`            |
-| `wireSearchFields`                                           | `@kerfjs/ui/wire-search-fields`         | —                                        |
+| `wireSearchFields`, `flushSearchFieldEdits`                  | `@kerfjs/ui/wire-search-fields`         | —                                        |
 | `createSearchFieldModel`                                     | `@kerfjs/ui/search-field-model`         | —                                        |
 | `StateBanner`                                                | `@kerfjs/ui/state-banner`               | `@kerfjs/ui/state-banner.css`            |
 | `Button`                                                     | `@kerfjs/ui/button`                     | `@kerfjs/ui/button.css`                  |
@@ -833,6 +833,7 @@ or an empty message never sends. Put it in a `DialogSurface` with
 `footerPresentation="floating"` (`slot="footer"`) to float it over a
 transcript, and give the transcript `scrollClearance="block-end"` so it
 scrolls beneath the composer while its last message still rests above it.
+For a composer whose draft feeds an expensive render, set `commitDelay` (ms) and listen for the bubbling `kui-commit` event (`detail.value`) instead of `input`: it fires at a typing pause, at once when the message turns empty or non-empty (so Send enables in step), and before blur, a send action, or form submit, never mid-composition. Call `flushMessageComposerCommits(root)` before reading the draft elsewhere.
 Add `headerPresentation="floating"` with a `fill` body and
 `scrollClearance="both"` to let the transcript scroll beneath a translucent
 title bar as well.
@@ -862,7 +863,7 @@ plus the text-relative caret when keyboard deletion of a chip causes controlled
 rendering to replace the editor. A select-all deletion is normalized to a truly
 empty editor even when the browser leaves an atomic chip or line break behind;
 replacement typing consumes that intent so a later Backspace/Delete remains an
-ordinary character edit.
+ordinary character edit. When the app's reaction to typed text is expensive, pass `editDelay` (ms) so `onEdit` runs once per typing pause with that burst's last input; it still reports at once before Enter submits, before a token is removed, on blur, on a click elsewhere in the field, and for an edit that removed a token. Call `flushSearchFieldEdits(root)` before reading the query elsewhere.
 Managed deletion keeps a collapsible replacement editor open and focused before
 the next keystroke; applications must persist both query and tokens from the DOM
 read. Genuine outside focus and Escape still collapse an empty field.

@@ -17,6 +17,7 @@ import {
   adoptionQuery,
   adoptionReadout,
   adoptionTokens,
+  coalescedSearchReadout,
   collapsibleSearchOpen,
   findReadoutGroupIndex,
   findReadoutGroupOpen,
@@ -373,6 +374,35 @@ export function SearchFieldDemo() {
             rootAttributes={{ 'data-demo-adoption-readout': '' }}
           >
             {adoptionReadout.value}
+          </Text>
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Coalesced Edits"
+        note={
+          <>
+            <code>editDelay</code> makes <code>onEdit</code> report once per
+            typing pause instead of on every keystroke, and at once on Enter,
+            blur, or Clear. The readout counts the reports.
+          </>
+        }
+        align="inline-control"
+      >
+        <List gap="xs">
+          <SearchField
+            id="coalesced-search"
+            label="Filter Log"
+            placeholder="Filter log lines"
+            editorAttributes={{ 'data-demo-coalesced-search': 'true' }}
+          />
+          <Text
+            variant="span"
+            tone="quiet"
+            size="compact"
+            live="polite"
+            rootAttributes={{ 'data-demo-coalesced-readout': '' }}
+          >
+            {coalescedSearchReadout.value}
           </Text>
         </List>
       </CatalogExample>

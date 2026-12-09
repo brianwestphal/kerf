@@ -7274,10 +7274,12 @@
       "purpose": "Write a chat message or prompt in a raised frame whose border turns brand while focus is within, with a field that grows between row bounds and a trailing send action.",
       "publicExports": [
         "MessageComposer",
-        "wireMessageComposers"
+        "wireMessageComposers",
+        "flushMessageComposerCommits"
       ],
       "useWhen": [
-        "Write a chat message, assistant prompt, or comment reply that is sent with a trailing action, especially in a DialogSurface floating footer over a transcript."
+        "Write a chat message, assistant prompt, or comment reply that is sent with a trailing action, especially in a DialogSurface floating footer over a transcript.",
+        "Each keystroke would trigger an expensive app render (a draft signal that re-renders a transcript or workspace): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, at once when the message turns empty or non-empty (so Send enables in step), and before blur, a send action, or form submit; call flushMessageComposerCommits(root) before reading the draft elsewhere."
       ],
       "avoidWhen": [
         "Use a multiline TextField for an ordinary form field that is submitted with the rest of a form.",
@@ -7294,6 +7296,7 @@
         "value",
         "send action",
         "keyboard shortcuts other than the opt-in Enter-to-send",
+        "what a kui-commit does with the committed draft",
         "disabled and busy state of its actions",
         "placement"
       ],
@@ -7303,7 +7306,8 @@
         "optional leading controls (attach, model Select) in the Toolbar action row's leading zone",
         "disabled field",
         "submitOnEnter: Enter or Cmd/Ctrl+Enter activates the first trailing action, Shift+Enter inserts a newline (with wireMessageComposers)",
-        "slotted into a DialogSurface floating footer"
+        "slotted into a DialogSurface floating footer",
+        "commitDelay (buffered typing with a kui-commit event, with wireMessageComposers)"
       ],
       "accessibility": [
         "The field is a native textarea named by label; with an id, the hint is its accessible description.",
@@ -7334,7 +7338,7 @@
           "export": "wireMessageComposers",
           "import": "@kerfjs/ui/wire-message-composers",
           "required": false,
-          "reason": "Only for submitOnEnter: turns Enter (or Cmd/Ctrl+Enter) in the field into a click on the first trailing action, skipping Shift+Enter, IME composition, empty or whitespace-only messages, auto-repeat, and a disabled or loading action."
+          "reason": "Only for submitOnEnter or commitDelay: turns Enter (or Cmd/Ctrl+Enter) in the field into a click on the first trailing action, skipping Shift+Enter, IME composition, empty or whitespace-only messages, auto-repeat, and a disabled or loading action; and sends commitDelay composers' kui-commit events."
         }
       ],
       "publicClasses": [
@@ -7363,6 +7367,7 @@
         "readSearchField",
         "placeSearchFieldCaret",
         "wireSearchFields",
+        "flushSearchFieldEdits",
         "createSearchFieldModel"
       ],
       "publicExportImports": {
@@ -7372,7 +7377,8 @@
       "useWhen": [
         "Combine DOM-owned free text with ordered editable/removable filter tokens in one searchbox.",
         "Enable collapsible mode when an empty, unfocused search should reduce to one iconic action, standalone or inside a toolbar group.",
-        "Use presentation=\"form-field\" for a structured search query beside Web Awesome form controls, with a visible label, optional hint, and required marker."
+        "Use presentation=\"form-field\" for a structured search query beside Web Awesome form controls, with a visible label, optional hint, and required marker.",
+        "The app's reaction to typed text is expensive (re-filtering or re-rendering a large list on every keystroke): pass wireSearchFields an editDelay so onEdit runs once per typing pause; it still reports at once before Enter submits, before a token is removed, on blur, on a click elsewhere in the field, and for an edit that removed a token; call flushSearchFieldEdits(root) before reading the query elsewhere."
       ],
       "avoidWhen": [
         "Do not use for ordinary text input or separately labeled filter controls."
@@ -7396,6 +7402,7 @@
         "free text",
         "disabled",
         "collapsible standalone or toolbar composition",
+        "editDelay-coalesced onEdit (wireSearchFields option)",
         "visible form-field label, hint, and required marker"
       ],
       "accessibility": [

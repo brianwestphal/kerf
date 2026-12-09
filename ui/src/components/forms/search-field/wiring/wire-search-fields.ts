@@ -8,6 +8,11 @@ import {
 } from '@floating-ui/dom';
 import { delegate, delegateCapture, type Signal, signal } from 'kerfjs';
 
+import {
+  cancelPendingCommit,
+  flushPendingCommit,
+  schedulePendingCommit,
+} from '../../../../shared/dom/pending-commit.js';
 import { realmOf } from '../../../../shared/dom/realm.js';
 import type { SearchFieldModel } from '../model/search-field-model.js';
 import { placeSearchFieldCaret, readSearchField } from '../search-field.js';
@@ -18,7 +23,10 @@ export interface SearchFieldSubmit {
   editor: HTMLElement;
 }
 
-/** Reported to {@link WireSearchFieldsOptions.onEdit} on every editor input. */
+/**
+ * Reported to {@link WireSearchFieldsOptions.onEdit} on every editor input, or
+ * with `editDelay` once per typing pause (carrying that burst's last input).
+ */
 export interface SearchFieldEdit extends SearchFieldSubmit {
   /**
    * The `InputEvent` that mutated the editor — read `event.inputType` / `event.data`
@@ -102,6 +110,16 @@ export interface WireSearchFieldsOptions {
   onSubmit?: (submission: SearchFieldSubmit) => void;
   /** Fired on every editor `input`, after the browser mutates it, so a caller can drop its own `input` listener. */
   onEdit?: (edit: SearchFieldEdit) => void;
+  /**
+   * Coalesce `onEdit`: call it once typing pauses for this many milliseconds,
+   * with the burst's last input, instead of on every keystroke. An edit that
+   * removes a token still reports at once, and a pending edit reports before
+   * Enter submits, before a token is removed, on blur, on a click in the field
+   * outside its editor (such as its clear button), and on
+   * `flushSearchFieldEdits(root)`. A `models` grammar still turns typed text
+   * into chips on every keystroke; only the application's callback waits.
+   */
+  editDelay?: number;
   /** Managed collapsible transient behavior. `true`/omitted = on with defaults; `false` = fully off. */
   collapsible?: boolean | SearchFieldCollapsibleOptions;
   /** Opt-in atomic-chip keyboard behavior (off by default). */
@@ -522,12 +540,14 @@ function createDeletionController(
   {
     models,
     onEdit,
+    editDelay,
     manageFocus,
     setExpanded,
     focusAfterRender,
   }: {
     models: NonNullable<WireSearchFieldsOptions['models']>;
     onEdit: WireSearchFieldsOptions['onEdit'];
+    editDelay: number | undefined;
     manageFocus: boolean;
     setExpanded: (id: string, next: boolean) => void;
     focusAfterRender: (
@@ -681,8 +701,25 @@ function createDeletionController(
           focusAfterRender(id, '[data-search-field-editor]', true);
       }
       if (onEdit) {
-        if (!restore && !model && !deleting.has(id)) handOffAppEdit(editor, id);
-        onEdit({ id, editor, event: input });
+        const handOff = !restore && !model;
+        const report = (current: HTMLElement) => {
+          if (handOff && !deleting.has(id)) handOffAppEdit(current, id);
+          onEdit({ id, editor: current, event: input });
+        };
+        // KF-AQ4Z5K: with editDelay, text edits wait for a typing pause on the
+        // field; an edit that removed a token reports at once, so the app's
+        // tokens never lag the editor's.
+        if (editDelay === undefined || restore) {
+          cancelPendingCommit(field);
+          report(editor);
+        } else
+          schedulePendingCommit(field, editDelay, () => {
+            report(
+              editor.isConnected
+                ? editor
+                : (replacementEditor(root, id) ?? editor),
+            );
+          });
       }
     }
     pending.delete(editorId);
@@ -1088,6 +1125,17 @@ function createCollapseController(
   };
 }
 
+const FIELD_SELECTOR = '[data-component="search-field"]';
+
+/**
+ * Report every pending `editDelay` edit of a SearchField below root now, as
+ * if typing had paused. Call it before reading state the edits feed.
+ */
+export function flushSearchFieldEdits(root: HTMLElement | Document): void {
+  for (const field of root.querySelectorAll(FIELD_SELECTOR))
+    flushPendingCommit(field);
+}
+
 /**
  * Wire every SearchField under `root`: submit on Enter, preserve the caret across
  * controlled token deletion, and (by default) manage the collapsible field's transient
@@ -1100,6 +1148,7 @@ export function wireSearchFields(
     models = {},
     onSubmit,
     onEdit,
+    editDelay,
     collapsible = true,
     keyboard = false,
   }: WireSearchFieldsOptions = {},
@@ -1155,6 +1204,7 @@ export function wireSearchFields(
   const deletion = createDeletionController(root, {
     models,
     onEdit,
+    editDelay,
     manageFocus,
     setExpanded,
     focusAfterRender,
@@ -1162,6 +1212,29 @@ export function wireSearchFields(
   const { deleting, restoreDeletion } = deletion;
 
   const disposers: Array<() => void> = [deletion.dispose];
+
+  if (editDelay !== undefined) {
+    // Capture phase, so the application's own blur and click handlers (its
+    // clear button, a token's remove button) see the pending edit first.
+    const onFocusOut = (event: Event) => {
+      const field = editorFromEvent(root, event)?.closest(FIELD_SELECTOR);
+      if (field) flushPendingCommit(field);
+    };
+    const onClick = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest('[data-search-field-editor]')) return;
+      const field = event.target.closest(FIELD_SELECTOR);
+      if (field && root.contains(field)) flushPendingCommit(field);
+    };
+    root.addEventListener('focusout', onFocusOut, true);
+    root.addEventListener('click', onClick, true);
+    disposers.push(() => {
+      root.removeEventListener('focusout', onFocusOut, true);
+      root.removeEventListener('click', onClick, true);
+      for (const field of root.querySelectorAll(FIELD_SELECTOR))
+        cancelPendingCommit(field);
+    });
+  }
 
   disposers.push(
     delegate(
@@ -1206,6 +1279,7 @@ export function wireSearchFields(
           (keyboard !== false || Boolean(models[id]));
         if (keyboardEvent.key === 'Enter') {
           keyboardEvent.preventDefault();
+          flushPendingCommit(field);
           const model = models[id];
           if (model)
             model.submit(readSearchField(editor, model.state.value.tokens));
@@ -1239,6 +1313,7 @@ export function wireSearchFields(
               editor,
               direction,
             };
+            flushPendingCommit(field);
             const offset = caretQueryOffset(editor);
             if (offset !== undefined) restoreDeletion(editor, { id, offset });
             models[id]?.remove(removal.value);

@@ -11,6 +11,7 @@ A raised chat or prompt composer: a framed message field that grows with its con
 Write a chat message or prompt in a raised frame whose border turns brand while focus is within, with a field that grows between row bounds and a trailing send action.
 
 - Write a chat message, assistant prompt, or comment reply that is sent with a trailing action, especially in a DialogSurface floating footer over a transcript.
+- Each keystroke would trigger an expensive app render (a draft signal that re-renders a transcript or workspace): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, at once when the message turns empty or non-empty (so Send enables in step), and before blur, a send action, or form submit; call flushMessageComposerCommits(root) before reading the draft elsewhere.
 
 **Not when:**
 
@@ -23,7 +24,7 @@ Write a chat message or prompt in a raised frame whose border turns brand while 
 
 ## Imports
 
-- JavaScript: `@kerfjs/ui/message-composer` — exports `MessageComposer`, `wireMessageComposers`.
+- JavaScript: `@kerfjs/ui/message-composer` — exports `MessageComposer`, `wireMessageComposers`, `flushMessageComposerCommits`.
 - CSS: the browser build of `@kerfjs/ui/message-composer` pulls its CSS automatically; import `@kerfjs/ui/message-composer.css` manually only without the `browser` export condition.
 - Wiring: `wireMessageComposers` from `@kerfjs/ui/wire-message-composers` (optional).
 - Declared side effects: browser-condition-css.
@@ -40,6 +41,7 @@ Exact prop names and types: [`@kerfjs/ui/message-composer`](../public-api-signat
 - disabled field
 - submitOnEnter: Enter or Cmd/Ctrl+Enter activates the first trailing action, Shift+Enter inserts a newline (with wireMessageComposers)
 - slotted into a DialogSurface floating footer
+- commitDelay (buffered typing with a kui-commit event, with wireMessageComposers)
 
 ## Composition
 

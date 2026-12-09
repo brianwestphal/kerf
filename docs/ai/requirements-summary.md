@@ -633,7 +633,12 @@ The app owns the value and sending. Opt-in `submitOnEnter` with
 `wireMessageComposers(root)` (`@kerfjs/ui/wire-message-composers`) turns Enter or
 Cmd/Ctrl+Enter into a click on the first trailing action; Shift+Enter, IME
 composition commits, empty messages, auto-repeat, and a disabled field or
-action never send.
+action never send. Opt-in `commitDelay` (KF-AQ4Z5K, buffered typing) keeps
+the draft in the field and dispatches `kui-commit` at a typing pause, at once
+when the message turns empty or non-empty, and before blur, a send, or
+submit; `flushMessageComposerCommits(root)` sends early. `wireSearchFields`'
+`editDelay` likewise coalesces `onEdit` to one call per typing pause, with
+`flushSearchFieldEdits(root)`.
 Select choices can be disabled with an optional reason. Multiple Selects can
 show localized select-all and clear actions that preserve controlled values,
 skip disabled choices, and report changes through ordinary events.

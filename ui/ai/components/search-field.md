@@ -11,6 +11,7 @@ Token-controlled, optionally collapsible search editor with ordered, editable, r
 - Combine DOM-owned free text with ordered editable/removable filter tokens in one searchbox.
 - Enable collapsible mode when an empty, unfocused search should reduce to one iconic action, standalone or inside a toolbar group.
 - Use presentation="form-field" for a structured search query beside Web Awesome form controls, with a visible label, optional hint, and required marker.
+- The app's reaction to typed text is expensive (re-filtering or re-rendering a large list on every keystroke): pass wireSearchFields an editDelay so onEdit runs once per typing pause; it still reports at once before Enter submits, before a token is removed, on blur, on a click elsewhere in the field, and for an edit that removed a token; call flushSearchFieldEdits(root) before reading the query elsewhere.
 
 **Not when:**
 
@@ -22,7 +23,7 @@ Token-controlled, optionally collapsible search editor with ordered, editable, r
 
 ## Imports
 
-- JavaScript: `@kerfjs/ui/search-field` — exports `SearchField`, `readSearchField`, `placeSearchFieldCaret`.
+- JavaScript: `@kerfjs/ui/search-field` — exports `SearchField`, `readSearchField`, `placeSearchFieldCaret`, `flushSearchFieldEdits`.
 - JavaScript: `@kerfjs/ui/wire-search-fields` — exports `wireSearchFields`.
 - JavaScript: `@kerfjs/ui/search-field-model` — exports `createSearchFieldModel`.
 - CSS: the browser build of `@kerfjs/ui/search-field` pulls its CSS automatically; import `@kerfjs/ui/search-field.css` manually only without the `browser` export condition.
@@ -41,6 +42,7 @@ Exact prop names and types: [`@kerfjs/ui/search-field`](../public-api-signatures
 - free text
 - disabled
 - collapsible standalone or toolbar composition
+- editDelay-coalesced onEdit (wireSearchFields option)
 - visible form-field label, hint, and required marker
 
 ## Composition

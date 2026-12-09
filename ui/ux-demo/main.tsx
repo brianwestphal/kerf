@@ -60,7 +60,10 @@ import {
   reorderListItems,
   wireListReorder,
 } from '@kerfjs/ui/wire-list-reorder';
-import { wireMessageComposers } from '@kerfjs/ui/wire-message-composers';
+import {
+  type MessageComposerCommitDetail,
+  wireMessageComposers,
+} from '@kerfjs/ui/wire-message-composers';
 import { wireNavStack } from '@kerfjs/ui/wire-nav-stack';
 import { wireOverlaySheets } from '@kerfjs/ui/wire-overlay-sheets';
 import { wirePaneChrome } from '@kerfjs/ui/wire-pane-chrome';
@@ -153,7 +156,10 @@ import {
   SELECT_LIST_DETAIL_PROJECT_ACTION,
   selectListDetailDialogProject,
 } from './demos/list-detail-dialog.js';
-import { SEND_COMPOSER_DEMO_ACTION } from './demos/message-composer.js';
+import {
+  BUFFERED_COMPOSER_DEMO_ID,
+  SEND_COMPOSER_DEMO_ACTION,
+} from './demos/message-composer.js';
 import {
   compactFiltersOpen,
   OPEN_COMPACT_CHROME_MESSAGE_ACTION,
@@ -220,8 +226,10 @@ import {
   choiceChipsSection,
   choiceChipsView,
   choiceChipsWorkspaces,
+  coalescedSearchReadout,
   collapsibleSearchOpen,
   comboboxTags,
+  composerCommitted,
   contentCardChoice,
   contentCardSelected,
   contentCardSelections,
@@ -951,6 +959,7 @@ const stopActions = delegateActions(app, 'click', {
     const text = field.value.trim();
     actionLog.value = text ? `Sent: ${text}` : 'Nothing to send';
     if (text) field.value = '';
+    if (id === BUFFERED_COMPOSER_DEMO_ID) composerCommitted.value = '';
     field.focus();
   },
   'hide-wa-dialog': (_event, target) => {
@@ -2295,6 +2304,13 @@ const stopMessageComposers = wireMessageComposers(app);
 const stopTextFields = wireTextFields(app);
 const onTextFieldCommit = (event: Event) => {
   if (
+    event.target instanceof HTMLTextAreaElement &&
+    event.target.id === BUFFERED_COMPOSER_DEMO_ID
+  )
+    composerCommitted.value = (
+      event as CustomEvent<MessageComposerCommitDetail>
+    ).detail.value;
+  if (
     event.target instanceof HTMLInputElement &&
     event.target.name === BUFFERED_TEXT_FIELD_DEMO_NAME
   )
@@ -2388,12 +2404,31 @@ const stopEdgeActivityReset = effect(() => {
     edgeActivityBusy.value = false;
 });
 let stopAdoptionKeyboard: (() => void) | null = null;
+let stopCoalescedSearch: (() => void) | null = null;
 const stopAdoptionKeyboardEffect = effect(() => {
   const id = selectedDemo.value;
   window.requestAnimationFrame(() => {
     stopAdoptionKeyboard?.();
     stopAdoptionKeyboard = null;
+    stopCoalescedSearch?.();
+    stopCoalescedSearch = null;
     if (id !== 'search-field') return;
+    const coalesced = app
+      .querySelector<HTMLElement>('[data-demo-coalesced-search]')
+      ?.closest<HTMLElement>('[data-catalog-example]');
+    if (coalesced) {
+      let reports = 0;
+      coalescedSearchReadout.value = 'No edits reported yet';
+      stopCoalescedSearch = wireSearchFields(coalesced, {
+        collapsible: false,
+        editDelay: 400,
+        onEdit: ({ editor }) => {
+          reports += 1;
+          const { query } = readSearchField(editor);
+          coalescedSearchReadout.value = `${String(reports)} ${reports === 1 ? 'report' : 'reports'} · ${query ? `"${query}"` : 'empty'}`;
+        },
+      });
+    }
     const container = app
       .querySelector<HTMLElement>('[data-demo-adoption-search]')
       ?.closest<HTMLElement>('[data-catalog-example]');
@@ -2809,6 +2844,7 @@ window.addEventListener(
     stopSearchFieldSubmits();
     stopToolbarWidthVisibility();
     stopAdoptionKeyboard?.();
+    stopCoalescedSearch?.();
     stopAdoptionKeyboardEffect();
     stopFloatingToolbarReset();
     stopEdgeActivityReset();

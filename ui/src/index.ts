@@ -265,7 +265,11 @@ export {
   type MessageComposerProps,
   type MessageComposerRootAttributes,
 } from './components/forms/message-composer/message-composer.js';
-export { wireMessageComposers } from './components/forms/message-composer/wiring/wire-message-composers.js';
+export {
+  flushMessageComposerCommits,
+  type MessageComposerCommitDetail,
+  wireMessageComposers,
+} from './components/forms/message-composer/wiring/wire-message-composers.js';
 export {
   RadioGroup,
   type RadioGroupChoice,
@@ -298,6 +302,7 @@ export {
   type SearchFieldValue,
 } from './components/forms/search-field/search-field.js';
 export {
+  flushSearchFieldEdits,
   type SearchFieldCollapsibleOptions,
   type SearchFieldEdit,
   type SearchFieldsHandle,

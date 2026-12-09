@@ -4284,6 +4284,15 @@ interface MessageComposerProps {
      * the shortcut with `aria-keyshortcuts`.
      */
     submitOnEnter?: boolean;
+    /**
+     * Buffer typing: with `wireMessageComposers` running over an ancestor, the
+     * field keeps what the person types and dispatches a bubbling `kui-commit`
+     * event (`detail.value`) once typing pauses for this many milliseconds. It
+     * commits at once when the message turns empty or non-empty (so a Send
+     * button enables in step), on blur, before a send action runs, and on form
+     * submit, never mid-composition. Native `input` events are unchanged.
+     */
+    commitDelay?: number;
     /** Safe `data-*` identity on the root. */
     rootAttributes?: MessageComposerRootAttributes;
     className?: string;
@@ -4295,9 +4304,10 @@ interface MessageComposerProps {
  * focus is within, holding a borderless message field that grows with its
  * content between `minRows` and `maxRows` lines, above a compact `Toolbar`
  * action row: optional `leading` controls and `hint`, then `trailing` actions. The app owns the value and sending;
- * `submitOnEnter` with `wireMessageComposers` adds Enter-to-send.
+ * `submitOnEnter` with `wireMessageComposers` adds Enter-to-send, and
+ * `commitDelay` buffers typing behind `kui-commit` events.
  */
-declare function MessageComposer({ label, name, id, value, placeholder, minRows, maxRows, hint, leading, trailing, disabled, submitOnEnter, rootAttributes, className, slot, }: MessageComposerProps): kerfjs.SafeHtml;
+declare function MessageComposer({ label, name, id, value, placeholder, minRows, maxRows, hint, leading, trailing, disabled, submitOnEnter, commitDelay, rootAttributes, className, slot, }: MessageComposerProps): kerfjs.SafeHtml;
 
 export { MessageComposer, type MessageComposerProps, type MessageComposerRootAttributes };
 ```
@@ -4306,6 +4316,16 @@ export { MessageComposer, type MessageComposerProps, type MessageComposerRootAtt
 
 ```ts
 type Root = HTMLElement | Document;
+/** The `detail` of a `commitDelay` composer's `kui-commit` event: its text when it committed. */
+interface MessageComposerCommitDetail {
+    value: string;
+}
+/**
+ * Send every pending `commitDelay` commit of a `MessageComposer` below root
+ * now, as if typing had paused. Call it before reading the drafts the commits
+ * feed (saving, switching conversations, a page hide).
+ */
+declare function flushMessageComposerCommits(root: Root): void;
 /**
  * Enter-to-send for every `MessageComposer` rendered with `submitOnEnter` below
  * root. In its field, Enter (alone or with Cmd or Ctrl) activates the
@@ -4316,12 +4336,19 @@ type Root = HTMLElement | Document;
  * disabled, loading (a busy `Button` reports `aria-busy`), or
  * `aria-disabled`. An Enter that commits an IME
  * composition (`isComposing`, keyCode 229, or between `compositionstart` and
- * `compositionend`) is left to the input method. Dispose with the owning
- * application.
+ * `compositionend`) is left to the input method.
+ *
+ * A composer with `commitDelay` dispatches a bubbling `kui-commit` event
+ * ({@link MessageComposerCommitDetail}) from its field once typing pauses for
+ * that many milliseconds. It commits at once when the message turns empty or
+ * non-empty, on blur, on a click in the composer outside the field (such as
+ * Send), before Enter-to-send activates the send action, and on form submit,
+ * never mid-composition. Dispose with the owning application; disposing
+ * cancels pending commits below root.
  */
 declare function wireMessageComposers(root: Root): () => void;
 
-export { wireMessageComposers };
+export { type MessageComposerCommitDetail, flushMessageComposerCommits, wireMessageComposers };
 ```
 
 ## `@kerfjs/ui/select`
@@ -4758,7 +4785,10 @@ interface SearchFieldSubmit {
     id: string;
     editor: HTMLElement;
 }
-/** Reported to {@link WireSearchFieldsOptions.onEdit} on every editor input. */
+/**
+ * Reported to {@link WireSearchFieldsOptions.onEdit} on every editor input, or
+ * with `editDelay` once per typing pause (carrying that burst's last input).
+ */
 interface SearchFieldEdit extends SearchFieldSubmit {
     /**
      * The `InputEvent` that mutated the editor — read `event.inputType` / `event.data`
@@ -4835,6 +4865,16 @@ interface WireSearchFieldsOptions {
     onSubmit?: (submission: SearchFieldSubmit) => void;
     /** Fired on every editor `input`, after the browser mutates it, so a caller can drop its own `input` listener. */
     onEdit?: (edit: SearchFieldEdit) => void;
+    /**
+     * Coalesce `onEdit`: call it once typing pauses for this many milliseconds,
+     * with the burst's last input, instead of on every keystroke. An edit that
+     * removes a token still reports at once, and a pending edit reports before
+     * Enter submits, before a token is removed, on blur, on a click in the field
+     * outside its editor (such as its clear button), and on
+     * `flushSearchFieldEdits(root)`. A `models` grammar still turns typed text
+     * into chips on every keystroke; only the application's callback waits.
+     */
+    editDelay?: number;
     /** Managed collapsible transient behavior. `true`/omitted = on with defaults; `false` = fully off. */
     collapsible?: boolean | SearchFieldCollapsibleOptions;
     /** Opt-in atomic-chip keyboard behavior (off by default). */
@@ -4857,14 +4897,19 @@ interface SearchFieldsHandle {
     close(id: string): void;
 }
 /**
+ * Report every pending `editDelay` edit of a SearchField below root now, as
+ * if typing had paused. Call it before reading state the edits feed.
+ */
+declare function flushSearchFieldEdits(root: HTMLElement | Document): void;
+/**
  * Wire every SearchField under `root`: submit on Enter, preserve the caret across
  * controlled token deletion, and (by default) manage the collapsible field's transient
  * expand/collapse/focus. Returns a {@link SearchFieldsHandle} — a disposer that also
  * exposes the managed `expanded` state per field id.
  */
-declare function wireSearchFields(root: HTMLElement, { models, onSubmit, onEdit, collapsible, keyboard, }?: WireSearchFieldsOptions): SearchFieldsHandle;
+declare function wireSearchFields(root: HTMLElement, { models, onSubmit, onEdit, editDelay, collapsible, keyboard, }?: WireSearchFieldsOptions): SearchFieldsHandle;
 
-export { type SearchFieldCollapsibleOptions, type SearchFieldEdit, type SearchFieldKeyboardOptions, type SearchFieldSubmit, type SearchFieldTokenRemoval, type SearchFieldsHandle, type WireSearchFieldsOptions, wireSearchFields };
+export { type SearchFieldCollapsibleOptions, type SearchFieldEdit, type SearchFieldKeyboardOptions, type SearchFieldSubmit, type SearchFieldTokenRemoval, type SearchFieldsHandle, type WireSearchFieldsOptions, flushSearchFieldEdits, wireSearchFields };
 ```
 
 ## `kerfjs/actions`

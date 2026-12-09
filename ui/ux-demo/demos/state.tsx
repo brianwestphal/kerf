@@ -130,6 +130,8 @@ export const adoptionOpen = signal(true);
 export const adoptionQuery = signal('');
 export const adoptionTokens = signal<SearchFieldToken[]>([]);
 export const adoptionReadout = signal('No edits yet');
+/** SearchField › Coalesced Edits: what the last editDelay onEdit reported (KF-AQ4Z5K). */
+export const coalescedSearchReadout = signal('No edits reported yet');
 /** Find Readout example: each field's query and its active match. */
 export const findReadoutQuery = signal('');
 export const findReadoutIndex = signal(0);
@@ -204,6 +206,8 @@ export const checkboxTasks = signal<readonly string[]>(['design']);
 export const textFieldPasswordShown = signal(false);
 /** TextField › Buffered Typing: the text its last `kui-commit` reported (KF-FBNMEZ). */
 export const textFieldCommitted = signal('');
+/** MessageComposer › Buffered Draft: the draft its last `kui-commit` reported (KF-AQ4Z5K). */
+export const composerCommitted = signal('');
 export const checkboxGroupChannels = signal<
   readonly ('email' | 'push' | 'digest' | 'sms')[]
 >(['email']);

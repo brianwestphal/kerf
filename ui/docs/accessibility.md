@@ -839,6 +839,14 @@ disabled field, or a disabled, loading, or `aria-disabled` action sends
 nothing. A visible hint may also state the shortcut when the audience may not
 expect it.
 
+With `commitDelay`, the field keeps the person's text and the app hears it
+through `kui-commit` at a pause. Assistive technology reads the live native
+value, so buffering changes nothing it announces. The commit fires at once
+when the message turns empty or non-empty, so the Send action's enabled state
+never lags the text, and before blur, a send click, Enter-to-send, and form
+submit, so a keyboard or pointer send always sees what was typed. It waits
+for an IME composition to end.
+
 ## SearchField
 
 Use `presentation="form-field"` when a structured search query sits beside
@@ -924,7 +932,7 @@ inside the chip, such as in its Edit button text. An optional
 `onEdit({ id, editor, event })` — with the
 originating `InputEvent` so a caller can gate on `inputType`/`data` — fires on every editor
 `input`, letting a caller drop its own `input` listener; the application still
-owns query parsing and result-count/loading announcements. When the app's `onEdit` or `onRemoveToken` changes tokens and the controlled render replaces the focused editor, `wireSearchFields` moves focus and caret to the replacement at the same mutation checkpoint (a caret at the end of the query stays at the end; any other caret keeps its place in the remaining text), so keys typed at full speed are not lost.
+owns query parsing and result-count/loading announcements. When the app's `onEdit` or `onRemoveToken` changes tokens and the controlled render replaces the focused editor, `wireSearchFields` moves focus and caret to the replacement at the same mutation checkpoint (a caret at the end of the query stays at the end; any other caret keeps its place in the remaining text), so keys typed at full speed are not lost. With `editDelay`, `onEdit` waits for a typing pause; the editor itself and any managed model still update on every keystroke, so what assistive technology reads is unchanged, and the pending edit reports before Enter, token removal, blur, or a click elsewhere in the field.
 
 With a `createSearchFieldModel` passed to the field and registered in
 `wireSearchFields(root, { models })`, grammar parsing, chips, clear/edit/

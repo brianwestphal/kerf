@@ -4,7 +4,11 @@ import {
   MessageComposer,
   type MessageComposerProps,
 } from '../../src/components/forms/message-composer/message-composer.js';
-import { wireMessageComposers } from '../../src/components/forms/message-composer/wiring/wire-message-composers.js';
+import {
+  flushMessageComposerCommits,
+  type MessageComposerCommitDetail,
+  wireMessageComposers,
+} from '../../src/components/forms/message-composer/wiring/wire-message-composers.js';
 
 const disposers: Array<() => void> = [];
 
@@ -36,7 +40,11 @@ function setup(
   const field = host.querySelector('textarea')!;
   const sent = vi.fn();
   host.addEventListener('click', (event) => {
-    if ((event.target as Element).closest('[data-action="send"]')) sent();
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-action="send"]')
+    )
+      sent();
   });
   return { host, field, sent };
 }
@@ -256,5 +264,171 @@ describe('wireMessageComposers', () => {
     );
     expect(press(field).defaultPrevented).toBe(false);
     expect(sent).not.toHaveBeenCalled();
+  });
+});
+
+describe('MessageComposer commitDelay (KF-AQ4Z5K)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function buffered(props: Partial<MessageComposerProps> = {}) {
+    vi.useFakeTimers();
+    const view = setup({ commitDelay: 300, ...props });
+    const commits: string[] = [];
+    view.host.addEventListener('kui-commit', (event) => {
+      commits.push(
+        (event as CustomEvent<MessageComposerCommitDetail>).detail.value,
+      );
+    });
+    const type = (text: string, init: InputEventInit = {}) => {
+      view.field.dispatchEvent(
+        new InputEvent('beforeinput', { bubbles: true, ...init }),
+      );
+      view.field.value = text;
+      view.field.dispatchEvent(
+        new InputEvent('input', { bubbles: true, ...init }),
+      );
+    };
+    return { ...view, commits, type };
+  }
+
+  it('renders the delay on the field only when set', () => {
+    const { field } = buffered();
+    expect(field.dataset.commitDelay).toBe('300');
+    document.body.replaceChildren();
+    const plain = setup();
+    expect(plain.field.hasAttribute('data-commit-delay')).toBe(false);
+  });
+
+  it('commits at once when the message turns non-empty or empty, else at the pause', () => {
+    const { commits, type } = buffered();
+    type('h');
+    expect(commits).toEqual(['h']);
+    type('he');
+    type('hel');
+    expect(commits).toEqual(['h']);
+    vi.advanceTimersByTime(299);
+    expect(commits).toEqual(['h']);
+    vi.advanceTimersByTime(1);
+    expect(commits).toEqual(['h', 'hel']);
+    type('he');
+    type('  ');
+    expect(commits).toEqual(['h', 'hel', '  ']);
+    vi.advanceTimersByTime(1000);
+    expect(commits).toEqual(['h', 'hel', '  ']);
+  });
+
+  it('measures the crossing against the text before each edit', () => {
+    const { field, commits, type } = buffered({ value: 'draft' });
+    type('draft!');
+    expect(commits).toEqual([]);
+    // The app clears the field after a send; the next key crosses again.
+    field.value = '';
+    type('n');
+    expect(commits).toEqual(['n']);
+    // Without a beforeinput, the last seen text is the baseline.
+    field.value = 'no';
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    expect(commits).toEqual(['n']);
+    vi.advanceTimersByTime(300);
+    expect(commits).toEqual(['n', 'no']);
+  });
+
+  it('commits pending text before blur, a send click, Enter-to-send, and submit handlers', () => {
+    const { host, field, commits, type } = buffered();
+    const seen: string[] = [];
+    host.addEventListener('focusout', () =>
+      seen.push(`blur:${commits.at(-1)!}`),
+    );
+    host.addEventListener('click', () => seen.push(`click:${commits.at(-1)!}`));
+    type('a');
+    type('ab');
+    field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    type('abc');
+    host.querySelector<HTMLButtonElement>('[data-action="send"]')!.click();
+    type('abcd');
+    press(field);
+    expect(seen).toEqual(['blur:ab', 'click:abc', 'click:abcd']);
+    const form = document.createElement('form');
+    form.append(...host.childNodes);
+    host.append(form);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      seen.push(`submit:${commits.at(-1)!}`);
+    });
+    type('abcde');
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    expect(seen.at(-1)).toBe('submit:abcde');
+    form.dispatchEvent(new Event('submit', { bubbles: false }));
+    host.dispatchEvent(new Event('submit', { bubbles: true }));
+    expect(commits).toEqual(['a', 'ab', 'abc', 'abcd', 'abcde']);
+  });
+
+  it('ignores clicks in the field and outside a composer', () => {
+    const { host, field, commits, type } = buffered();
+    type('a');
+    type('ab');
+    field.click();
+    host.click();
+    const text = document.createTextNode('x');
+    host.append(text);
+    text.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(commits).toEqual(['a']);
+    flushMessageComposerCommits(document);
+    expect(commits).toEqual(['a', 'ab']);
+    flushMessageComposerCommits(document);
+    expect(commits).toEqual(['a', 'ab']);
+  });
+
+  it('starts from the rendered draft when the first edit has no beforeinput', () => {
+    const { field, commits } = buffered({ value: 'draft' });
+    field.value = '';
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    expect(commits).toEqual(['']);
+  });
+
+  it('waits for a composition to end', () => {
+    const { field, commits, type } = buffered({ value: 'x' });
+    field.dispatchEvent(
+      new CompositionEvent('compositionstart', { bubbles: true }),
+    );
+    type('xか', { isComposing: true });
+    expect(commits).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    expect(commits).toEqual([]);
+    field.dispatchEvent(
+      new CompositionEvent('compositionend', { bubbles: true }),
+    );
+    vi.advanceTimersByTime(300);
+    expect(commits).toEqual(['xか']);
+  });
+
+  it('leaves unbuffered composers and stray events alone', () => {
+    vi.useFakeTimers();
+    const { host, field } = setup();
+    const commits = vi.fn();
+    host.addEventListener('kui-commit', commits);
+    field.dispatchEvent(new InputEvent('beforeinput', { bubbles: true }));
+    field.value = 'a';
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    field.dispatchEvent(
+      new CompositionEvent('compositionend', { bubbles: true }),
+    );
+    host.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    vi.advanceTimersByTime(1000);
+    expect(commits).not.toHaveBeenCalled();
+  });
+
+  it('cancels pending commits on dispose', () => {
+    const { commits, type } = buffered();
+    type('a');
+    type('ab');
+    for (const dispose of disposers.splice(0)) dispose();
+    vi.advanceTimersByTime(1000);
+    expect(commits).toEqual(['a']);
   });
 });

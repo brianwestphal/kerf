@@ -57,6 +57,15 @@ export interface MessageComposerProps {
    * the shortcut with `aria-keyshortcuts`.
    */
   submitOnEnter?: boolean;
+  /**
+   * Buffer typing: with `wireMessageComposers` running over an ancestor, the
+   * field keeps what the person types and dispatches a bubbling `kui-commit`
+   * event (`detail.value`) once typing pauses for this many milliseconds. It
+   * commits at once when the message turns empty or non-empty (so a Send
+   * button enables in step), on blur, before a send action runs, and on form
+   * submit, never mid-composition. Native `input` events are unchanged.
+   */
+  commitDelay?: number;
   /** Safe `data-*` identity on the root. */
   rootAttributes?: MessageComposerRootAttributes;
   className?: string;
@@ -81,7 +90,8 @@ function rowCount(value: number, name: string): number {
  * focus is within, holding a borderless message field that grows with its
  * content between `minRows` and `maxRows` lines, above a compact `Toolbar`
  * action row: optional `leading` controls and `hint`, then `trailing` actions. The app owns the value and sending;
- * `submitOnEnter` with `wireMessageComposers` adds Enter-to-send.
+ * `submitOnEnter` with `wireMessageComposers` adds Enter-to-send, and
+ * `commitDelay` buffers typing behind `kui-commit` events.
  */
 export function MessageComposer({
   label,
@@ -96,6 +106,7 @@ export function MessageComposer({
   trailing,
   disabled = false,
   submitOnEnter = false,
+  commitDelay,
   rootAttributes = {},
   className = '',
   slot,
@@ -123,6 +134,9 @@ export function MessageComposer({
         aria-label={label}
         aria-describedby={hintId || undefined}
         aria-keyshortcuts={submitOnEnter ? 'Enter' : undefined}
+        data-commit-delay={
+          commitDelay === undefined ? undefined : String(commitDelay)
+        }
         placeholder={placeholder}
         disabled={disabled}
       >

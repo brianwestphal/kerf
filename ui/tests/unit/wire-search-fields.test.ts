@@ -8,6 +8,7 @@ import {
   type SearchFieldToken,
 } from '../../src/components/forms/search-field/search-field.js';
 import {
+  flushSearchFieldEdits,
   type SearchFieldCollapsibleOptions,
   type SearchFieldKeyboardOptions,
   wireSearchFields,
@@ -2915,5 +2916,131 @@ describe('wireSearchFields — opt-in chip keyboard', () => {
     editor.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     handle();
+  });
+});
+
+describe('wireSearchFields — editDelay (KF-AQ4Z5K)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+    document.getSelection()?.removeAllRanges();
+  });
+
+  function delayed(options: Parameters<typeof wireSearchFields>[1] = {}) {
+    vi.useFakeTimers();
+    const field = tokenedField();
+    const onEdit = vi.fn();
+    const handle = wireSearchFields(field.root, {
+      onEdit,
+      editDelay: 250,
+      ...options,
+    });
+    const type = () => {
+      const event = inputEvent('input', 'insertText');
+      field.editor.dispatchEvent(event);
+      return event;
+    };
+    return { ...field, onEdit, handle, type };
+  }
+
+  it('reports one edit per typing pause, carrying the last input', () => {
+    const { onEdit, editor, type, handle } = delayed();
+    type();
+    type();
+    const last = type();
+    vi.advanceTimersByTime(249);
+    expect(onEdit).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledWith({ id: 'tickets', editor, event: last });
+    type();
+    vi.advanceTimersByTime(250);
+    expect(onEdit).toHaveBeenCalledTimes(2);
+    handle();
+  });
+
+  it('reports a pending edit before Enter submits and before a token is removed', () => {
+    const order: string[] = [];
+    const { editor, tail, type, handle } = delayed({
+      onEdit: () => order.push('edit'),
+      onSubmit: () => order.push('submit'),
+      keyboard: { onRemoveToken: () => order.push('remove') },
+    });
+    type();
+    editor.dispatchEvent(keydown('Enter'));
+    type();
+    focusAt(editor, tail, 0);
+    editor.dispatchEvent(keydown('Backspace'));
+    expect(order).toEqual(['edit', 'submit', 'edit', 'remove']);
+    vi.advanceTimersByTime(1000);
+    expect(order).toHaveLength(4);
+    handle();
+  });
+
+  it('reports on blur and on a click in the field outside its editor', () => {
+    const { root, editor, onEdit, type, handle } = delayed();
+    const clear = document.createElement('button');
+    clear.className = 'kui-search-field__clear';
+    root.firstElementChild!.append(clear);
+    type();
+    editor.click();
+    root.click();
+    expect(onEdit).not.toHaveBeenCalled();
+    editor.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    type();
+    clear.click();
+    expect(onEdit).toHaveBeenCalledTimes(2);
+    root.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    const text = document.createTextNode('x');
+    root.append(text);
+    text.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(onEdit).toHaveBeenCalledTimes(2);
+    handle();
+  });
+
+  it('reports an edit that removed a token at once', () => {
+    const { editor, chip, tail, onEdit, type, handle } = delayed();
+    type();
+    focusAt(editor, tail, 0);
+    editor.dispatchEvent(inputEvent('beforeinput', 'deleteContentBackward'));
+    chip.remove();
+    editor.dispatchEvent(inputEvent('input', 'deleteContentBackward'));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit.mock.calls[0]?.[0].event.inputType).toBe(
+      'deleteContentBackward',
+    );
+    vi.advanceTimersByTime(1000);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    handle();
+  });
+
+  it('reports to the replacement editor when a render swapped it', () => {
+    const { root, editor, onEdit, type, handle } = delayed();
+    type();
+    const replacement = editor.cloneNode(true) as HTMLElement;
+    editor.replaceWith(replacement);
+    vi.advanceTimersByTime(250);
+    expect(onEdit.mock.calls[0]?.[0].editor).toBe(replacement);
+    replacement.dispatchEvent(inputEvent('input', 'insertText'));
+    replacement.remove();
+    vi.advanceTimersByTime(250);
+    // With no editor left to hand to, the edit reports its own.
+    expect(onEdit.mock.calls[1]?.[0].editor).toBe(replacement);
+    expect(root.isConnected).toBe(true);
+    handle();
+  });
+
+  it('flushes on demand and cancels on dispose', () => {
+    const { onEdit, type, handle } = delayed();
+    type();
+    flushSearchFieldEdits(document);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    flushSearchFieldEdits(document);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    type();
+    handle();
+    vi.advanceTimersByTime(1000);
+    expect(onEdit).toHaveBeenCalledTimes(1);
   });
 });

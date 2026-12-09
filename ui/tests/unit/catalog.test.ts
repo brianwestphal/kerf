@@ -357,6 +357,7 @@ describe('UX catalog metadata', () => {
       'readSearchField',
       'placeSearchFieldCaret',
       'wireSearchFields',
+      'flushSearchFieldEdits',
       'createSearchFieldModel',
     ]);
     expect(
