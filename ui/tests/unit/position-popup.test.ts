@@ -48,6 +48,7 @@ vi.mock('@floating-ui/dom', () => ({
 
 import {
   followAnchor,
+  overflowsOnlyAtAlignedEdge,
   pointAnchor,
   POPUP_VIEWPORT_PADDING,
   positionPopup,
@@ -97,11 +98,36 @@ describe('positionPopup', () => {
     // coordinates (KF-GRNDW5: the document element's client rect moves up
     // as the page scrolls, which flipped and capped a scrolled page's popup).
     const boundary = { x: 0, y: 0, width: 1024, height: 768 };
-    expect(options.middleware[1]!.options).toEqual({
+    // KF-449TPE: the flip options derive from the state, so an overflow at
+    // the aligned edge only is left to the shift.
+    const flipOptions = options.middleware[1]!.options as (
+      state: unknown,
+    ) => unknown;
+    const inside = {
+      x: 100,
+      y: 100,
+      placement: 'bottom-start',
+      rects: {
+        reference: { x: 100, y: 60, width: 60, height: 40 },
+        floating: { width: 158, height: 200 },
+      },
+    };
+    expect(flipOptions(inside)).toEqual({
       fallbackStrategy: 'bestFit',
       padding: POPUP_VIEWPORT_PADDING,
       boundary,
+      crossAxis: true,
     });
+    expect(
+      flipOptions({
+        ...inside,
+        x: 8,
+        rects: {
+          ...inside.rects,
+          reference: { ...inside.rects.reference, x: 8 },
+        },
+      }),
+    ).toMatchObject({ crossAxis: false });
     // The shift stays along the anchor's edge: it never moves the popup
     // across (over) its anchor.
     expect(options.middleware[2]!.options).toEqual({
@@ -173,6 +199,96 @@ describe('positionPopup', () => {
       x: 1,
       y: 2,
     });
+  });
+});
+
+describe('overflowsOnlyAtAlignedEdge (KF-449TPE)', () => {
+  const state = (
+    placement: string,
+    at: number,
+    ref: { x: number; y: number; width: number; height: number },
+    floating = { width: 158, height: 120 },
+  ) => ({
+    x:
+      placement.startsWith('top') || placement.startsWith('bottom')
+        ? at
+        : ref.x + ref.width,
+    y:
+      placement.startsWith('top') || placement.startsWith('bottom')
+        ? ref.y + ref.height
+        : at,
+    placement: placement as 'bottom-start',
+    rects: { reference: ref, floating },
+  });
+  const opener = { x: 8, y: 40, width: 211, height: 28 };
+
+  it('leaves a start edge a few pixels inside the padding to the shift', () => {
+    expect(
+      overflowsOnlyAtAlignedEdge(
+        state('bottom-start', 8, opener),
+        1280,
+        800,
+        10,
+      ),
+    ).toBe(true);
+  });
+
+  it('leaves an end edge a few pixels inside the padding to the shift (RTL or -end)', () => {
+    const ref = { x: 1100, y: 40, width: 174, height: 28 };
+    expect(
+      overflowsOnlyAtAlignedEdge(
+        state('bottom-end', 1274 - 158, ref),
+        1280,
+        800,
+        10,
+      ),
+    ).toBe(true);
+  });
+
+  it('still flips the alignment when the far edge overflows', () => {
+    const ref = { x: 1200, y: 40, width: 60, height: 28 };
+    expect(
+      overflowsOnlyAtAlignedEdge(
+        state('bottom-start', 1200, ref),
+        1280,
+        800,
+        10,
+      ),
+    ).toBe(false);
+  });
+
+  it('flips when the popup fits, overflows both edges, or has no alignment', () => {
+    const ref = { x: 100, y: 40, width: 60, height: 28 };
+    expect(
+      overflowsOnlyAtAlignedEdge(
+        state('bottom-start', 100, ref),
+        1280,
+        800,
+        10,
+      ),
+    ).toBe(false);
+    expect(
+      overflowsOnlyAtAlignedEdge(
+        state('bottom-start', 4, opener, { width: 1300, height: 10 }),
+        1280,
+        800,
+        10,
+      ),
+    ).toBe(false);
+    expect(
+      overflowsOnlyAtAlignedEdge(state('bottom', 4, opener), 1280, 800, 10),
+    ).toBe(false);
+  });
+
+  it('applies along the block axis for a submenu beside its item', () => {
+    const item = { x: 200, y: 6, width: 180, height: 32 };
+    expect(
+      overflowsOnlyAtAlignedEdge(state('right-start', 6, item), 1280, 800, 10),
+    ).toBe(true);
+    const low = { x: 200, y: 760, width: 180, height: 32 };
+    expect(
+      overflowsOnlyAtAlignedEdge(state('right-start', 760, low), 1280, 800, 10),
+    ).toBe(false);
   });
 });
 

@@ -22,7 +22,17 @@ vi.mock('@floating-ui/dom', () => ({
     update();
     return () => {};
   },
-  flip: (options: { padding: number }) => {
+  // The flip options derive from the middleware state (KF-449TPE).
+  flip: (derive: (state: unknown) => { padding: number }) => {
+    const options = derive({
+      x: 0,
+      y: 0,
+      placement: 'bottom',
+      rects: {
+        reference: { x: 0, y: 0, width: 0, height: 0 },
+        floating: { width: 0, height: 0 },
+      },
+    });
     placed.options.push({ placement: 'flip', padding: options.padding });
     return { name: 'flip', fn: () => ({}) };
   },

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A popup anchored near the viewport edge keeps its alignment (KF-449TPE).** A `bottom-start` PopupMenu anchored to an opener a few pixels inside the 10 px viewport padding flipped to `bottom-end`, jumping a whole menu width to the opener's other edge. An overflow only at the aligned edge is now shifted instead, in LTR and RTL and for submenus along the block axis. Select listboxes, comboboxes, and help tags share the same placement. Alignment still flips when the far edge overflows.
+
 - **Moved rows and keyed elements keep the scroll position of scroll containers inside them (KF-F3Z229).** A move that detaches a node (engines without `moveBefore()`, WebKit today) reset every inner `scrollTop` / `scrollLeft` to 0, and so does Firefox's `moveBefore()`. kerf now saves the non-zero offsets of scrolled containers inside a moved node and restores them before paint, in every engine. It finds them through a passive capture-phase `scroll` listener, so a move of a node with nothing scrolled inside it costs one lookup. This adds about 0.16 KB gzip: the core bundle is now **~16 KB** minified + gzipped, and the docs say so.
 
 - **A keyed host keeps its scroll position when an earlier sibling leaves (KF-N0WRW8).** The morph moves a short run of preceding siblings past a keyed element instead of moving the keyed element, so WebKit no longer resets scroll containers or drops focus inside it.

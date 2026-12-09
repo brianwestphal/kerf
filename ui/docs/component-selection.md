@@ -910,7 +910,11 @@ The menu opens in the browser top layer, flips and shifts at viewport edges,
 and limits its height to the available space, scrolling past it. It shifts
 only along its trigger's (or point's) edge, never across it: when neither
 side fits, it opens on the side with more room and scrolls, so a tall menu
-never covers its trigger and a second press on the trigger closes it. The app
+never covers its trigger and a second press on the trigger closes it. A menu
+that crosses the viewport padding only at the edge it is aligned to (an
+opener a few pixels from the edge) shifts by those pixels and keeps its
+alignment; it flips to the trigger's other edge only when its far edge
+overflows. The app
 supplies pointer coordinates and command policy; it does not need to calculate
 menu offsets. For other anchored content, use `AnchoredSurface` for help or
 popup content, a native `title` for a plain-text hint, or `kerfjs/overlay`'s

@@ -104,8 +104,22 @@ export async function positionPopup(
         },
       },
       // When neither side fits, best fit takes the side with more room and
-      // the size cap below scrolls the popup inside it.
-      flip({ fallbackStrategy: 'bestFit', padding, boundary }),
+      // the size cap below scrolls the popup inside it. KF-449TPE: an
+      // overflow only at the edge the popup is aligned to (an opener a few
+      // pixels inside the viewport padding) is the shift's to fix; flipping
+      // the alignment there jumps the popup a whole width to the anchor's
+      // other edge.
+      flip((state) => ({
+        fallbackStrategy: 'bestFit',
+        padding,
+        boundary,
+        crossAxis: !overflowsOnlyAtAlignedEdge(
+          state,
+          boundary.width,
+          boundary.height,
+          padding,
+        ),
+      })),
       // Shift only along the anchor's edge, never across the anchor: a
       // popup shifted over its trigger would hide it, and a second press
       // meant to close the popup would land on a row instead.
@@ -127,6 +141,43 @@ export async function positionPopup(
   popup.style.left = `${x}px`;
   popup.style.top = `${y}px`;
   popup.setAttribute('data-placement', used);
+}
+
+interface CrossAxisState {
+  x: number;
+  y: number;
+  placement: Placement;
+  rects: {
+    reference: { x: number; y: number; width: number; height: number };
+    floating: { width: number; height: number };
+  };
+}
+
+/**
+ * Whether an aligned popup (`-start` / `-end`) crosses the viewport padding
+ * only at the edge it shares with its anchor. Shifting it a few pixels keeps
+ * it on that edge; flipping its alignment would not.
+ */
+export function overflowsOnlyAtAlignedEdge(
+  { x, y, placement, rects: { reference, floating } }: CrossAxisState,
+  width: number,
+  height: number,
+  padding: number,
+): boolean {
+  if (!placement.includes('-')) return false;
+  const vertical =
+    placement.startsWith('top') || placement.startsWith('bottom');
+  const low = vertical ? x : y;
+  const size = vertical ? floating.width : floating.height;
+  const refLow = vertical ? reference.x : reference.y;
+  const refHigh = refLow + (vertical ? reference.width : reference.height);
+  const limit = (vertical ? width : height) - padding;
+  const lowOverflow = padding - low;
+  const highOverflow = low + size - limit;
+  const alignedLow = Math.abs(low - refLow) <= Math.abs(low + size - refHigh);
+  return alignedLow
+    ? lowOverflow > 0 && highOverflow <= 0
+    : highOverflow > 0 && lowOverflow <= 0;
 }
 
 /**

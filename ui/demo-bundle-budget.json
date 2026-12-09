@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 486700,
-  "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 486693,
+  "totalJavaScriptGzip": 486900,
+  "measuredLargestJavaScriptGzip": 164543,
+  "measuredTotalJavaScriptGzip": 486852,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8627,6 +8627,22 @@
         "measuredTotalJavaScriptGzip": 486693,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 486700
+      }
+    },
+    {
+      "at": "2026-12-09T10:07:54.694Z",
+      "reason": "KF-449TPE: popup flip keeps the alignment for an overflow at the aligned edge",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 486693,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 486852,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 486900
       }
     }
   ]
