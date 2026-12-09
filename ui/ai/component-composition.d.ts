@@ -48,6 +48,8 @@ export type CatalogPropCondition = {
 export type CatalogInteractiveRule = {
   kind: 'root' | 'contains';
   whenProps?: string[];
+  /** JSX props rendered beside a root rule's interactive host. */
+  outsideRootProps?: string[];
 };
 export type CatalogInteractiveContent = {
   interactive?: CatalogInteractiveRule[];

@@ -604,6 +604,16 @@
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9]*$"
           }
+        },
+        "outsideRootProps": {
+          "description": "JSX props rendered beside the interactive host of a root rule. These props may accept controls, while the component still counts as interactive inside another host.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+          }
         }
       },
       "additionalProperties": false

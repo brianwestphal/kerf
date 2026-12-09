@@ -54,16 +54,22 @@ it renders one inside (`Select`, `ListActionRow`), optionally only when one of
 its `whenProps` is written (a `Chip` is a `<button>` only with `action`).
 `content.exports` gives another JSX export of the entry its own rules. A
 `root` or `contains` element anywhere inside a `root` element, through its
-children, any of its props, fragments, conditional branches, and callbacks
+children, props, fragments, conditional branches, and callbacks
 such as `.map()`, reports `KUI-L205`. Raw Web Awesome tags with catalog rules,
 such as `<wa-button>`, count too.
 
 ```tsx
-import { Badge, Button, ListItem } from '@kerfjs/ui';
+import { Badge, Button, ListItem, TextField } from '@kerfjs/ui';
 
 <ListItem action="open" label="Inbox" trailing={<Button>Go</Button>} />; // KUI-L205
 <ListItem action="open" label="Inbox" trailing={<Badge>3</Badge>} />; // valid
+<TextField label="Folder" labelAccessory={<Button action="choose">Choose…</Button>} />; // valid
 ```
+
+An interactive root rule can declare `outsideRootProps` for slots that render
+beside the host. TextField's `labelAccessory` is one such slot. The exemption
+applies to that host and slot. The rule still checks nested controls within
+the accessory and any interactive host enclosing the full TextField.
 
 A `whenProps` rule counts a prop as written when the attribute is present,
 whatever expression supplies it, unless its value is a literal `false` or

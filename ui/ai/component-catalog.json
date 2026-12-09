@@ -8111,14 +8111,18 @@
         "number type with native min, max, and step constraints"
       ],
       "accessibility": [
-        "The whole field is a <label> around a native <input> or <textarea>, so clicking anywhere on it focuses the field; the input is named by label (aria-label, with the visible label text hidden from assistive technology so the clear button and count stay out of the name) or by ariaLabel. Focus shows the standard focus ring around the box.",
+        "A native <label> wraps the field body, so clicking the body focuses the native <input> or <textarea>. The input takes its accessible name from label or ariaLabel, keeping the clear button and count out of the name. Focus shows the standard focus ring around the box.",
+        "With a visible label, labelAccessory renders beside the native body label and can hold a control with its own accessible name.",
         "The hint and error are visible below the field and form the input's aria-description; an error also sets aria-invalid=\"true\". The clear button is a native button named by clearLabel (default Clear), hidden while the field is empty, and returns focus to the field.",
         "Compact text grows to 16px on coarse-pointer touch screens so iOS does not zoom on focus."
       ],
       "content": {
         "interactive": [
           {
-            "kind": "root"
+            "kind": "root",
+            "outsideRootProps": [
+              "labelAccessory"
+            ]
           }
         ]
       },

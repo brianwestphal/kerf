@@ -361,10 +361,12 @@ function interactiveContent(content) {
   if (!content) return [];
   const describe = (name, rules) =>
     rules
-      .map(({ kind, whenProps }) => {
+      .map(({ kind, whenProps, outsideRootProps }) => {
         const when = whenProps
           ? ` when ${whenProps.map(code).join(' or ')} is set`
           : '';
+        if (kind === 'root' && outsideRootProps?.length)
+          return `${name} renders an interactive host${when} and belongs outside other controls and links. The slots supplied by ${outsideRootProps.map(code).join(', ')} render beside that host and may hold independent controls. The other slots remain subject to interactive nesting checks.`;
         return kind === 'root'
           ? `${name} renders a native control or link as its root${when}, so it cannot sit in another such component's zones, and its own zones cannot hold a control, a link, or a component that renders one.`
           : `${name} renders controls inside it${when}, so it cannot sit in the zones of a component whose root is a control or link.`;

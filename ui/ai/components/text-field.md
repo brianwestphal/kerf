@@ -81,11 +81,12 @@ Margin: none · border: self · padding: self (layout role: controls). `self` me
 
 ## Accessibility
 
-- The whole field is a \<label> around a native \<input> or \<textarea>, so clicking anywhere on it focuses the field; the input is named by label (aria-label, with the visible label text hidden from assistive technology so the clear button and count stay out of the name) or by ariaLabel. Focus shows the standard focus ring around the box.
+- A native \<label> wraps the field body, so clicking the body focuses the native \<input> or \<textarea>. The input takes its accessible name from label or ariaLabel, keeping the clear button and count out of the name. Focus shows the standard focus ring around the box.
+- With a visible label, labelAccessory renders beside the native body label and can hold a control with its own accessible name.
 - The hint and error are visible below the field and form the input's aria-description; an error also sets aria-invalid="true". The clear button is a native button named by clearLabel (default Clear), hidden while the field is empty, and returns focus to the field.
 - Compact text grows to 16px on coarse-pointer touch screens so iOS does not zoom on focus.
 
-The component renders a native control or link as its root, so it cannot sit in another such component's zones, and its own zones cannot hold a control, a link, or a component that renders one. (`KUI-V014`)
+The component renders an interactive host and belongs outside other controls and links. The slots supplied by `labelAccessory` render beside that host and may hold independent controls. The other slots remain subject to interactive nesting checks. (`KUI-V014`)
 
 ## Styling boundary
 

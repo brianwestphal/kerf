@@ -621,7 +621,9 @@ test('passes insetFreeChildren and insetFreeWhen through to the composition cata
 test('passes interactive-content rules through to the composition catalog', () => {
   withScaffold(({ target }) => {
     const content = {
-      interactive: [{ kind: 'root', whenProps: ['href'] }],
+      interactive: [
+        { kind: 'root', whenProps: ['href'], outsideRootProps: ['suffix'] },
+      ],
       exports: { CounterLink: { interactive: [{ kind: 'root' }] } },
     };
     withInsetFree(target, 'content', content);

@@ -311,7 +311,7 @@ tester.run('ui-composition catalog-declared inset-free children', composition, {
 // KF-VTFKX8: the catalog's content rules mark components whose root is a
 // control or link; nothing interactive may render inside them (KUI-L205).
 const interactive = (code) => ({
-  code: `import { Badge, Button, Chip, ListItem, ListItemLink, Row, Select, Toolbar } from '@kerfjs/ui'; const tags = []; const on = true; ${code}`,
+  code: `import { Badge, Button, Chip, ListItem, ListItemLink, Row, Select, TextField, Toolbar } from '@kerfjs/ui'; const tags = []; const on = true; ${code}`,
   settings: shippedUiSettings,
 });
 const nested = (child, host) => ({
@@ -335,6 +335,16 @@ tester.run('ui-composition interactive content', composition, {
     ),
     interactive('<Row><Button>Go</Button><Select label="Pick" /></Row>;'),
     interactive('<Toolbar trailing={<Button>Go</Button>} />;'),
+    interactive(
+      "<TextField label='Folder' labelAccessory={<Button size='compact' emphasis='link' action='choose'>Choose…</Button>} />;",
+    ),
+    {
+      code: "import { TextField as Field } from '@kerfjs/ui/text-field'; import { Button as Command } from '@kerfjs/ui/button'; const show = true; <Field label='Notes' multiline labelAccessory={<>{show && <Command>Choose…</Command>}</>} />;",
+      settings: shippedUiSettings,
+    },
+    interactive(
+      "<TextField label='Path' labelAccessory={tags.map((tag) => <Row><Chip action={tag}>{tag}</Chip></Row>)} />;",
+    ),
     // A component defined elsewhere is not visible to the rule.
     interactive(
       "const Go = () => <Button>Go</Button>; <ListItem action='open' label='Inbox' trailing={<Go />} />;",
@@ -364,6 +374,30 @@ tester.run('ui-composition interactive content', composition, {
         "<Button><Chip removeAction='drop' removeLabel='Remove'>A</Chip><wa-button>B</wa-button></Button>;",
       ),
       errors: [nested('chip', 'button'), nested('wa-button', 'button')],
+    },
+    {
+      ...interactive(
+        "<TextField label='Path' icon={<Row labelAccessory={<Button>Choose…</Button>} />} />;",
+      ),
+      errors: [nested('button', 'text-field')],
+    },
+    {
+      ...interactive(
+        "<TextField label='Path' labelAccessory={<Button><Chip action='remove'>Nested</Chip></Button>} />;",
+      ),
+      errors: [nested('chip', 'button')],
+    },
+    {
+      ...interactive(
+        "<Button><TextField label='Path' labelAccessory={<Chip action='choose'>Choose…</Chip>} /></Button>;",
+      ),
+      errors: [nested('text-field', 'button'), nested('chip', 'button')],
+    },
+    {
+      ...interactive(
+        "<Button labelAccessory={<Chip action='choose'>Choose…</Chip>} />;",
+      ),
+      errors: [nested('chip', 'button')],
     },
   ],
 });

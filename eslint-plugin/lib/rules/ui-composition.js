@@ -198,7 +198,7 @@ const rootsOf = (key, contract) =>
 // export with rules of its own uses
 // them; a `whenProps` rule needs one of its props written, and a literal
 // `false` or `null` does not count.
-function interactiveOf(openingElement, registry, contract) {
+function interactiveOf(openingElement, registry, contract, prop) {
   const key =
     jsxKey(openingElement.name, registry, contract) ??
     customElementKey(openingElement.name, contract);
@@ -218,22 +218,38 @@ function interactiveOf(openingElement, registry, contract) {
   };
   const kinds = rules
     .filter((rule) => !rule.whenProps || rule.whenProps.some(written))
+    .filter(
+      (rule) =>
+        rule.kind !== 'root' ||
+        prop === undefined ||
+        !Array.isArray(rule.outsideRootProps) ||
+        !rule.outsideRootProps.includes(prop),
+    )
     .map((rule) => rule.kind);
   const kind = kinds.includes('root') ? 'root' : kinds[0];
   return kind ? { key, kind } : undefined;
 }
 
 // The nearest enclosing element whose root is a control or link, through
-// children, zone props, and callbacks written inside them.
+// children, zone props, and callbacks written inside them. A prop rendered
+// beside its host only skips that host; outer controls can still contain it.
 function interactiveHost(openingElement, registry, contract) {
+  let prop;
   for (
     let ancestor = openingElement.parent.parent;
     ancestor;
     ancestor = ancestor.parent
   ) {
+    if (ancestor.type === 'JSXAttribute') prop = ancestor.name.name;
     if (ancestor.type !== 'JSXElement') continue;
-    const host = interactiveOf(ancestor.openingElement, registry, contract);
+    const host = interactiveOf(
+      ancestor.openingElement,
+      registry,
+      contract,
+      prop,
+    );
     if (host?.kind === 'root') return host;
+    prop = undefined;
   }
   return undefined;
 }

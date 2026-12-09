@@ -149,6 +149,9 @@ describe('component composition catalog contract', () => {
       { kind: 'root', whenProps: ['href', 'action'] },
       { kind: 'contains', whenProps: ['removeAction'] },
     ]);
+    expect(entry('text-field').content?.interactive).toEqual([
+      { kind: 'root', outsideRootProps: ['labelAccessory'] },
+    ]);
     expect('content' in entry('badge')).toBe(false);
     expect(validateComposition(composition)).toEqual([]);
     for (const invalid of [
@@ -158,6 +161,10 @@ describe('component composition catalog contract', () => {
       { interactive: [{ kind: 'button' }] },
       { interactive: [{ kind: 'root', whenProps: [] }] },
       { interactive: [{ kind: 'root', whenProps: ['data-x'] }] },
+      { interactive: [{ kind: 'root', outsideRootProps: 'labelAccessory' }] },
+      { interactive: [{ kind: 'root', outsideRootProps: [] }] },
+      { interactive: [{ kind: 'root', outsideRootProps: ['data-x'] }] },
+      { interactive: [{ kind: 'root', outsideRootProps: ['tool', 'tool'] }] },
       { interactive: [{ kind: 'root', extra: true }] },
       { exports: { Link: { interactive: [] } } },
       { exports: { Link: { interactive: [{ kind: 'root' }], extra: 1 } } },
@@ -166,7 +173,7 @@ describe('component composition catalog contract', () => {
     ]) {
       Object.assign(entry('badge'), { content: invalid });
       expect(validateComposition(composition)).toContain(
-        '@kerfjs/ui:badge content must hold interactive and/or exports rule lists of { kind: root | contains, whenProps? }',
+        '@kerfjs/ui:badge content must hold interactive and/or exports rule lists of { kind: root | contains, whenProps?, outsideRootProps? }',
       );
     }
   });

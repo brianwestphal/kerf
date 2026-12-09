@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **TextField label accessories accept controls in the composition rule (KF-Y10H6X).** The catalog marks `labelAccessory` as a sibling of the native label, so an independently named control in that slot passes `KUI-L205`.
+
 - **ColumnTrack holds column widths during a Workbench rail drag (KF-BXFXTS).** Scrolling boards keep card wrapping stable while the rail moves. Columns settle to the available width on release and still resize immediately with the keyboard.
 
 - **Workbench keeps restore-corner clearance through consumer renders (KF-DS79PK).** A scrolled main list keeps its bottom padding and scroll position when the surrounding app re-renders.

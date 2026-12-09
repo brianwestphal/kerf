@@ -99,6 +99,10 @@ export function validateComposition(catalog, options = {}) {
       }
     if ('content' in entry) {
       const { content } = entry;
+      const propList = (value) =>
+        isStringList(value) &&
+        value.length > 0 &&
+        value.every((name) => /^[A-Za-z][A-Za-z0-9]*$/.test(name));
       const rules = (list) =>
         Array.isArray(list) &&
         list.length > 0 &&
@@ -107,15 +111,11 @@ export function validateComposition(catalog, options = {}) {
             rule &&
             typeof rule === 'object' &&
             Object.keys(rule).every((name) =>
-              ['kind', 'whenProps'].includes(name),
+              ['kind', 'whenProps', 'outsideRootProps'].includes(name),
             ) &&
             ['root', 'contains'].includes(rule.kind) &&
-            (!('whenProps' in rule) ||
-              (isStringList(rule.whenProps) &&
-                rule.whenProps.length > 0 &&
-                rule.whenProps.every((name) =>
-                  /^[A-Za-z][A-Za-z0-9]*$/.test(name),
-                ))),
+            (!('whenProps' in rule) || propList(rule.whenProps)) &&
+            (!('outsideRootProps' in rule) || propList(rule.outsideRootProps)),
         );
       const isMap = (value) =>
         value && typeof value === 'object' && !Array.isArray(value);
@@ -136,7 +136,7 @@ export function validateComposition(catalog, options = {}) {
             )))
       )
         fail(
-          `${at} content must hold interactive and/or exports rule lists of { kind: root | contains, whenProps? }`,
+          `${at} content must hold interactive and/or exports rule lists of { kind: root | contains, whenProps?, outsideRootProps? }`,
         );
     }
     if (!['any', 'root', 'listed'].includes(entry?.parents?.mode))
