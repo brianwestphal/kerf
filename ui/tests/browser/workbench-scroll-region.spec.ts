@@ -41,7 +41,8 @@ test('keeps restore clearance and scroll position during a consumer render', asy
   await expect
     .poll(() =>
       main.evaluate(
-        (region, name) => getComputedStyle(region).getPropertyValue(name),
+        (region, name) =>
+          window.getComputedStyle(region).getPropertyValue(name),
         property,
       ),
     )
@@ -50,7 +51,7 @@ test('keeps restore clearance and scroll position during a consumer render', asy
     const list = region.querySelector<HTMLElement>('[data-ticket-list]')!;
     list.scrollTop = list.scrollHeight;
     const read = () => ({
-      clearance: getComputedStyle(region).getPropertyValue(name),
+      clearance: window.getComputedStyle(region).getPropertyValue(name),
       height: list.scrollHeight,
       top: list.scrollTop,
     });
@@ -78,7 +79,7 @@ test('keeps restore clearance and scroll position during a consumer render', asy
         .getByRole('region', { name: 'Tickets, revision 1' })
         .evaluate(
           (region, name) =>
-            parseFloat(getComputedStyle(region).getPropertyValue(name)),
+            parseFloat(window.getComputedStyle(region).getPropertyValue(name)),
           property,
         ),
     )
