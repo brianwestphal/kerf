@@ -49,6 +49,43 @@ test('focus trap: initial focus, Tab cycles + wraps within, Escape restores focu
   expect(await activeId(page)).toBe('trigger'); // focus restored on close
 });
 
+test('focus trap: plain Tab laps a button-only overlay without reaching a page text field (all engines)', async ({
+  page,
+}) => {
+  // KF-MHY06N: macOS WebKit's plain Tab skips buttons unless they carry an
+  // explicit tabindex, so a boundary-only trap would let Tab jump from a
+  // middle button to a text field in the covered page. The trap makes every
+  // implicit stop explicit before each Tab, so the lap stays inside.
+  await page.evaluate(() => {
+    const field = document.createElement('input');
+    field.id = 'page-field';
+    document.body.appendChild(field);
+    const { overlay } = (window as any).kerfOverlay;
+    const { raw } = (window as any).jsxRuntime;
+    (window as any)._ov = overlay(
+      raw(
+        '<button id="b1">one</button><button id="b2">two</button><button id="b3">three</button><a id="b4" href="#x">four</a>',
+      ),
+      { className: 'ov', initialFocus: '#b1', trap: true, dismiss: ['escape'] },
+    );
+  });
+
+  expect(await activeId(page)).toBe('b1');
+  const forward: Array<string | null> = [];
+  for (let step = 0; step < 4; step += 1) {
+    await page.keyboard.press('Tab');
+    forward.push(await activeId(page));
+  }
+  expect(forward).toEqual(['b2', 'b3', 'b4', 'b1']);
+  const backward: Array<string | null> = [];
+  for (let step = 0; step < 4; step += 1) {
+    await page.keyboard.press('Shift+Tab');
+    backward.push(await activeId(page));
+  }
+  expect(backward).toEqual(['b4', 'b3', 'b2', 'b1']);
+  await page.keyboard.press('Escape');
+});
+
 test('fallback overlays arbitrate Escape and outside dismissal from the top down', async ({
   page,
 }) => {
