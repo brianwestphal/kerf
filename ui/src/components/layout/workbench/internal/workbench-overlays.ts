@@ -7,6 +7,7 @@
 import { effect, type Signal } from 'kerfjs';
 
 import { realmOf } from '../../../../shared/dom/realm.js';
+import { moveTrappedTab } from '../../../../shared/dom/tab-trap.js';
 import type { WorkbenchPanelKey } from '../model/workbench-resize.js';
 
 /** A Workbench panel whose app-owned `collapsed` signal the wiring may write. */
@@ -612,21 +613,12 @@ export function wireWorkbenchOverlays(
       panel.collapsed.value = true;
       return;
     }
-    // Tab stays inside the open overlay: it wraps at either end, and focus
+    // Tab stays inside the open overlay: every press moves focus to the
+    // next control itself, wrapping at either end, so an engine whose plain
+    // Tab skips buttons (macOS WebKit) cannot leave it (KF-ZYWBMY). Focus
     // that is somewhere else (the app moved it, or the panel had no control
     // to take it when it opened) comes back in.
-    const items = focusables(element);
-    if (items.length === 0) return;
-    const first = items[0]!;
-    const last = items[items.length - 1]!;
-    const inside = element.contains(active);
-    if (event.shiftKey && (!inside || active === first)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (!inside || active === last)) {
-      event.preventDefault();
-      first.focus();
-    }
+    moveTrappedTab(event, element, focusables(element));
   };
 
   // An outside press closes an open overlay when it both starts and ends

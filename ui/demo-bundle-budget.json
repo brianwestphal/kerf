@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 488600,
+  "totalJavaScriptGzip": 488800,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 488528,
+  "measuredTotalJavaScriptGzip": 488794,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8675,6 +8675,22 @@
         "measuredTotalJavaScriptGzip": 488528,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 488600
+      }
+    },
+    {
+      "at": "2026-12-09T23:03:42.619Z",
+      "reason": "KF-ZYWBMY: wireSidebar and Workbench overlay focus traps move every Tab explicitly through a shared tab-trap helper so macOS WebKit's button-skipping plain Tab cannot leave an open overlay",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488528,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 488600
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488794,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 488800
       }
     }
   ]

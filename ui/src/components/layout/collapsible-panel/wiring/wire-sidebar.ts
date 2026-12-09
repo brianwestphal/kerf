@@ -1,6 +1,7 @@
 import { delegate, effect, type ReadonlySignal, type Signal } from 'kerfjs';
 
 import { realmOf } from '../../../../shared/dom/realm.js';
+import { moveTrappedTab } from '../../../../shared/dom/tab-trap.js';
 import type { DeviceClass } from '../../../../shared/environment/device-class.js';
 
 /** Minimal `localStorage`-shaped store, so the persistence hook is testable. */
@@ -340,18 +341,9 @@ export function wireSidebar(
       if (event.key !== 'Tab') return;
       const element = panelElement(open.id);
       if (!element) return;
-      const items = focusables(element);
-      if (items.length === 0) return;
-      const first = items[0]!;
-      const last = items[items.length - 1]!;
-      const active = ownerDocument.activeElement;
-      if (event.shiftKey && active === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      // Every Tab moves explicitly, so an engine whose plain Tab skips
+      // buttons (macOS WebKit) cannot leave the open overlay (KF-ZYWBMY).
+      moveTrappedTab(event, element, focusables(element));
     };
     ownerDocument.addEventListener('keydown', onKeydown);
     disposers.push(() =>

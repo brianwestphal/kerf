@@ -1299,7 +1299,14 @@ is already `defaultPrevented`, which is the app's override hook. Unit coverage
 in `ui/tests/unit/wire-summary-rows.test.tsx` and
 `ui/tests/unit/content-item-interaction.test.tsx`; three-engine keyboard
 coverage in `ui/tests/browser/summary-row.spec.ts` and
-`ui/tests/browser/content-item-interaction.spec.ts`.
+`ui/tests/browser/content-item-interaction.spec.ts`. The `wireSidebar`
+compact overlay and Workbench's overlay rails share
+`ui/src/shared/dom/tab-trap.ts` (`moveTrappedTab`): every Tab and Shift+Tab
+moves explicitly among the panel's stops, wrapping at either end, with a
+named radio group as one stop, because macOS WebKit's plain Tab skips
+buttons (KF-ZYWBMY). Unit coverage in `ui/tests/unit/tab-trap.test.ts`;
+a WebKit-sensitive full Tab lap in
+`ui/tests/browser/collapsible-sidebar-recipe.spec.ts`.
 `ui/src/components/collections/list/wiring/wire-list-focus-scroll.ts`
 (`@kerfjs/ui/wire-list-focus-scroll`, `wireListFocusScroll(root)`) scrolls a
 `:focus-visible` element inside a `scrollable` List into view (`block`/`inline`

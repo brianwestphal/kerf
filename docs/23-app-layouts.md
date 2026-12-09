@@ -918,7 +918,12 @@ convention (`PanelLeft*` / `PanelRight*` / `PanelBottom*`). `wireSidebar(root, {
 panels, deviceClass?, storage? })` adds the semantics: toggle delegation with
 focus restore, focus-into on open, a compact overlay (dismissable backdrop +
 Escape + Tab focus trap, driven by a §2 `deviceClass()` signal), and a per-panel
-persistence hook. An overlay is transient and opens only on a user action
+persistence hook. The trap moves every Tab and Shift+Tab itself, wrapping at
+either end and treating a named radio group as one stop, rather than wrapping
+only at the ends: macOS WebKit's plain Tab skips buttons, so leaving the middle
+steps to the engine let focus jump to a text field in the covered page
+(KF-ZYWBMY, shared with Workbench's overlay rails through
+`ui/src/shared/dom/tab-trap.ts`). An overlay is transient and opens only on a user action
 (KF-717E65: the recipe used to open its rail as a blocking overlay on load at
 compact widths): wire-up on a compact device and a wide → compact crossing
 collapse every panel, a compact → wide crossing (or disposal) restores the

@@ -224,6 +224,46 @@ test('traps Tab focus within the open compact overlay', async ({ page }) => {
   await expect(
     railPanel(page).getByRole('button', { name: 'Shared with Me' }),
   ).toBeFocused();
+
+  // KF-ZYWBMY: plain Tab never leaves the open overlay, from any control,
+  // even in an engine whose native plain Tab skips buttons (macOS WebKit).
+  // A full lap visits every control in order and comes back to the first.
+  const controls = await railPanel(page).evaluate((panel) =>
+    [
+      ...panel.querySelectorAll<HTMLElement>(
+        'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])',
+      ),
+    ]
+      .filter((control) => control.checkVisibility())
+      .map((control) => control.textContent?.trim() || control.ariaLabel || ''),
+  );
+  expect(controls.length).toBeGreaterThan(2);
+  await railInnerToggle(page).focus();
+  const visited: string[] = [];
+  for (let step = 0; step < controls.length; step += 1) {
+    await page.keyboard.press('Tab');
+    visited.push(
+      await page.evaluate(() => {
+        const active = document.activeElement as HTMLElement | null;
+        if (!active?.closest('[data-collapsible-panel="sidebar-rail"]'))
+          return `outside: ${active?.outerHTML.slice(0, 80) ?? 'none'}`;
+        return active.textContent?.trim() || active.ariaLabel || '';
+      }),
+    );
+  }
+  expect(visited).toEqual([...controls.slice(1), controls[0]]);
+  for (let step = 0; step < controls.length; step += 1) {
+    await page.keyboard.press('Shift+Tab');
+    expect(
+      await page.evaluate(() =>
+        Boolean(
+          document.activeElement?.closest(
+            '[data-collapsible-panel="sidebar-rail"]',
+          ),
+        ),
+      ),
+    ).toBe(true);
+  }
 });
 
 test('routes screen-edge safe-area insets between the rail, drawer, and main pane', async ({

@@ -350,12 +350,23 @@ describe('wireSidebar', () => {
     );
     expect(document.activeElement).toBe(b);
 
-    // Tab in the middle is left to the browser; other keys are ignored.
+    // KF-ZYWBMY: Tab in the middle moves explicitly too, so an engine
+    // whose plain Tab skips buttons (macOS WebKit) cannot leave the panel.
     a.focus();
     document.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }),
     );
+    expect(document.activeElement).toBe(b);
+    // Focus outside the open panel comes back in at its first control.
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }),
+    );
     expect(document.activeElement).toBe(a);
+    outside.remove();
+    // Other keys are ignored.
     document.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'x', bubbles: true }),
     );

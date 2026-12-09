@@ -1024,15 +1024,18 @@ describe('wireWorkbench transient overlays', () => {
 
     app.button('Show nav').click();
     expect(document.activeElement?.textContent).toBe('Close nav');
-    // Inside the panel, Tab moves on natively until the last control, which
-    // wraps to the first; Shift+Tab on the first wraps to the last.
-    expect(tab().defaultPrevented).toBe(false);
-    app.button('nav item').focus();
+    // KF-ZYWBMY: inside the panel every Tab moves focus itself (an engine
+    // whose plain Tab skips buttons would otherwise leave it), wrapping from
+    // the last control to the first and, with Shift, from the first to the
+    // last.
+    expect(tab().defaultPrevented).toBe(true);
+    expect(document.activeElement?.textContent).toBe('nav item');
     expect(tab().defaultPrevented).toBe(true);
     expect(document.activeElement?.textContent).toBe('Close nav');
     expect(tab(true).defaultPrevented).toBe(true);
     expect(document.activeElement?.textContent).toBe('nav item');
-    expect(tab(true).defaultPrevented).toBe(false);
+    expect(tab(true).defaultPrevented).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Close nav');
 
     // Focus the app moved outside comes back in, at the matching end.
     app.button('Plain').focus();
@@ -1096,11 +1099,13 @@ describe('wireWorkbench transient overlays', () => {
     expect(tab().defaultPrevented).toBe(true);
     expect(document.activeElement?.textContent).toBe('Close nav');
 
-    // Without checkVisibility every matched control counts.
+    // Without checkVisibility every matched control counts, and Tab still
+    // stays inside the panel.
     for (const button of app.leftRail().querySelectorAll('button'))
       Object.defineProperty(button, 'checkVisibility', { value: undefined });
     app.button('nav item').focus();
-    expect(tab().defaultPrevented).toBe(false);
+    expect(tab().defaultPrevented).toBe(true);
+    expect(app.leftRail().contains(document.activeElement)).toBe(true);
   });
 
   it('with exclusiveOverlays false lets overlays stay open together', () => {

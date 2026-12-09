@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Compact sidebar and Workbench overlays keep Tab inside in Safari (KF-ZYWBMY).** The `wireSidebar` compact overlay and Workbench's overlay rails now move every Tab and Shift+Tab themselves, wrapping at either end, instead of intervening only at the first and last controls. macOS WebKit's plain Tab skips buttons by default, so focus could jump from a button inside the open overlay to a text field in the covered page.
+
 - **A resized bottom sheet's grabber reports its height after a re-render (KF-M9V59M).** When one application morph stripped the kept `DialogSurface` grabber's values and rewrote the panel's style, the grabber measured the panel before the controller restored its resized height and reported the opening height. The controller now re-reads the grabber's values after restoring the owned styles.
 
 - **Content-width tabs keep their close button before the name (KF-PEYQ8T).** `TabBar allocation="content"` no longer moves a closable `TabBarItem`'s close button to the trailing edge; every allocation keeps the default leading close.
