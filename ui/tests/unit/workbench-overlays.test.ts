@@ -1631,6 +1631,92 @@ describe('wireWorkbench toolbar toggle focus', () => {
     await flush();
     expect(document.activeElement).toBe(quick);
   });
+
+  /** A Workbench with a row in its work area and a responsive left rail. */
+  function shiftStudio() {
+    const root = document.createElement('div');
+    document.body.append(root);
+    roots.push(root);
+    const collapsed = signal(false);
+    const stopMount = mount(root, () =>
+      Workbench({
+        id: 'shift',
+        label: 'Shift',
+        main: raw(
+          '<ul><li><button type="button" id="shift-row">Row</button></li></ul>',
+        ),
+        leftRail: {
+          label: 'Navigator',
+          content: raw(
+            '<p><button type="button" aria-controls="shift-left-rail">Hide</button></p>',
+          ),
+          collapsed: collapsed.value,
+          responsiveOverlayAt: 'narrow',
+        },
+      }),
+    );
+    disposers.push(stopMount);
+    disposers.push(
+      wireWorkbench(root, { id: 'shift', panels: { leftRail: { collapsed } } }),
+    );
+    return { root, collapsed };
+  }
+
+  it('records no opener and hands off nothing when a layout change reopens a rail (KF-SDRK72)', async () => {
+    const { root, collapsed } = shiftStudio();
+    const row = root.querySelector<HTMLButtonElement>('#shift-row')!;
+    row.focus();
+    // Narrow, then wide again: the rail collapses into its overlay and the
+    // crossing back hands its inline (open) state back.
+    resize(true);
+    expect(collapsed.value).toBe(true);
+    resize(false);
+    expect(collapsed.value).toBe(false);
+    expect(document.activeElement).toBe(row);
+    // The app redraws the focused row a frame later, so focus falls to the
+    // body: the rail's own control must not take it.
+    await frame();
+    row.remove();
+    for (let step = 0; step < 7; step += 1) await frame();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('ends a pending toggle hand-off once its time is spent, even with frames left (KF-SDRK72)', async () => {
+    const { root, collapsed } = shiftStudio();
+    collapsed.value = true;
+    const toggle = document.createElement('button');
+    toggle.setAttribute('aria-controls', 'shift-left-rail');
+    document.body.append(toggle);
+    disposers.push(() => toggle.remove());
+    // Frames that never run on their own, like an idle headless engine.
+    const callbacks: FrameRequestCallback[] = [];
+    const request = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((callback) => callbacks.push(callback));
+    let now = 1000;
+    const clock = vi
+      .spyOn(window.performance, 'now')
+      .mockImplementation(() => now);
+    try {
+      toggle.focus();
+      collapsed.value = false;
+      await Promise.resolve();
+      expect(callbacks.length).toBeGreaterThan(0);
+      // Long after the toggle opened the rail, the app removes it.
+      toggle.remove();
+      now += 5000;
+      for (const callback of callbacks.splice(0)) callback(now);
+    } finally {
+      request.mockRestore();
+      clock.mockRestore();
+    }
+    expect(document.activeElement).toBe(document.body);
+    expect(
+      root
+        .querySelector('[data-workbench-rail="left"]')!
+        .contains(document.activeElement),
+    ).toBe(false);
+  });
 });
 
 describe('wireWorkbench presentation reads', () => {

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 488800,
+  "totalJavaScriptGzip": 488900,
   "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 488794,
+  "measuredTotalJavaScriptGzip": 488842,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8691,6 +8691,22 @@
         "measuredTotalJavaScriptGzip": 488794,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 488800
+      }
+    },
+    {
+      "at": "2026-12-09T23:09:41.572Z",
+      "reason": "KF-SDRK72: Workbench overlays record no opener for a layout-driven reopen and end a toggle hand-off after a wall-clock deadline",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488794,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 488800
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488842,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 488900
       }
     }
   ]

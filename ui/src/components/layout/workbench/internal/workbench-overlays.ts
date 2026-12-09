@@ -37,6 +37,9 @@ const RESTORE_PANELS: Record<WorkbenchPanelKey, string> = {
   bottomDrawer: 'bottom',
 };
 
+/** The longest a toggle hand-off waits for the app's render, in ms. */
+const HAND_OFF_MS = 250;
+
 const FOCUSABLE =
   'a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -119,6 +122,12 @@ export function wireWorkbenchOverlays(
    * render has removed it.
    */
   let activated: HTMLElement | undefined;
+  /**
+   * The panel a presentation-driven write is opening or closing right now
+   * (see `adapt`). A layout change is not a person opening the panel, so the
+   * focused element is not its opener and no hand-off follows (KF-SDRK72).
+   */
+  let adapting: WorkbenchOverlayPanel | undefined;
 
   const panelElement = (panel: WorkbenchOverlayPanel): HTMLElement | null =>
     findWorkbench()?.querySelector<HTMLElement>(PANEL_SELECTORS[panel.key]) ??
@@ -238,7 +247,12 @@ export function wireWorkbenchOverlays(
   ): void => {
     if (panel.collapsed.peek() === collapsed) return;
     const stranded = collapsed && element.contains(ownerDocument.activeElement);
-    panel.collapsed.value = collapsed;
+    adapting = panel;
+    try {
+      panel.collapsed.value = collapsed;
+    } finally {
+      adapting = undefined;
+    }
     // Every Workbench panel renders its content wrapper, and never with a
     // style of its own, so the attribute goes again once the flush is done.
     const content = element.querySelector<HTMLElement>(
@@ -494,6 +508,13 @@ export function wireWorkbenchOverlays(
         openOrder.push(panel);
         const element = panelElement(panel);
         const active = ownerDocument.activeElement;
+        // A breakpoint crossing that hands back the inline state reopens the
+        // panel with nobody's control focused on purpose: record no opener
+        // (the focused row is not one) and start no hand-off (KF-SDRK72).
+        if (adapting === panel) {
+          openers.delete(panel);
+          return;
+        }
         if (
           active instanceof HTMLElement &&
           active !== ownerDocument.body &&
@@ -514,9 +535,14 @@ export function wireWorkbenchOverlays(
             ? activated
             : undefined);
         if (toggle) {
+          // The chain ends when its frames are spent or its time is, so an
+          // engine that rarely runs frames while idle (headless Linux WebKit)
+          // cannot keep it pending until much later (KF-SDRK72).
+          const deadline = view.performance.now() + HAND_OFF_MS;
           const handOff = (frames: number): void => {
             const focused = ownerDocument.activeElement;
-            if (panel.collapsed.peek()) return;
+            if (panel.collapsed.peek() || view.performance.now() > deadline)
+              return;
             if (toggle.isConnected) {
               if (toggle === focused && frames > 0)
                 view.requestAnimationFrame(() => handOff(frames - 1));

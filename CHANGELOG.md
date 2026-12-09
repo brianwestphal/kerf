@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A Workbench rail reopened by a layout change leaves focus alone (KF-SDRK72).** When a narrow-to-wide crossing handed back a rail's open state, the wiring recorded the focused list row as the rail's opener and kept a focus hand-off pending. A later redraw of that row then moved focus to the rail's own control. Layout-driven reopens now record no opener and start no hand-off, and a toggle hand-off also ends after 250 ms of wall time.
+
 - **Compact sidebar and Workbench overlays keep Tab inside in Safari (KF-ZYWBMY).** The `wireSidebar` compact overlay and Workbench's overlay rails now move every Tab and Shift+Tab themselves, wrapping at either end, instead of intervening only at the first and last controls. macOS WebKit's plain Tab skips buttons by default, so focus could jump from a button inside the open overlay to a text field in the covered page.
 
 - **A resized bottom sheet's grabber reports its height after a re-render (KF-M9V59M).** When one application morph stripped the kept `DialogSurface` grabber's values and rewrote the panel's style, the grabber measured the panel before the controller restored its resized height and reported the opening height. The controller now re-reads the grabber's values after restoring the owned styles.

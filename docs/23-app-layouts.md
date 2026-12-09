@@ -656,11 +656,20 @@ anchor(--kui-restore-drawer top, <safe-area fallback>))` with
     overlays run after the focus move, so none of them hands focus back. A
     document `keydown` listener (skipping `defaultPrevented`) keeps Tab and
     Shift+Tab inside the open overlay that holds focus, else the most
-    recently opened one: it wraps at either end and pulls focus that is
-    elsewhere back in. Its focusable list drops `display: none` controls via
+    recently opened one: it moves every press itself (KF-ZYWBMY: macOS
+    WebKit's plain Tab skips buttons), wraps at either end, and pulls focus
+    that is elsewhere back in. Its focusable list drops `display: none` controls via
     `checkVisibility()` (a responsive overlay's separator is rendered with
     `tabindex="0"` but hidden by the container query). Inline panels never
-    move focus. Returning focus on close skips an opener inside another wired
+    move focus. A panel that a breakpoint crossing reopens (the remembered
+    inline state handed back on a narrow-to-wide crossing) records no opener
+    and starts no toggle hand-off: the focused element there is not a
+    control the person used to open it (KF-SDRK72: a focused list row became
+    the "opener", and when the app later redrew the row, the still-pending
+    hand-off moved focus to the rail's own control). The toggle hand-off also
+    ends after 250 ms of wall time as well as after its five frames, so an
+    engine that rarely runs frames while idle cannot keep it pending.
+    Returning focus on close skips an opener inside another wired
     panel that has closed since (an exclusive overlay opened from inside the
     one it closed), falling through to the restore control and the
     `aria-controls` toggle. A close also returns focus when the latest
