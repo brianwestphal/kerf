@@ -303,6 +303,7 @@ interchangeable. `ListItem` and `ListActionRow` deliberately expose no raw
 | `ChoiceChips`                                                | `@kerfjs/ui/choice-chips`               | `@kerfjs/ui/choice-chips.css`            |
 | `TextField`                                                  | `@kerfjs/ui/text-field`                 | `@kerfjs/ui/text-field.css`              |
 | `wireTextFields`                                             | `@kerfjs/ui/wire-text-fields`           | —                                        |
+| `flushTextFieldCommits`                                      | `@kerfjs/ui/wire-text-fields`           | —                                        |
 | `Checkbox`                                                   | `@kerfjs/ui/checkbox`                   | `@kerfjs/ui/checkbox.css`                |
 | `CheckboxGroup`                                              | `@kerfjs/ui/checkbox-group`             | `@kerfjs/ui/checkbox-group.css`          |
 | `wireCheckboxes`                                             | `@kerfjs/ui/wire-checkboxes`            | —                                        |

@@ -687,6 +687,14 @@ its label; the input itself reports `required`. The focus ring is drawn on the
 box around the input (`:focus-within`), 3px with a 1px offset like every Kerf
 control.
 
+With `commitDelay`, the native input keeps the person's text while they type
+and the app hears it through a `kui-commit` event at a pause. Assistive
+technology reads the live native value, so buffering changes nothing it
+announces. The commit also fires at once on blur, on Enter in a single-line
+field, on form submit, and on clear, and waits for an IME composition to end,
+so no keyboard or input-method path loses text. While the field has focus, a
+re-render never replaces the text under the caret.
+
 `autofocus` forwards to the native input or textarea. It requests initial focus
 when a field is inserted or its containing native dialog opens. Applications
 still direct focus themselves when it must move from an already focused control.

@@ -202,6 +202,8 @@ export const badgePlayground = signal<BadgePlaygroundState>({
 export const checkboxTasks = signal<readonly string[]>(['design']);
 /** TextField › End Toggle: whether the password shows (KF-3Y2GS2). */
 export const textFieldPasswordShown = signal(false);
+/** TextField › Buffered Typing: the text its last `kui-commit` reported (KF-FBNMEZ). */
+export const textFieldCommitted = signal('');
 export const checkboxGroupChannels = signal<
   readonly ('email' | 'push' | 'digest' | 'sms')[]
 >(['email']);

@@ -340,7 +340,11 @@ export {
   type TextFieldSize,
   type TextFieldType,
 } from './components/forms/text-field/text-field.js';
-export { wireTextFields } from './components/forms/text-field/wiring/wire-text-fields.js';
+export {
+  flushTextFieldCommits,
+  type TextFieldCommitDetail,
+  wireTextFields,
+} from './components/forms/text-field/wiring/wire-text-fields.js';
 export {
   ColumnTrack,
   type ColumnTrackLayout,

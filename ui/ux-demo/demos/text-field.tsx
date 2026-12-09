@@ -4,13 +4,17 @@ import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { TextField } from '@kerfjs/ui/text-field';
 import { Eye, EyeOff, Search } from 'lucide';
 
-import { textFieldPasswordShown } from './state.js';
+import { textFieldCommitted, textFieldPasswordShown } from './state.js';
 
 /** The End Toggle example's action (KF-3Y2GS2). */
 export const REVEAL_TEXT_FIELD_DEMO_ACTION = 'text-field-demo-reveal';
 
+/** The Buffered Typing example's field name (KF-FBNMEZ). */
+export const BUFFERED_TEXT_FIELD_DEMO_NAME = 'text-field-demo-buffered';
+
 export function TextFieldDemo() {
   const shown = textFieldPasswordShown.value;
+  const committed = textFieldCommitted.value;
   return (
     <CatalogExampleStack rootAttributes={{ 'data-demo': 'text-field' }}>
       <CatalogExample
@@ -54,6 +58,20 @@ export function TextFieldDemo() {
             pressed: shown,
             action: REVEAL_TEXT_FIELD_DEMO_ACTION,
           }}
+        />
+      </CatalogExample>
+      <CatalogExample
+        label="Buffered Typing"
+        note="commitDelay keeps the text in the field while you type and reports it with a kui-commit event once typing pauses, or at once on blur, Enter, and clear. The hint shows the last commit."
+        align="inline-control"
+      >
+        <TextField
+          label="Ticket Title"
+          name={BUFFERED_TEXT_FIELD_DEMO_NAME}
+          value={committed}
+          commitDelay={400}
+          hint={committed ? `Committed: ${committed}` : 'Nothing committed yet'}
+          clearable
         />
       </CatalogExample>
       <CatalogExample

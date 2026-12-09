@@ -8059,14 +8059,16 @@
       "purpose": "Collect free text (names, addresses, notes, comments) with Kerf's field chrome, a visible or accessible label, supporting and validation text, and native input semantics.",
       "publicExports": [
         "TextField",
-        "wireTextFields"
+        "wireTextFields",
+        "flushTextFieldCommits"
       ],
       "useWhen": [
         "A form or dialog collects a line of free text: label names it (or ariaLabel when nearby content already does), hint explains it, and error reports a validation problem.",
         "People write a longer note or message: multiline with rows, or rows plus maxRows to grow with the content; maxLength with showCount shows the remaining budget.",
         "A filter needs native search semantics: type=search, with shape=pill for fully rounded ends. Add icon or clearable when useful.",
         "An exact number needs native range or decimal-step validation: type=number with min, max, and step (including step=any).",
-        "A form needs a calendar date with the browser's native date picker: type=date."
+        "A form needs a calendar date with the browser's native date picker: type=date.",
+        "Each keystroke would trigger an expensive app render (a whole-view re-render on every draft change): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, and at once on blur, Enter, form submit, and clear; call flushTextFieldCommits(root) before reading the draft elsewhere."
       ],
       "avoidWhen": [
         "Do not use when only existing values are allowed; use Select.",
@@ -8098,7 +8100,8 @@
         "value",
         "validation and error copy",
         "hint copy",
-        "what a cleared field means"
+        "what a cleared field means",
+        "what a kui-commit does with the committed text"
       ],
       "variants": [
         "visible label or ariaLabel",
@@ -8115,7 +8118,8 @@
         "required",
         "native autofocus (input or textarea)",
         "email, password, search, url, tel, number, or date type",
-        "number type with native min, max, and step constraints"
+        "number type with native min, max, and step constraints",
+        "commitDelay (buffered typing with a kui-commit event)"
       ],
       "accessibility": [
         "A native <label> wraps the field body, so clicking the body focuses the native <input> or <textarea>. The input takes its accessible name from label or ariaLabel, keeping the clear button and count out of the name. Focus shows the standard focus ring around the box.",
@@ -8154,7 +8158,7 @@
           "export": "wireTextFields",
           "import": "@kerfjs/ui/wire-text-fields",
           "required": false,
-          "reason": "Makes clearable fields clear themselves (announcing input and change) and keeps showCount counts current; a field without either works without it.",
+          "reason": "Makes clearable fields clear themselves (announcing input and change), keeps showCount counts current, and sends commitDelay fields' kui-commit events; a field without any of these works without it.",
           "stateAttributes": []
         }
       ],

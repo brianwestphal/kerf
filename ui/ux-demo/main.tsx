@@ -72,7 +72,10 @@ import { wireSummaryRows } from '@kerfjs/ui/wire-summary-rows';
 import { reorderTabs, wireTabBars } from '@kerfjs/ui/wire-tab-bars';
 import { wireTabNavigator } from '@kerfjs/ui/wire-tab-navigator';
 import { wireTagFields } from '@kerfjs/ui/wire-tag-fields';
-import { wireTextFields } from '@kerfjs/ui/wire-text-fields';
+import {
+  type TextFieldCommitDetail,
+  wireTextFields,
+} from '@kerfjs/ui/wire-text-fields';
 import { wireToolbarVisibility } from '@kerfjs/ui/wire-toolbar-visibility';
 import { wireWorkbench } from '@kerfjs/ui/wire-workbench';
 import {
@@ -278,6 +281,7 @@ import {
   tabBarActive,
   tabBarTabs,
   tabPanelActive,
+  textFieldCommitted,
   textFieldPasswordShown,
   ticketLabelFilter,
   ticketLabels,
@@ -323,7 +327,10 @@ import {
   resetTagFieldDemo,
   setTagFieldDemoTags,
 } from './demos/tag-field.js';
-import { REVEAL_TEXT_FIELD_DEMO_ACTION } from './demos/text-field.js';
+import {
+  BUFFERED_TEXT_FIELD_DEMO_NAME,
+  REVEAL_TEXT_FIELD_DEMO_ACTION,
+} from './demos/text-field.js';
 import { SHOW_TOAST_DEMO_ACTION, showToastDemo } from './demos/toast.js';
 import { wireTooltipDemo } from './demos/tooltip.js';
 import { resetTreeListDemo, wireTreeListDemo } from './demos/tree-list.js';
@@ -2286,6 +2293,16 @@ const stopFormSubmits = delegateActions(app, 'submit', {
 });
 const stopMessageComposers = wireMessageComposers(app);
 const stopTextFields = wireTextFields(app);
+const onTextFieldCommit = (event: Event) => {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.name === BUFFERED_TEXT_FIELD_DEMO_NAME
+  )
+    textFieldCommitted.value = (
+      event as CustomEvent<TextFieldCommitDetail>
+    ).detail.value;
+};
+app.addEventListener('kui-commit', onTextFieldCommit);
 const stopCheckboxes = wireCheckboxes(app);
 const stopSliders = wireSliders(app);
 const stopColorFields = wireColorFields(app, {
@@ -2800,6 +2817,7 @@ window.addEventListener(
     stopMessageComposers();
     stopFilePickers();
     stopTextFields();
+    app.removeEventListener('kui-commit', onTextFieldCommit);
     stopCheckboxes();
     stopSliders();
     stopColorFields();

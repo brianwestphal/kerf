@@ -58,6 +58,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`TextField` `commitDelay` buffers typing (KF-FBNMEZ).** A field with `commitDelay` (ms) keeps the person's text in the native input and reports it to the app with a bubbling `kui-commit` event (`detail.value`) once typing pauses. It also commits at once on blur, Enter in a single-line field, form submit, and clear, and never mid-composition. An app whose draft signal re-renders a large view can listen for `kui-commit` instead of `input`, so keystrokes no longer wait on that render. `flushTextFieldCommits(root)` sends a pending commit early, for code that reads the draft elsewhere. Native `input` and `change` events are unchanged. Needs `wireTextFields(root)`.
+
 - **`wireContextMenuTrigger` (KF-0EKJS5).** `@kerfjs/ui/popup-menu` now has a helper that opens a context menu once per gesture. It handles a right-click, Shift+F10, and the context-menu key, including in WebKit, which sends no keyboard `contextmenu`. It also drops the duplicate keyboard `contextmenu` that Chromium and Firefox send. Pass its origin to `openPopupMenuAt`.
 
 - **`ProgressBar` `flush` (KF-SKK87D).** A flush bar drops its own 1px border and 8px padding, so inside a `ContentItem` card it shares one text column with a title `Row` and a `flush` `Text` due line.

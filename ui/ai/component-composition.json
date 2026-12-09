@@ -6290,6 +6290,11 @@
           "id": "what a cleared field means",
           "owner": "application",
           "required": false
+        },
+        {
+          "id": "what a kui-commit does with the committed text",
+          "owner": "application",
+          "required": false
         }
       ],
       "wiring": {

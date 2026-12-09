@@ -7623,6 +7623,16 @@ interface TextFieldOptions {
     labelAccessory?: SafeHtml;
     /** The controlled value. */
     value?: string;
+    /**
+     * Buffer typing (KF-FBNMEZ): the field keeps its text while the person
+     * types and reports it with a bubbling `kui-commit` event once typing
+     * pauses for this many milliseconds, and at once on blur, Enter (single
+     * line), form submit, and clear. Listen for `kui-commit` instead of
+     * `input` to keep keystrokes off an expensive app render. Needs
+     * `wireTextFields(root)`; `flushTextFieldCommits(root)` sends a pending
+     * commit early.
+     */
+    commitDelay?: number;
     name?: string;
     placeholder?: string;
     /** Supporting text below the field, also its accessible description. */
@@ -7699,7 +7709,7 @@ interface TextFieldOptions {
  * The native label focuses the input and an accessory sits outside that label.
  * The input takes its name directly from `label` or `ariaLabel`.
  */
-declare function TextField({ label, labelAccessory, ariaLabel, value, name, placeholder, hint, error, size, shape, icon, clearable, clearLabel, toggle, maxLength, showCount, type, min, max, step, multiline, rows, maxRows, disabled, readOnly, required, autofocus, autocomplete, autocapitalize, autocorrect, inputMode, spellcheck, id, className, rootAttributes, slot, }: TextFieldProps): SafeHtml;
+declare function TextField({ label, labelAccessory, ariaLabel, value, commitDelay, name, placeholder, hint, error, size, shape, icon, clearable, clearLabel, toggle, maxLength, showCount, type, min, max, step, multiline, rows, maxRows, disabled, readOnly, required, autofocus, autocomplete, autocapitalize, autocorrect, inputMode, spellcheck, id, className, rootAttributes, slot, }: TextFieldProps): SafeHtml;
 
 export { TextField, type TextFieldInputMode, type TextFieldName, type TextFieldOptions, type TextFieldProps, type TextFieldRootAttributes, type TextFieldShape, type TextFieldSize, type TextFieldToggle, type TextFieldType };
 ```

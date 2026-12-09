@@ -1,8 +1,12 @@
 import { Ban } from 'lucide';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TextField } from '../../src/components/forms/text-field/text-field.js';
-import { wireTextFields } from '../../src/components/forms/text-field/wiring/wire-text-fields.js';
+import {
+  flushTextFieldCommits,
+  type TextFieldCommitDetail,
+  wireTextFields,
+} from '../../src/components/forms/text-field/wiring/wire-text-fields.js';
 import { LucideIcon } from '../../src/components/media/lucide-icon/lucide-icon.js';
 
 const render = (markup: unknown) => {
@@ -534,5 +538,252 @@ describe('wireTextFields', () => {
       '0 / 5',
     );
     stop();
+  });
+});
+
+describe('TextField commitDelay (KF-FBNMEZ)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const setup = (markup: unknown) => {
+    vi.useFakeTimers();
+    const root = document.createElement('div');
+    root.innerHTML = String(markup);
+    document.body.append(root);
+    const commits: string[] = [];
+    root.addEventListener('kui-commit', (event) => {
+      commits.push((event as CustomEvent<TextFieldCommitDetail>).detail.value);
+    });
+    const stop = wireTextFields(root);
+    const control = root.querySelector<HTMLInputElement>(
+      '.kui-text-field__input',
+    )!;
+    const type = (text: string, init: InputEventInit = {}) => {
+      control.value += text;
+      control.dispatchEvent(
+        new InputEvent('input', { bubbles: true, ...init }),
+      );
+    };
+    return { root, commits, stop, control, type };
+  };
+
+  it('renders the delay only when set', () => {
+    expect(
+      input(render(TextField({ label: 'A', commitDelay: 250 }))).dataset
+        .commitDelay,
+    ).toBe('250');
+    expect(
+      input(render(TextField({ label: 'B' }))).hasAttribute(
+        'data-commit-delay',
+      ),
+    ).toBe(false);
+    const area = render(
+      TextField({ label: 'C', multiline: true, commitDelay: 100 }),
+    ).querySelector('textarea')!;
+    expect(area.dataset.commitDelay).toBe('100');
+  });
+
+  it('commits once typing pauses, then again after more typing', () => {
+    const { commits, control, type, stop } = setup(
+      TextField({ label: 'Title', commitDelay: 200 }),
+    );
+    const inputs: string[] = [];
+    control.addEventListener('input', () => inputs.push(control.value));
+    type('a');
+    vi.advanceTimersByTime(150);
+    type('b');
+    vi.advanceTimersByTime(150);
+    type('c');
+    // Native input events are untouched.
+    expect(inputs).toEqual(['a', 'ab', 'abc']);
+    expect(commits).toEqual([]);
+    vi.advanceTimersByTime(200);
+    expect(commits).toEqual(['abc']);
+    vi.advanceTimersByTime(1000);
+    expect(commits).toEqual(['abc']);
+    type('d');
+    vi.advanceTimersByTime(200);
+    expect(commits).toEqual(['abc', 'abcd']);
+    stop();
+  });
+
+  it('commits at once on blur, Enter, and form submit, before app handlers', () => {
+    const { root, commits, control, type, stop } = setup(
+      <form>{TextField({ label: 'Title', commitDelay: 500 })}</form>,
+    );
+    const seen: string[] = [];
+    for (const name of ['focusout', 'keydown', 'submit'])
+      root.addEventListener(name, () => seen.push(`${name}:${commits.length}`));
+    type('x');
+    control.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(commits).toEqual(['x']);
+    type('y');
+    control.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(commits).toEqual(['x', 'xy']);
+    type('z');
+    root
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(commits).toEqual(['x', 'xy', 'xyz']);
+    // Each app handler already saw the commit it follows.
+    expect(seen).toEqual(['focusout:1', 'keydown:2', 'submit:3']);
+    // Nothing pending: no duplicate commit from a later blur or timer.
+    control.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    vi.advanceTimersByTime(1000);
+    expect(commits).toEqual(['x', 'xy', 'xyz']);
+    stop();
+  });
+
+  it('ignores other keys, composing Enter, and Enter in a multi-line field', () => {
+    const { root, commits, type, control, stop } = setup(
+      <>
+        {TextField({ label: 'Title', commitDelay: 300 })}
+        {TextField({ label: 'Notes', multiline: true, commitDelay: 300 })}
+      </>,
+    );
+    type('a');
+    control.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'a', bubbles: true }),
+    );
+    control.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        isComposing: true,
+        bubbles: true,
+      }),
+    );
+    expect(commits).toEqual([]);
+    const area = root.querySelector('textarea')!;
+    area.value = 'line';
+    area.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    area.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(commits).toEqual([]);
+    vi.advanceTimersByTime(300);
+    expect(commits).toEqual(['a', 'line']);
+    stop();
+  });
+
+  it('waits for a composition to end before scheduling', () => {
+    const { commits, control, type, stop } = setup(
+      TextField({ label: 'Title', commitDelay: 100 }),
+    );
+    type('ni', { isComposing: true });
+    vi.advanceTimersByTime(500);
+    expect(commits).toEqual([]);
+    control.value = '\u4f60';
+    control.dispatchEvent(
+      new CompositionEvent('compositionend', { bubbles: true }),
+    );
+    vi.advanceTimersByTime(100);
+    expect(commits).toEqual(['\u4f60']);
+    stop();
+  });
+
+  it('commits a clear at once', () => {
+    const { root, commits, type, control, stop } = setup(
+      TextField({ label: 'Filter', commitDelay: 400, clearable: true }),
+    );
+    type('abc');
+    root.querySelector<HTMLElement>('.kui-text-field__clear')!.click();
+    expect(control.value).toBe('');
+    expect(commits).toEqual(['']);
+    vi.advanceTimersByTime(400);
+    expect(commits).toEqual(['']);
+    stop();
+  });
+
+  it('flushes pending commits on request and only for pending fields', () => {
+    const { root, commits, type, stop } = setup(
+      <>
+        {TextField({ label: 'Title', commitDelay: 400 })}
+        {TextField({ label: 'Idle', commitDelay: 400 })}
+        {TextField({ label: 'Plain' })}
+      </>,
+    );
+    type('draft');
+    flushTextFieldCommits(root);
+    expect(commits).toEqual(['draft']);
+    flushTextFieldCommits(document);
+    vi.advanceTimersByTime(400);
+    expect(commits).toEqual(['draft']);
+    stop();
+  });
+
+  it('keeps unbuffered fields and stray inputs out of it', () => {
+    const { root, commits, stop } = setup(
+      <>
+        {TextField({ label: 'Plain' })}
+        <input data-commit-delay="10" />
+      </>,
+    );
+    for (const element of root.querySelectorAll('input')) {
+      element.value = 'x';
+      element.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      element.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      element.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      element.dispatchEvent(
+        new CompositionEvent('compositionend', { bubbles: true }),
+      );
+    }
+    root.dispatchEvent(new Event('submit'));
+    vi.advanceTimersByTime(100);
+    expect(commits).toEqual([]);
+    stop();
+  });
+
+  it('treats an invalid or zero delay as the next task', () => {
+    const { root, commits, stop } = setup(
+      <>
+        {TextField({ label: 'Zero', commitDelay: 0 })}
+        {TextField({ label: 'Bad', commitDelay: Number.NaN })}
+      </>,
+    );
+    for (const [index, element] of [
+      ...root.querySelectorAll<HTMLInputElement>('input'),
+    ].entries()) {
+      element.value = String(index);
+      element.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    }
+    vi.advanceTimersByTime(0);
+    expect(commits).toEqual(['0', '1']);
+    stop();
+  });
+
+  it('schedules on the current window for a field in a windowless document', () => {
+    vi.useFakeTimers();
+    const detached = document.implementation.createHTMLDocument('');
+    expect(detached.defaultView).toBeNull();
+    detached.body.innerHTML = String(
+      TextField({ label: 'Title', commitDelay: 50 }),
+    );
+    const commits: string[] = [];
+    detached.addEventListener('kui-commit', (event) => {
+      commits.push((event as CustomEvent<TextFieldCommitDetail>).detail.value);
+    });
+    const stop = wireTextFields(detached);
+    const control = detached.querySelector<HTMLInputElement>('input')!;
+    control.value = 'framed';
+    control.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    vi.advanceTimersByTime(50);
+    expect(commits).toEqual(['framed']);
+    stop();
+  });
+
+  it('cancels pending commits when disposed', () => {
+    const { commits, type, control, stop } = setup(
+      TextField({ label: 'Title', commitDelay: 200 }),
+    );
+    type('gone');
+    stop();
+    vi.advanceTimersByTime(500);
+    control.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(commits).toEqual([]);
   });
 });

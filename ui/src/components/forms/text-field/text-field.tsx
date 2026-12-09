@@ -63,6 +63,16 @@ export interface TextFieldOptions {
   labelAccessory?: SafeHtml;
   /** The controlled value. */
   value?: string;
+  /**
+   * Buffer typing (KF-FBNMEZ): the field keeps its text while the person
+   * types and reports it with a bubbling `kui-commit` event once typing
+   * pauses for this many milliseconds, and at once on blur, Enter (single
+   * line), form submit, and clear. Listen for `kui-commit` instead of
+   * `input` to keep keystrokes off an expensive app render. Needs
+   * `wireTextFields(root)`; `flushTextFieldCommits(root)` sends a pending
+   * commit early.
+   */
+  commitDelay?: number;
   name?: string;
   placeholder?: string;
   /** Supporting text below the field, also its accessible description. */
@@ -145,6 +155,7 @@ export function TextField({
   labelAccessory,
   ariaLabel,
   value,
+  commitDelay,
   name,
   placeholder,
   hint,
@@ -202,6 +213,8 @@ export function TextField({
     'aria-label': label ?? ariaLabel,
     'aria-description': description,
     'aria-invalid': error ? 'true' : undefined,
+    'data-commit-delay':
+      commitDelay === undefined ? undefined : String(commitDelay),
   } as const;
   const hintText =
     hint === undefined ? null : (

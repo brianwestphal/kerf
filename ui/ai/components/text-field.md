@@ -15,6 +15,7 @@ Collect free text (names, addresses, notes, comments) with Kerf's field chrome, 
 - A filter needs native search semantics: type=search, with shape=pill for fully rounded ends. Add icon or clearable when useful.
 - An exact number needs native range or decimal-step validation: type=number with min, max, and step (including step=any).
 - A form needs a calendar date with the browser's native date picker: type=date.
+- Each keystroke would trigger an expensive app render (a whole-view re-render on every draft change): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, and at once on blur, Enter, form submit, and clear; call flushTextFieldCommits(root) before reading the draft elsewhere.
 
 **Not when:**
 
@@ -32,7 +33,7 @@ Collect free text (names, addresses, notes, comments) with Kerf's field chrome, 
 
 ## Imports
 
-- JavaScript: `@kerfjs/ui/text-field` — exports `TextField`, `wireTextFields`.
+- JavaScript: `@kerfjs/ui/text-field` — exports `TextField`, `wireTextFields`, `flushTextFieldCommits`.
 - CSS: the browser build of `@kerfjs/ui/text-field` pulls its CSS automatically; import `@kerfjs/ui/text-field.css` manually only without the `browser` export condition.
 - Wiring: `wireTextFields` from `@kerfjs/ui/wire-text-fields` (optional).
 - Declared side effects: browser-condition-css.
@@ -58,6 +59,7 @@ Exact prop names and types: [`@kerfjs/ui/text-field`](../public-api-signatures-v
 - native autofocus (input or textarea)
 - email, password, search, url, tel, number, or date type
 - number type with native min, max, and step constraints
+- commitDelay (buffered typing with a kui-commit event)
 
 ## Composition
 
@@ -68,7 +70,7 @@ Exact prop names and types: [`@kerfjs/ui/text-field`](../public-api-signatures-v
 
 ## State and wiring
 
-**The app owns:** value; validation and error copy; hint copy; what a cleared field means.
+**The app owns:** value; validation and error copy; hint copy; what a cleared field means; what a kui-commit does with the committed text.
 
 **Wiring:** `wireTextFields` is optional.
 
