@@ -1,6 +1,7 @@
 import { mount, raw, signal } from 'kerfjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ColumnTrack } from '../../src/components/layout/column-track/column-track.js';
 import { ResizableRegion } from '../../src/components/layout/resizable-region/resizable-region.js';
 import {
   wireWorkbench,
@@ -35,7 +36,12 @@ function memoryStorage(initial: Record<string, string> = {}) {
 function studio({
   mainMinSize,
   mainMinHeight,
-}: { mainMinSize?: number; mainMinHeight?: number } = {}) {
+  main = raw('<div>editor</div>'),
+}: {
+  mainMinSize?: number;
+  mainMinHeight?: number;
+  main?: ReturnType<typeof raw>;
+} = {}) {
   const root = document.createElement('div');
   document.body.append(root);
   roots.push(root);
@@ -48,7 +54,7 @@ function studio({
     Workbench({
       id: 'studio',
       label: 'Studio',
-      main: raw('<div>editor</div>'),
+      main,
       mainMinSize,
       mainMinHeight,
       leftRail: {
@@ -93,6 +99,62 @@ const key = (target: HTMLElement, name: string, shiftKey = false) =>
   );
 
 describe('wireWorkbench', () => {
+  it('holds owned scrolling grids for horizontal pointer resize only', () => {
+    const children = raw('<div>Cards</div>');
+    const nested = Workbench({
+      id: 'nested',
+      label: 'Nested',
+      main: ColumnTrack({ children }),
+    });
+    const app = studio({
+      main: raw(
+        String(ColumnTrack({ children })) +
+          String(ColumnTrack({ children, layout: 'paged' })) +
+          String(nested),
+      ),
+    });
+    const grids = [
+      ...app.root.querySelectorAll<HTMLElement>('.kui-column-track__columns'),
+    ];
+    const cancel = vi.fn();
+    const animations = grids.map((grid) => {
+      const animate = vi.fn(() => ({ currentTime: null, cancel }));
+      Object.defineProperty(grid, 'animate', { value: animate });
+      grid.style.width = '320px';
+      return animate;
+    });
+    disposers.push(
+      wireWorkbench(app.root, {
+        id: 'studio',
+        panels: {
+          leftRail: { size: app.leftSize },
+          bottomDrawer: { size: app.drawerSize },
+        },
+      }),
+    );
+    const pointer = (target: HTMLElement, type: string) =>
+      target.dispatchEvent(
+        new PointerEvent(type, { button: 0, bubbles: true }),
+      );
+
+    key(app.left(), 'ArrowRight');
+    pointer(app.drawer(), 'pointerdown');
+    pointer(app.drawer(), 'pointerup');
+    expect(animations.every((animate) => !animate.mock.calls.length)).toBe(
+      true,
+    );
+
+    pointer(app.left(), 'pointerdown');
+    expect(animations[0]).toHaveBeenCalledWith(
+      [{ width: '320px' }, { width: '320px' }],
+      { duration: 0, fill: 'both' },
+    );
+    expect(animations[1]).not.toHaveBeenCalled();
+    expect(animations[2]).not.toHaveBeenCalled();
+    pointer(app.left(), 'pointercancel');
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
   it('commits keyboard resizes to the app-owned size signals, clamped to the limits', () => {
     const app = studio();
     const onResize = vi.fn();

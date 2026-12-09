@@ -204,7 +204,9 @@ function applySize(state: RegionState, size: number) {
  * as a direct child. `ResizableRegion` renders that contract, and so does a
  * resizable `Workbench` panel; each public wire passes the selector for the
  * regions it owns, so two wires never drive the same handle. An optional
- * `limit` tightens each region's maximum for its composition.
+ * `limit` tightens each region's maximum for its composition. A composition
+ * can hold its layout during an accepted pointer drag and release it at the
+ * end of that drag.
  */
 export function wireResizeHandles(
   root: HTMLElement,
@@ -216,6 +218,7 @@ export function wireResizeHandles(
   }: WireResizableRegionsOptions,
   regionSelector: string,
   limit?: ResizeLimit,
+  onPointerStart?: (axis: ResizableRegionAxis) => (() => void) | undefined,
 ) {
   const view = realmOf(root);
   const REGION_SELECTOR = regionSelector;
@@ -479,7 +482,9 @@ export function wireResizeHandles(
       pointerEvent.preventDefault();
       announce(state);
       if (pinned(state)) return;
+      stopPointer?.();
       state.handle.setPointerCapture?.(pointerEvent.pointerId);
+      const releaseLayout = onPointerStart?.(state.axis);
       const startCoordinate =
         state.axis === 'horizontal'
           ? pointerEvent.clientX
@@ -506,9 +511,9 @@ export function wireResizeHandles(
         root.removeEventListener('pointercancel', finish);
         stopPointer = undefined;
         delete state.region.dataset.resizing;
+        releaseLayout?.();
         commit(state, { id: state.id, size: next, source: 'pointer' });
       };
-      stopPointer?.();
       stopPointer = finish;
       state.region.dataset.resizing = 'true';
       root.addEventListener('pointermove', move);

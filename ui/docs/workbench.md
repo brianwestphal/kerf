@@ -462,6 +462,9 @@ const stop = wireWorkbench(root, {
 - **Pointer:** dragging the separator resizes the panel live (the wire marks
   the rail or drawer `data-resizing` and suppresses its content transform
   transition) and commits the final size to the signal on release.
+  During a horizontal rail drag, scrolling `ColumnTrack` boards in the work
+  area keep their column widths until release so their cards keep the same text
+  wrapping. The board viewport still follows the rail.
 - **Keyboard:** focus the separator; arrow keys resize by `step` (16px),
   Shift+arrow by `largeStep` (64px), Home/End jump to `min`/`max`. The
   separator's `aria-valuenow`/`aria-valuemin`/`aria-valuemax` report the size

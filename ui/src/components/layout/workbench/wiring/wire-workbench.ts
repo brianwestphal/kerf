@@ -5,6 +5,7 @@ import {
   type ResizeLimit,
   wireResizeHandles,
 } from '../../resizable-region/wiring/resize-wiring.js';
+import { holdWorkbenchColumnWidths } from '../internal/workbench-column-widths.js';
 import {
   type WireWorkbenchCompactNavigation,
   wireWorkbenchCompactNavigation,
@@ -300,6 +301,10 @@ export function wireWorkbench(
       },
       selector,
       mainRoomLimit,
+      (axis) =>
+        axis === 'horizontal'
+          ? holdWorkbenchColumnWidths(findWorkbench())
+          : undefined,
     );
 
   let stopResize: (() => void) | undefined;

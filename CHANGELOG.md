@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **ColumnTrack holds column widths during a Workbench rail drag (KF-BXFXTS).** Scrolling boards keep card wrapping stable while the rail moves. Columns settle to the available width on release and still resize immediately with the keyboard.
+
 - **Workbench keeps restore-corner clearance through consumer renders (KF-DS79PK).** A scrolled main list keeps its bottom padding and scroll position when the surrounding app re-renders.
 
 - **A clipped snap tab selects on the first mouse click (KF-YNJ6WK).** TabBar keeps the button under the pointer through the press and reveals the tab after selection. Keyboard focus still reveals clipped tabs.
