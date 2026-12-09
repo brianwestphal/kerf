@@ -161,6 +161,19 @@ test('the grabber resizes the sheet by drag and keyboard within its bounds', asy
   await page.keyboard.press('ArrowUp');
   expect((await panelGeometry(page)).height).toBeCloseTo(216, 0);
   await expect(handle).toHaveAttribute('aria-valuenow', '216');
+  // KF-M9V59M: one application morph strips the kept grabber's live values
+  // and rewrites the panel's style without the owned height. The sheet keeps
+  // its resized height and the grabber reports it, not the opening height.
+  await page.locator(DIALOG).evaluate((element) => {
+    const panel = element as HTMLElement;
+    const grabber = panel.querySelector('.kui-dialog-surface__sheet-handle')!;
+    for (const name of ['aria-valuemin', 'aria-valuemax', 'aria-valuenow'])
+      grabber.removeAttribute(name);
+    panel.style.removeProperty('--_kui-dialog-surface-sheet-height');
+  });
+  await expect(handle).toHaveAttribute('aria-valuenow', '216');
+  await expect(handle).toHaveAttribute('aria-valuemin', '200');
+  expect((await panelGeometry(page)).height).toBeCloseTo(216, 0);
   // The pointer never light-dismisses the sheet from its own grabber.
   await expect(page.locator(DIALOG)).toHaveAttribute('open', '');
   // Each opening starts at the configured (here, content) height again.

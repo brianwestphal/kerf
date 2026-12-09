@@ -718,6 +718,50 @@ describe('while open', () => {
     expect(dialog.style.getPropertyValue(SHEET_HEIGHT_PROPERTY)).toBe('');
   });
 
+  it('reports the resized height after a re-render rewrites the panel and grabber together (KF-M9V59M)', async () => {
+    vi.stubGlobal('innerHeight', 800);
+    const { dialog } = setup({
+      presentation: 'bottom-sheet',
+      resizable: true,
+    });
+    // Lay out from the owned height when present, as a browser does: a
+    // morph that rewrites the panel's style lays out the opening height
+    // until the controller restores the owned variable.
+    vi.spyOn(dialog, 'getBoundingClientRect').mockImplementation(() => {
+      const owned = parseFloat(
+        dialog.style.getPropertyValue(SHEET_HEIGHT_PROPERTY),
+      );
+      return new DOMRect(0, 0, 390, Number.isFinite(owned) ? owned : 608);
+    });
+    openDialog(dialog);
+    const handle = dialog.querySelector<HTMLElement>(
+      '.kui-dialog-surface__sheet-handle',
+    )!;
+    expect(handle.getAttribute('aria-valuenow')).toBe('608');
+    handle.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+    );
+    handle.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }),
+    );
+    const resized = handle.getAttribute('aria-valuenow');
+    expect(dialog.style.getPropertyValue(SHEET_HEIGHT_PROPERTY)).toBe(
+      `${resized}px`,
+    );
+    expect(resized).not.toBe('608');
+    // One morph: the grabber loses its live values and the panel's style
+    // is rewritten to the declared props, in the same task.
+    for (const name of ['aria-valuemin', 'aria-valuemax', 'aria-valuenow'])
+      handle.removeAttribute(name);
+    dialog.setAttribute('style', '');
+    await flush();
+    expect(dialog.style.getPropertyValue(SHEET_HEIGHT_PROPERTY)).toBe(
+      `${resized}px`,
+    );
+    expect(handle.getAttribute('aria-valuenow')).toBe(resized);
+    closeDialog(dialog);
+  });
+
   it('resizes a sheet by dragging its grabber within the sheet bounds', () => {
     const { dialog } = setup({
       presentation: 'bottom-sheet',

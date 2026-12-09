@@ -194,6 +194,12 @@ function follow(dialog: HTMLDialogElement, state: OpenState): void {
         });
         syncSheetHandleValues(handle, dialog);
       }
+    } else if (handle) {
+      // KF-M9V59M: a morph that strips the kept grabber's values and
+      // rewrites the panel's style in one task lets the grabber's own
+      // restore observer (created first, so notified first) measure the
+      // panel before its owned height is back. Re-read once it is.
+      syncSheetHandleValues(handle, dialog);
     }
   };
   track();

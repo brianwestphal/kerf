@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A resized bottom sheet's grabber reports its height after a re-render (KF-M9V59M).** When one application morph stripped the kept `DialogSurface` grabber's values and rewrote the panel's style, the grabber measured the panel before the controller restored its resized height and reported the opening height. The controller now re-reads the grabber's values after restoring the owned styles.
+
 - **Content-width tabs keep their close button before the name (KF-PEYQ8T).** `TabBar allocation="content"` no longer moves a closable `TabBarItem`'s close button to the trailing edge; every allocation keeps the default leading close.
 
 - **A popup anchored near the viewport edge keeps its alignment (KF-449TPE).** A `bottom-start` PopupMenu anchored to an opener a few pixels inside the 10 px viewport padding flipped to `bottom-end`, jumping a whole menu width to the opener's other edge. An overflow only at the aligned edge is now shifted instead, in LTR and RTL and for submenus along the block axis. Select listboxes, comboboxes, and help tags share the same placement. Alignment still flips when the far edge overflows.
