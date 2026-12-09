@@ -56,6 +56,68 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('restoring a button after a static morph preserves its scroll position', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const result = await page.evaluate(async () => {
+    const { mount, signal } = (window as any).kerf;
+    const html = (window as any).kerfHtml;
+    const scroller = document.getElementById('root')!;
+    scroller.style.cssText =
+      'height: 240px; overflow: auto; overflow-anchor: none';
+    const reordered = signal(false);
+    const adjacent = html`<div data-key="adjacent">Other group</div>`;
+    const control = html`<div data-key="focused">
+      <button style="position: absolute; top: 245px; height: 44px">
+        Group actions
+      </button>
+    </div>`;
+    mount(
+      scroller,
+      () => html`<section style="position: relative; height: 950px">
+        ${reordered.value ? [control, adjacent] : [adjacent, control]}
+      </section>`,
+    );
+    const group = scroller.firstElementChild!;
+    // Exercise the insertBefore fallback even on engines with atomic moves.
+    Object.defineProperty(group, 'moveBefore', { value: undefined });
+    const button = group.querySelector('button')!;
+    const insertBefore = group.insertBefore.bind(group);
+    group.insertBefore = (node, reference) => {
+      // Emulate the focus loss older engines can cause during reordering.
+      if (node.contains(button)) button.blur();
+      return insertBefore(node, reference);
+    };
+    let blurCount = 0;
+    button.addEventListener('blur', () => blurCount++);
+    scroller.scrollTop = 301;
+    button.focus({ preventScroll: true });
+    const before = scroller.scrollTop;
+    reordered.value = true;
+    // Allow an engine to apply any deferred focus scrolling.
+    await new Promise<void>((resolve) =>
+      window.requestAnimationFrame(() =>
+        window.requestAnimationFrame(() => resolve()),
+      ),
+    );
+    return {
+      before,
+      scrollTop: scroller.scrollTop,
+      blurCount,
+      moved: group.firstElementChild?.getAttribute('data-key'),
+      focused: document.activeElement === button,
+    };
+  });
+  expect(result).toEqual({
+    before: 301,
+    scrollTop: 301,
+    blurCount: 1,
+    moved: 'focused',
+    focused: true,
+  });
+});
+
 test('focused <input> in a row keeps value + caret across an unrelated re-render and a keyed reorder', async ({
   page,
 }) => {

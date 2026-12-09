@@ -72,7 +72,7 @@ export function captureFocus(liveParent: Element): FocusSnapshot | null {
 export function restoreFocus(snap: FocusSnapshot): void {
   const [el, selStart, selEnd, domSelection] = snap;
   if (!el.isConnected) return;
-  if (document.activeElement !== el) el.focus();
+  if (document.activeElement !== el) el.focus({ preventScroll: true });
   if (selStart !== null && selEnd !== null) {
     try {
       (el as HTMLInputElement).setSelectionRange(selStart, selEnd);

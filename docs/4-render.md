@@ -315,11 +315,11 @@ This is the behavior you almost always want for in-progress rich-text editing: d
 
 ### Non-text focused elements
 
-For anything else with focus (a `<button>`, `<a>`, `<div tabindex>`), the diff proceeds normally. There's no special handling — none of those elements have user-visible state that a re-render would clobber.
+For anything else with focus (a `<button>`, `<a>`, `<div tabindex>`), attributes and children reconcile normally. If a move drops focus while the element survives, kerf restores focus without scrolling it into view (KF-VFJ5FZ).
 
 ### Across `each()` reorders
 
-When the keyed list reconciler moves a row whose descendant is the focused element, the row's DOM node is reused. Before every `each()` or `bindList` move pass, kerf snapshots the active element plus an input/textarea range or the exact contenteditable Selection boundary nodes and offsets, then re-applies that state afterwards. This covers engines that blur on `insertBefore` and engines whose native move keeps focus but retargets a contenteditable caret.
+When the keyed list reconciler moves a row whose descendant is the focused element, the row's DOM node is reused. Before every `each()` or `bindList` move pass, kerf snapshots the active element plus an input/textarea range or the exact contenteditable Selection boundary nodes and offsets, then re-applies that state afterwards. Restoring focus does not scroll the element into view. This covers engines that blur on `insertBefore` and engines whose native move keeps focus but retargets a contenteditable caret.
 
 Where the engine supports `Node.prototype.moveBefore()` (Chromium 133+, spreading), connected-row moves are performed atomically without disconnecting the node, preserving richer state such as `<iframe>` documents, playing media, and running CSS animations. The focus snapshot still runs: Firefox can keep the contenteditable focused while retargeting its live Selection (and even a cloned Range) to the list parent during `moveBefore()`. Kerf therefore records raw boundary-node references plus offsets and reconstructs the selection after the move. This is fully transparent; see [`docs/18-state-preserving-moves.md`](18-state-preserving-moves.md).
 
