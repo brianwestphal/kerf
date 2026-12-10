@@ -1431,6 +1431,21 @@ const stopActions = delegateActions(app, 'click', {
   'log-add': () => {
     actionLog.value = 'Add action requested';
   },
+  'log-default-provider': () => {
+    actionLog.value = 'Local Model selected';
+  },
+  'log-add-provider': () => {
+    actionLog.value = 'Add backup provider requested';
+  },
+  'log-backup-provider': () => {
+    actionLog.value = 'Hosted Model selected';
+  },
+  'log-add-centered': () => {
+    actionLog.value = 'Add centered item requested';
+  },
+  'log-centered': () => {
+    actionLog.value = 'Centered Row selected';
+  },
   'edit-toolbar-title': () => {
     actionLog.value = 'Edit toolbar title requested';
   },

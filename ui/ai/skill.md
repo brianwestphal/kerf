@@ -201,6 +201,11 @@ Head a section of summary rows with a `ListHeader` given
 full width as they do, starts its label on their leading-content edge, and
 compacts with them at their 384px width; never mirror their inset
 with an app token or container query.
+A heading `ListHeader` seats its label on its row's bottom edge (`vAlign`,
+default `bottom`), so a header with a trailing `action` sits the same
+distance above its rows as one without; set `vAlign="middle"` only where a
+centered label reads better, such as an inline header beside text. Never
+shrink the action or pad the header to even the rhythm.
 
 Name a List people navigate to by name (a reader, a result picker, a board
 column) with `landmark="region"` and a required `ariaLabel`, not a `role` in

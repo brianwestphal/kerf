@@ -23,6 +23,7 @@ const PROTECTED_ROOT_DATA_ATTRIBUTES = new Set([
   'data-inline',
   'data-width',
   'data-wrap',
+  'data-v-align',
   'data-indicator-tone',
   'data-toggle',
   'data-leading-edge',
@@ -44,6 +45,7 @@ type ListHeaderRootAttributes = Readonly<
     'data-inline'?: never;
     'data-width'?: never;
     'data-wrap'?: never;
+    'data-v-align'?: never;
     'data-indicator-tone'?: never;
     'data-toggle'?: never;
     'data-leading-edge'?: never;
@@ -77,6 +79,16 @@ interface ListHeaderBaseProps {
    * readable in a narrow column, such as a specimen or form-section heading.
    */
   wrap?: boolean;
+  /**
+   * Where a heading's label sits in its 44px (compact 36px) title row (KF-6GT9QT).
+   * `bottom` (the default) seats the label on the row's block end, so the gap
+   * from its text to the content below is just the list's gap, with or
+   * without a trailing `action`. `middle` centers it in the row, the
+   * pre-KF-6GT9QT geometry, for a header that reads better centered (beside a
+   * tall control, or as a standalone row). Applies to heading headers; a
+   * `toggle` header's label is a control and stays centered.
+   */
+  vAlign?: 'bottom' | 'middle';
   /**
    * Start the label on another component's leading-content edge (KF-J8GMA2).
    * `summary-row` spans the full width as `SummaryRow`s do and starts the
@@ -253,6 +265,7 @@ export function ListHeader({
   inline = false,
   width = 'fill',
   wrap = false,
+  vAlign = 'bottom',
   leadingEdge = 'default',
   indicatorTone = 'neutral',
   action,
@@ -417,6 +430,7 @@ export function ListHeader({
       data-inline={String(inline)}
       data-width={width}
       data-wrap={wrap ? 'true' : undefined}
+      data-v-align={vAlign === 'middle' ? 'middle' : 'bottom'}
       data-leading-edge={
         leadingEdge === 'summary-row' ? 'summary-row' : undefined
       }

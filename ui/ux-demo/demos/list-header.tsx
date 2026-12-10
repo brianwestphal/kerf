@@ -23,6 +23,46 @@ export function ListHeaderDemo() {
           <ListHeader label="Extra Large" size="xl" headingLevel={3} />
         </List>
       </CatalogExample>
+      <CatalogExample
+        label="Label Alignment"
+        note="Headings sit on the bottom of their row, so a header with an action keeps the same gap to its rows as one without. Use vAlign middle where a centered label reads better, such as beside inline text."
+        align="none"
+        rootAttributes={{ 'data-demo-list-header-v-align': '' }}
+      >
+        <List gap="xs">
+          <ListHeader label="Default Provider" headingLevel={3} />
+          <ListItem
+            action="log-default-provider"
+            itemId="default-provider"
+            label="Local Model"
+          />
+          <ListHeader
+            label="Backup Providers"
+            headingLevel={3}
+            action="log-add-provider"
+            actionLabel="Add backup provider"
+            actionIcon={<LucideIcon icon={Plus} name="plus" />}
+          />
+          <ListItem
+            action="log-backup-provider"
+            itemId="backup-provider"
+            label="Hosted Model"
+          />
+          <ListHeader
+            label="Centered Label"
+            headingLevel={3}
+            vAlign="middle"
+            action="log-add-centered"
+            actionLabel="Add centered item"
+            actionIcon={<LucideIcon icon={Plus} name="plus" />}
+          />
+          <ListItem
+            action="log-centered"
+            itemId="centered"
+            label="Centered Row"
+          />
+        </List>
+      </CatalogExample>
       <CatalogExample align="none">
         <ListHeader label="Featured" badge="New" indicatorTone="pop" />
       </CatalogExample>
@@ -41,6 +81,7 @@ export function ListHeaderDemo() {
             actionIcon={<LucideIcon icon={Plus} name="plus" />}
             divider="both"
             inline
+            vAlign="middle"
           />
           <Text variant="span" tone="quiet">
             ready

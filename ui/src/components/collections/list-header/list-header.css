@@ -42,6 +42,35 @@
   margin-block-start: remify(4px);
 }
 
+/* KF-6GT9QT: a heading header seats its label on the title row's block end,
+   so the space from the label to the content below is the list's own gap,
+   not the label's centering slack in the 44px row. The trailing action
+   seats on the same edge, so an action header keeps the rhythm of a plain
+   one, and its 44px hit layer grows upward only, never past the header's
+   bottom into the next row. `vAlign="middle"` keeps the centered geometry.
+   A wrapping label keeps its first-line alignment (above). */
+.kui-list-header[data-v-align="bottom"]:not([data-wrap="true"])
+  > .kui-list-header__title {
+  align-items: flex-end;
+  padding-block-end: 0;
+}
+
+.kui-list-header[data-v-align="bottom"]:not([data-wrap="true"])
+  > .kui-list-header__action {
+  align-self: flex-end;
+}
+
+.kui-list-header[data-v-align="bottom"]:not(
+    [data-wrap="true"],
+    [data-density="compact"]
+  )
+  > .kui-list-header__action::before {
+  inset-block-start: calc(
+    (2 * var(--_kui-list-header-action-hit-outset)) - 1px
+  );
+  inset-block-end: -1px;
+}
+
 .kui-list-header[data-divider="before"],
 .kui-list-header[data-divider="both"] {
   border-block-start: 1px solid

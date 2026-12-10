@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 489900,
-  "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 489871,
+  "totalJavaScriptGzip": 490200,
+  "measuredLargestJavaScriptGzip": 164543,
+  "measuredTotalJavaScriptGzip": 490186,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8755,6 +8755,38 @@
         "measuredTotalJavaScriptGzip": 489871,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 489900
+      }
+    },
+    {
+      "at": "2026-12-10T02:01:41.484Z",
+      "reason": "KF-6GT9QT: ListHeader vAlign prop and bottom-aligned heading CSS",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 489871,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 489900
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 489904,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 490000
+      }
+    },
+    {
+      "at": "2026-12-10T02:26:31.669Z",
+      "reason": "KF-6GT9QT: ListHeader vAlign prop, bottom-aligned heading CSS, and its Label Alignment demo",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 489904,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 490000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 490186,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 490200
       }
     }
   ]
