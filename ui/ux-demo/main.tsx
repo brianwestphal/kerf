@@ -253,6 +253,7 @@ import {
   grammarSearchModel,
   gridTileSelections,
   groupedDensityChoice,
+  groupedRules,
   groupedSources,
   groupedSourceSelection,
   iconTileCurrent,
@@ -2723,6 +2724,13 @@ const stopChoiceChipsDemo = delegateActions(app, 'change', {
       radioTheme.value = input.value as typeof radioTheme.value;
     actionLog.value = `Choice: ${input.value}`;
   },
+  'toggle-grouped-rule': (_event, element) => {
+    const input = element as HTMLInputElement;
+    groupedRules.value = groupedRules.value.map((rule) =>
+      rule.id === input.value ? { ...rule, on: input.checked } : rule,
+    );
+    actionLog.value = `${input.value}: ${input.checked ? 'on' : 'off'}`;
+  },
   'switch-demo': (_event, element) => {
     const input = element as HTMLInputElement;
     const label = input.closest('label')?.textContent ?? '';
@@ -2864,9 +2872,11 @@ const stopListReorder = wireListReorder(app, {
             ? reorderRules
             : listId === 'demo-grouped-sources'
               ? groupedSources
-              : listId === 'demo-reorder-milestones'
-                ? reorderMilestones
-                : undefined;
+              : listId === 'demo-grouped-rules'
+                ? groupedRules
+                : listId === 'demo-reorder-milestones'
+                  ? reorderMilestones
+                  : undefined;
     if (!rows) return;
     rows.value = reorderListItems(
       rows.value,

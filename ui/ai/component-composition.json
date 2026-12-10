@@ -4345,8 +4345,8 @@
       },
       "accessibility": {
         "obligations": [
-          "With action, ListItem uses native button activation and pressed maps to aria-pressed; ListItemLink uses native anchor activation and external opens a new tab with safe rel and an announced default label. Both map selected to aria-current; disabled or loading links omit href and leave the tab order. rootAttributes cannot add role=menuitem or replace owned ARIA; trailing is dormant content and must not contain controls. A draggable row reorders by pointer drag or, with wireListReorder, Alt+Shift+ArrowUp/ArrowDown; a placeholder is never draggable.",
-          "Without action, ListItem is a non-focusable group named by accessibleLabel or its plain-text label. Its content keeps full contrast with no hover or pressed treatment. Provide accessibleLabel for a rich label when the group needs an explicit name."
+          "With action, ListItem uses native button activation and pressed maps to aria-pressed; ListItemLink uses native anchor activation and external opens a new tab with safe rel and an announced default label. Both map selected to aria-current; disabled or loading links omit href and leave the tab order. rootAttributes cannot add role=menuitem or replace owned ARIA; an action row's trailing is dormant content and must not contain controls. A draggable row reorders by pointer drag or, with wireListReorder, Alt+Shift+ArrowUp/ArrowDown; a placeholder is never draggable.",
+          "Without action, ListItem is a non-focusable group named by accessibleLabel or its plain-text label. Its content keeps full contrast with no hover or pressed treatment. Provide accessibleLabel for a rich label when the group needs an explicit name. Its trailing may hold a control (a Switch with labelPlacement=\"hidden\" so the row label names it). A static row with draggable and itemId is its own focus stop: focus it and press Alt+Shift+ArrowUp or Alt+Shift+ArrowDown to move it, or drag it from its surface; its controls keep their own keyboard and pointer behavior. highlighted is visual only; carry its meaning in the row content or a control's state."
         ]
       },
       "content": {
@@ -4436,6 +4436,8 @@
           "--kui-list-item-icon-size",
           "--kui-list-item-label-max-width",
           "--kui-list-item-label-weight",
+          "--kui-list-item-highlighted-background",
+          "--kui-list-item-highlighted-border",
           "--kui-list-item-min-height",
           "--kui-list-item-padding-block",
           "--kui-list-item-padding-inline",

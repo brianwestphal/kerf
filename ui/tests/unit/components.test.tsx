@@ -2072,6 +2072,48 @@ describe('production UI primitives', () => {
     );
   });
 
+  it('makes a static ListItem with draggable and itemId its own reorder stop (KF-JN5PSE)', () => {
+    const row = asHtml(
+      ListItem({
+        label: 'Mentions',
+        itemId: 'mentions',
+        draggable: true,
+        dragging: true,
+        dropPosition: 'before',
+        highlighted: true,
+        trailing: <span>switch</span>,
+      }),
+    );
+    expect(row).toMatch(/^<div role="group" class="kui-list-item"/);
+    expect(row).toContain('tabindex="0"');
+    expect(row).toContain('draggable="true"');
+    expect(row).toContain(
+      'aria-keyshortcuts="Alt+Shift+ArrowUp Alt+Shift+ArrowDown"',
+    );
+    expect(row).toContain('data-dragging="true"');
+    expect(row).toContain('data-drop-position="before"');
+    expect(row).toContain('data-highlighted="true"');
+    // A placeholder never drags, and an action row never takes highlighted.
+    expect(
+      asHtml(
+        ListItem({
+          label: 'Mentions',
+          itemId: 'mentions',
+          draggable: true,
+          placeholder: true,
+        }),
+      ),
+    ).not.toMatch(/\b(?:draggable|tabindex|aria-keyshortcuts)=/);
+    expect(
+      asHtml(ListItem({ label: 'Open', action: 'open', highlighted: true })),
+    ).not.toContain('data-highlighted');
+    expect(
+      asHtml(
+        ListItem({ label: 'Rule', itemId: 'r', draggable: true, tabIndex: -1 }),
+      ),
+    ).toContain('tabindex="-1"');
+  });
+
   it('renders menu navigation, toggle, action, disabled, and multiline states', () => {
     const item = asHtml(
       ListItem({

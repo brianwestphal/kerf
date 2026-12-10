@@ -53,6 +53,8 @@ Exact prop names and types: [`@kerfjs/ui/list-action-row`](../public-api-signatu
 - position-aware divided-list corners: flat wherever a divider line (this row's or a neighbor's) meets the edge
 - draggable row with dragging and drop-before / drop-after insertion states
 - filled leading icon tile (iconTile): a quiet tone preset (neutral, brand, success, warning, danger) or an application fill with an optional foreground; a 32px rounded tile holding an 18px glyph
+- static row (no action) with a trailing control, draggable with itemId as its own focus stop
+- highlighted static row: the quiet brand tint
 
 **CSS-value props** (typed builders from `@kerfjs/ui/css-values`; raw CSS strings are rejected):
 

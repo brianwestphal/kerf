@@ -378,6 +378,50 @@ describe('wireListReorder keyboard', () => {
     },
   );
 
+  it('moves a static ListItem only from its own surface, not its control (KF-JN5PSE)', async () => {
+    const root = mountHtml(
+      String(
+        List({
+          presentation: 'grouped',
+          rootAttributes: { 'data-list-id': 'rules' },
+          children: ['one', 'two'].map((itemId) =>
+            ListItem({
+              label: itemId,
+              itemId,
+              draggable: true,
+              trailing: raw('<button>Toggle</button>'),
+            }),
+          ),
+        }),
+      ),
+    );
+    const source = row(root, 'one');
+    const target = row(root, 'two');
+    const button = source.querySelector('button')!;
+    const onReorder = vi.fn();
+    const stop = wireListReorder(root, { onReorder });
+    drag('dragstart', button);
+    expect(source.hasAttribute('data-dragging')).toBe(false);
+    drag('dragstart', source);
+    expect(source.dataset.dragging).toBe('true');
+    at(target, 100);
+    drag('drop', target, 130);
+    expect(onReorder).toHaveBeenCalledWith({
+      listId: 'rules',
+      sourceIds: ['one'],
+      target: { id: 'two', position: 'after' },
+      source: 'pointer',
+    });
+    expect(key(button, 'ArrowDown').defaultPrevented).toBe(false);
+    expect(key(source, 'ArrowDown').defaultPrevented).toBe(true);
+    expect(onReorder.mock.lastCall![0]).toMatchObject({
+      listId: 'rules',
+      source: 'keyboard',
+    });
+    await Promise.resolve();
+    stop();
+  });
+
   it('moves a row with Alt+Shift+Arrow and refocuses it after the controlled render', async () => {
     const root = mountHtml(items());
     const changes: ListReorder[] = [];

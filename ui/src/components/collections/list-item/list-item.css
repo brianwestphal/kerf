@@ -141,6 +141,32 @@
   cursor: auto;
 }
 
+/* KF-JN5PSE: a static row that reorders is grabbed from its surface, and a
+   highlighted static row takes the quiet brand tint; controls it holds sit on
+   that tint rather than the list's fill. */
+.kui-list-item[role="group"][draggable="true"] {
+  cursor: grab;
+}
+
+.kui-list-item[role="group"][data-highlighted="true"] {
+  --kui-color-surface-current-tint: var(--kui-color-brand-fill-quiet);
+  border-color: var(
+    --kui-list-item-highlighted-border,
+    var(--kui-color-brand-border-quiet)
+  );
+  background: var(
+    --kui-list-item-highlighted-background,
+    var(--kui-color-brand-fill-quiet)
+  );
+}
+
+@media (forced-colors: active) {
+  .kui-list-item[role="group"][data-highlighted="true"]:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 /* A selected or current row keeps its selected tint while hovered. */
 .kui-list-item:hover:not(
     [role="group"],

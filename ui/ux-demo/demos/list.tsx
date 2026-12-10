@@ -38,6 +38,7 @@ import { DemoContentItem } from './demo-content-item.js';
 import { DemoFrameShell } from './demo-frame-shell.js';
 import {
   groupedDensityChoice,
+  groupedRules,
   groupedSources,
   groupedSourceSelection,
   menuToolsOpen,
@@ -550,6 +551,47 @@ export function ListDemo() {
             trailingActionLabel="Shortcut Actions"
             trailingActionIcon={<LucideIcon icon={Ellipsis} name="ellipsis" />}
           />
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Reorderable Settings"
+        note="Static rows that hold live switches reorder as whole rows: drag a row by its surface, or focus it and press Alt+Shift+Up or Down. The switches keep their own keys. The highlighted row is checked first."
+        viewport={{ width: 'medium' }}
+        rootAttributes={{ 'data-demo-grouped-reorder': '' }}
+      >
+        <List
+          presentation="grouped"
+          rootAttributes={{ 'data-list-id': 'demo-grouped-rules' }}
+        >
+          {each(
+            groupedRules.value.map((rule, index) => ({
+              ...rule,
+              first: index === 0,
+            })),
+            (rule) => (
+              <ListItem
+                itemId={rule.id}
+                label={rule.label}
+                description={
+                  rule.first
+                    ? 'Checked first.'
+                    : 'Checked after the rows above.'
+                }
+                highlighted={rule.first}
+                draggable
+                trailing={
+                  <Switch
+                    label={rule.label}
+                    labelPlacement="hidden"
+                    checked={rule.on}
+                    value={rule.id}
+                    action="toggle-grouped-rule"
+                  />
+                }
+                rootAttributes={{ 'data-key': rule.id }}
+              />
+            ),
+          )}
         </List>
       </CatalogExample>
     </CatalogExampleStack>

@@ -1317,6 +1317,7 @@ type ListItemRootAttributes = Readonly<Record<`data-${string}`, string | undefin
     'data-icon-tile-tone'?: never;
     'data-dragging'?: never;
     'data-drop-position'?: never;
+    'data-highlighted'?: never;
 }>;
 interface ListItemProps {
     label: string | SafeHtml;
@@ -1349,8 +1350,22 @@ interface ListItemProps {
     tabIndex?: number;
     /** Render the row as an unanimated loading skeleton, disabling its action: label, description, icon, status, and trailing content become skeletons; the `busy` indicator stays live. */
     placeholder?: boolean;
-    /** Native HTML drag source (`draggable="true"`); a placeholder is never draggable. Pair with `wireListReorder` for pointer and keyboard reordering. */
+    /**
+     * Native HTML drag source (`draggable="true"`); a placeholder is never
+     * draggable. Pair with `wireListReorder` for pointer and keyboard
+     * reordering. A static row (no `action`) also needs an `itemId`: it becomes
+     * its own focus stop (Alt+Shift+ArrowUp/ArrowDown moves it) and drags only
+     * from its own surface, so trailing controls keep their own keys and
+     * pointer behavior (KF-JN5PSE).
+     */
     draggable?: boolean;
+    /**
+     * Tint a static row (no `action`) to call it out, such as the current
+     * value among settings. Highlight is visual: carry its meaning in the row's
+     * content or a control's state. Interactive rows use `selected` or
+     * `pressed` instead.
+     */
+    highlighted?: boolean;
     /** Dim this row as one of the rows being dragged. */
     dragging?: boolean;
     /** Draw the insertion line at this row's leading (`before`) or trailing (`after`) block edge. */
@@ -1367,7 +1382,7 @@ interface ListItemLinkProps extends Omit<ListItemProps, 'action' | 'pressed'> {
     action?: never;
     pressed?: never;
 }
-declare function ListItem({ label, description, icon, iconTile, trailing, status, busy, density, divider, selected, action, itemId, className, pressed, accessibleLabel, title, multiline, multilineIconAlign, state, disabled, tabIndex, placeholder, draggable, dragging, dropPosition, rootAttributes, slot, }: ListItemProps): SafeHtml;
+declare function ListItem({ label, description, icon, iconTile, trailing, status, busy, density, divider, selected, action, itemId, className, pressed, accessibleLabel, title, multiline, multilineIconAlign, state, disabled, tabIndex, placeholder, draggable, dragging, dropPosition, highlighted, rootAttributes, slot, }: ListItemProps): SafeHtml;
 /** A navigation row with native link activation and ListItem geometry. */
 declare function ListItemLink({ href, external, label, description, icon, iconTile, trailing, status, busy, density, divider, selected, itemId, className, accessibleLabel, title, multiline, multilineIconAlign, state, disabled, tabIndex, placeholder, draggable, dragging, dropPosition, rootAttributes, slot, }: ListItemLinkProps): SafeHtml;
 
@@ -6416,7 +6431,8 @@ declare function FramedList({ children, label, surface, id, className, rootAttri
  * One row of a `FramedList`; it owns the row inset and the divider above it.
  *
  * @deprecated KF-CQYM8J: use a `ListItem` or `ListActionRow` in a
- * `List presentation="grouped"`.
+ * `List presentation="grouped"`; a static `ListItem` takes `draggable` with
+ * `itemId` and `highlighted` (KF-JN5PSE).
  */
 declare function FramedListRow({ children, highlighted, itemId, draggable, dragging, dropPosition, id, className, rootAttributes, }: FramedListRowProps): kerfjs.SafeHtml;
 

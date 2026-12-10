@@ -837,9 +837,9 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   `auto` (inset past a leading icon), `inset`, `full`, or `none`. A static
   `ListItem` takes a `trailing` control; give a trailing `Switch`
   `labelPlacement="hidden"` so the row's label is its name without showing
-  twice. `FramedList` is deprecated; keep it (with `FramedListRow draggable`) only
-  for a draggable row of live controls until a static `ListItem` can be
-  dragged. `ValueTable` is the same
+  twice. A static row with `draggable` and `itemId` reorders as a whole
+  (its controls keep their keys), and `highlighted` tints it. `FramedList`
+  and `FramedListRow` are deprecated. `ValueTable` is the same
   card for label/value facts. Never hand-roll a `ul` with borders and row
   padding.
 - **Bound a result picker with a framed `List`.** For a bordered, scrolling

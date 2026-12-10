@@ -179,3 +179,46 @@ test('grouped List captures', async ({ page }, testInfo) => {
     }
   }
 });
+
+// KF-JN5PSE: static rows that hold live switches reorder as whole rows; the
+// switches keep their own keys and the highlight follows the first row.
+test('static grouped rows reorder by keyboard while their switches keep their keys', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('/?component=list');
+  const example = page.locator('[data-demo-grouped-reorder]');
+  await example.scrollIntoViewIfNeeded();
+  const rows = example.locator('.kui-list > .kui-list-item');
+  const order = () =>
+    rows.evaluateAll((nodes) =>
+      nodes.map((node) => (node as HTMLElement).dataset.itemId),
+    );
+  await expect.poll(order).toEqual(['mentions', 'assignments', 'status']);
+  await expect(rows.first()).toHaveAttribute('data-highlighted', 'true');
+
+  // The row itself is the focus stop that moves.
+  const mentions = example.locator('[data-item-id="mentions"]');
+  await page.keyboard.press('Shift');
+  await mentions.focus();
+  await page.keyboard.press('Alt+Shift+ArrowDown');
+  await expect.poll(order).toEqual(['assignments', 'mentions', 'status']);
+  await expect(mentions).toBeFocused();
+  await expect(rows.first()).toHaveAttribute('data-highlighted', 'true');
+  await expect(mentions).not.toHaveAttribute('data-highlighted', 'true');
+
+  // The switch keeps its own keys: Alt+Shift+Arrow on it moves nothing, and
+  // Space toggles it.
+  const toggle = mentions.getByRole('switch', { name: 'Mentions' });
+  await toggle.focus();
+  await page.keyboard.press('Alt+Shift+ArrowDown');
+  await expect.poll(order).toEqual(['assignments', 'mentions', 'status']);
+  await expect(toggle).toBeChecked();
+  await page.keyboard.press('Space');
+  await expect(toggle).not.toBeChecked();
+  await expect.poll(order).toEqual(['assignments', 'mentions', 'status']);
+
+  await example.screenshot({
+    path: testInfo.outputPath('KF-JN5PSE-grouped-reorder-1100.png'),
+  });
+});

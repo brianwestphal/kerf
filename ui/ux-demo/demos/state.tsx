@@ -197,7 +197,22 @@ export function resetGroupedListDemo(): void {
   ];
   groupedSourceSelection.value = ['linear'];
   groupedDensityChoice.value = 'comfortable';
+  groupedRules.value = initialGroupedRules();
 }
+// KF-JN5PSE: reorderable static rows that each hold a live Switch.
+export interface GroupedRule {
+  id: string;
+  label: string;
+  on: boolean;
+}
+function initialGroupedRules(): GroupedRule[] {
+  return [
+    { id: 'mentions', label: 'Mentions', on: true },
+    { id: 'assignments', label: 'Assignments', on: true },
+    { id: 'status', label: 'Status Changes', on: false },
+  ];
+}
+export const groupedRules = signal<GroupedRule[]>(initialGroupedRules());
 export const reorderMilestones = signal<DemoReorderRow[]>([
   { id: 'release', label: 'Release Candidate' },
   { id: 'review', label: 'Accessibility Review' },

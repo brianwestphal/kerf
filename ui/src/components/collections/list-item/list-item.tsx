@@ -32,6 +32,7 @@ const PROTECTED_ROOT_DATA_ATTRIBUTES = new Set([
   'data-icon-tile-tone',
   'data-dragging',
   'data-drop-position',
+  'data-highlighted',
 ]);
 
 type ListItemRootAttributes = Readonly<
@@ -52,6 +53,7 @@ type ListItemRootAttributes = Readonly<
     'data-icon-tile-tone'?: never;
     'data-dragging'?: never;
     'data-drop-position'?: never;
+    'data-highlighted'?: never;
   }
 >;
 
@@ -90,8 +92,22 @@ export interface ListItemProps {
   tabIndex?: number;
   /** Render the row as an unanimated loading skeleton, disabling its action: label, description, icon, status, and trailing content become skeletons; the `busy` indicator stays live. */
   placeholder?: boolean;
-  /** Native HTML drag source (`draggable="true"`); a placeholder is never draggable. Pair with `wireListReorder` for pointer and keyboard reordering. */
+  /**
+   * Native HTML drag source (`draggable="true"`); a placeholder is never
+   * draggable. Pair with `wireListReorder` for pointer and keyboard
+   * reordering. A static row (no `action`) also needs an `itemId`: it becomes
+   * its own focus stop (Alt+Shift+ArrowUp/ArrowDown moves it) and drags only
+   * from its own surface, so trailing controls keep their own keys and
+   * pointer behavior (KF-JN5PSE).
+   */
   draggable?: boolean;
+  /**
+   * Tint a static row (no `action`) to call it out, such as the current
+   * value among settings. Highlight is visual: carry its meaning in the row's
+   * content or a control's state. Interactive rows use `selected` or
+   * `pressed` instead.
+   */
+  highlighted?: boolean;
   /** Dim this row as one of the rows being dragged. */
   dragging?: boolean;
   /** Draw the insertion line at this row's leading (`before`) or trailing (`after`) block edge. */
@@ -139,6 +155,7 @@ export function ListItem({
   draggable,
   dragging = false,
   dropPosition,
+  highlighted = false,
   rootAttributes = {},
   slot,
 }: ListItemProps) {
@@ -148,6 +165,10 @@ export function ListItem({
   );
   const tile = icon ? listIconTilePresentation(iconTile, 'list-item') : null;
   const interactive = action !== undefined;
+  // KF-JN5PSE: a static row reorders as a whole, from its own surface.
+  const staticReorderable =
+    !interactive && Boolean(draggable) && Boolean(itemId) && !placeholder;
+  const reorderSource = interactive || staticReorderable;
   const Root = interactive ? 'button' : 'div';
   return (
     <Root
@@ -157,7 +178,15 @@ export function ListItem({
       class={`kui-list-item ${className}`.trim()}
       title={placeholder ? undefined : title}
       disabled={interactive && (disabled || placeholder)}
-      tabindex={interactive ? (placeholder ? -1 : tabIndex) : undefined}
+      tabindex={
+        interactive
+          ? placeholder
+            ? -1
+            : tabIndex
+          : staticReorderable
+            ? (tabIndex ?? 0)
+            : undefined
+      }
       data-component="list-item"
       data-action={placeholder ? undefined : action}
       data-item-id={itemId}
@@ -174,10 +203,18 @@ export function ListItem({
       data-kui-disabled={interactive && disabled ? 'true' : undefined}
       data-placeholder={placeholder ? 'true' : undefined}
       draggable={
-        interactive ? nativeDraggable(draggable, placeholder) : undefined
+        interactive
+          ? nativeDraggable(draggable, placeholder)
+          : staticReorderable
+            ? 'true'
+            : undefined
       }
-      data-dragging={interactive && dragging ? 'true' : undefined}
-      data-drop-position={interactive ? dropPosition : undefined}
+      aria-keyshortcuts={
+        staticReorderable ? 'Alt+Shift+ArrowUp Alt+Shift+ArrowDown' : undefined
+      }
+      data-dragging={reorderSource && dragging ? 'true' : undefined}
+      data-drop-position={reorderSource ? dropPosition : undefined}
+      data-highlighted={!interactive && highlighted ? 'true' : undefined}
       aria-label={
         accessibleLabel ??
         (!interactive && typeof label === 'string' ? label : undefined)

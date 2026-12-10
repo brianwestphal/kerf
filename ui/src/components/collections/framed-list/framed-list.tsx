@@ -100,7 +100,8 @@ export function FramedList({
  * One row of a `FramedList`; it owns the row inset and the divider above it.
  *
  * @deprecated KF-CQYM8J: use a `ListItem` or `ListActionRow` in a
- * `List presentation="grouped"`.
+ * `List presentation="grouped"`; a static `ListItem` takes `draggable` with
+ * `itemId` and `highlighted` (KF-JN5PSE).
  */
 export function FramedListRow({
   children,

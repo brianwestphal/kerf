@@ -56,11 +56,16 @@ are the same in a plain list and a grouped one.
 
 ## FramedList deprecation
 
-`FramedList` and `FramedListRow` are deprecated in favor of a grouped `List`.
-The one case a grouped list does not yet cover is a draggable row of live
-controls (`FramedListRow draggable`); a static `ListItem` cannot be dragged or
-highlighted yet. KF-JN5PSE (static `ListItem` draggable and highlighted rows)
-tracks that, and `FramedList` stays until it ships.
+`FramedList` and `FramedListRow` are deprecated in favor of a grouped `List`
+and are removed at the next major (KF-0XSN2K). Every FramedList case has a
+replacement:
+
+| FramedList                               | Grouped List                                                                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FramedListRow` of copy and controls     | static `ListItem` with `label`, `description`, and `trailing`                                                                                                            |
+| `FramedListRow highlighted`              | static `ListItem highlighted` (the quiet brand tint)                                                                                                                     |
+| `FramedListRow draggable itemId`         | static `ListItem draggable itemId` (KF-JN5PSE): its own focus stop, moved with Alt+Shift+ArrowUp/ArrowDown or dragged from its surface; its controls keep their own keys |
+| `FramedList id` for the reorder callback | `List rootAttributes={{ 'data-list-id': … }}`                                                                                                                            |
 
 ## Verification
 

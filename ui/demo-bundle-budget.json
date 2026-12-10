@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 491200,
+  "totalJavaScriptGzip": 491600,
   "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 491129,
+  "measuredTotalJavaScriptGzip": 491561,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8803,6 +8803,22 @@
         "measuredTotalJavaScriptGzip": 491129,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491200
+      }
+    },
+    {
+      "at": "2026-12-10T06:47:05.369Z",
+      "reason": "KF-JN5PSE reorderable static settings rows demo",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491129,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491200
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491561,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491600
       }
     }
   ]

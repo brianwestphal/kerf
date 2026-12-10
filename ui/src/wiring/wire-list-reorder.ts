@@ -27,8 +27,11 @@ export interface WireListReorderOptions {
 
 const ROW =
   '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"], [data-component="framed-list-row"], [data-component="content-item"][data-interactive="true"]';
+// Rows that drag and move only from their own surface, so the controls they
+// hold keep their own keys and pointer behavior. A static ListItem is a div
+// (KF-JN5PSE); an interactive one is the button itself.
 const ROOT_SOURCE =
-  '[data-component="framed-list-row"], [data-component="content-item"]';
+  '[data-component="framed-list-row"], [data-component="content-item"], div[data-component="list-item"]';
 const LIST = '[data-component="list"]';
 const FRAMED_LIST = '[data-component="framed-list"]';
 const DRAG_TYPE = 'application/x-kerf-list-items';
