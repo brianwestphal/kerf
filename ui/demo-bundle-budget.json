@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 489000,
-  "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 488908,
+  "totalJavaScriptGzip": 489300,
+  "measuredLargestJavaScriptGzip": 164544,
+  "measuredTotalJavaScriptGzip": 489260,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8723,6 +8723,22 @@
         "measuredTotalJavaScriptGzip": 488908,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 489000
+      }
+    },
+    {
+      "at": "2026-12-10T00:45:29.529Z",
+      "reason": "core change-scoped morph: walk past each() rows and reuse the scan for text-only edits (KF-D1C1ME, KF-6YWB4V)",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 488908,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 489000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 489260,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 489300
       }
     }
   ]

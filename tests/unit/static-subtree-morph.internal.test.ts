@@ -292,6 +292,72 @@ describe('morphStaticChange — a path element it cannot descend (KF-D1C1ME)', (
   });
 });
 
+describe('morphStaticChange — reuses the previous scan for text-only edits (KF-6YWB4V)', () => {
+  // The cached scan of `next` must always equal a fresh scan of `next`,
+  // whether it was shifted from the previous scan or rescanned.
+  const pages = [
+    '<main class="m"><h1>Title 1</h1><ul><li data-key="a">one</li><li>two &amp; 2</li></ul><p>a < b</p></main>',
+    '<section><table><tbody><tr><td>1</td><td title="x y">2</td></tr></tbody></table><!--kfb:3--><b>bold</b></section>',
+    '<div><textarea>raw <b> text</textarea><svg><svg><g>t</g></svg><g><text>s</text></g></svg><my-el some-attr="v">x</my-el></div>',
+    '<header>h</header><article><p>Working… step 9</p><span>13 tokens</span></article><footer>f</footer>',
+    '<p>x</p><!-- a note -- here --> tail text a < b',
+  ];
+  const alphabet = 'ab9 <>/="\'-!&\n';
+  // mulberry32: a seeded generator whose low bits are not periodic.
+  let seed = 7;
+  const rand = (n: number): number => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n) | 0;
+  };
+
+  it('keeps the cached scan equal to a fresh scan across random edits', () => {
+    let shifted = 0;
+    for (let trial = 0; trial < 4000; trial++) {
+      const prev = pages[rand(pages.length)];
+      const at = rand(prev.length + 1);
+      const cut = Math.min(prev.length - at, rand(4));
+      let ins = '';
+      const chars = trial % 2 === 0 ? alphabet : 'ab9 -!&';
+      for (let k = rand(4); k > 0; k--) ins += chars[rand(chars.length)];
+      const next = prev.slice(0, at) + ins + prev.slice(at + cut);
+      if (next === prev) continue;
+      // An empty root: the call caches `next`'s scan, then declines at the
+      // live root check, so a random (possibly invalid) edit never reaches
+      // the DOM. Only the scan is under test here.
+      const root = document.createElement('div');
+      const cache: StaticScanCache = {
+        html: prev,
+        scan: scanStatic(prev, 'div'),
+      };
+      const before = cache.scan;
+      morphStaticChange(root, prev, next, cache, new Set());
+      expect(cache.html).toBe(next);
+      expect(cache.scan, JSON.stringify([prev, next])).toEqual(
+        scanStatic(next, 'div'),
+      );
+      if (
+        cache.scan !== null &&
+        before !== null &&
+        cache.scan.tag === before.tag
+      )
+        shifted++;
+    }
+    // The shortcut actually ran for a good share of the edits.
+    expect(shifted).toBeGreaterThan(400);
+  });
+
+  it('rescans when the previous string could not be scanned', () => {
+    const root = document.createElement('div');
+    const cache = freshCache();
+    expect(morphStaticChange(root, '<p>a', '<p>b</p>', cache, new Set())).toBe(
+      false,
+    );
+    expect(cache.scan).toEqual(scanStatic('<p>b</p>', 'div'));
+  });
+});
+
 describe('morphStaticChange — declines (full walk runs instead)', () => {
   it('when the markup cannot be modeled', () => {
     for (const bad of [

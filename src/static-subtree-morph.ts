@@ -13,7 +13,9 @@
  *     innermost element whose open tag sits in the common prefix and whose
  *     close tag sits in the common suffix (the host), then the run of the
  *     host's element children overlapping the changed range — same count, same
- *     tags, identical text between them in both strings;
+ *     tags, identical text between them in both strings (an edit confined to
+ *     the host's own text reuses the previous scan with positions shifted,
+ *     KF-6YWB4V);
  *  3. locates the host in the live tree by element-child indices, verifying
  *     tag and element-child count at every level. `each()` rows are skipped
  *     when counting and indexing (the full walk never touches them either), and
@@ -265,6 +267,49 @@ function commonRun(
   return n;
 }
 
+/**
+ * Whether `html[from, to)` is an edit the scanner sees only as moved
+ * positions: no tag delimiter, quote, or `=` inside it, and not extending a
+ * tag name (or a literal `<` into one).
+ */
+function textOnly(html: string, from: number, to: number): boolean {
+  return (
+    !/[<>"'=]/.test(html.slice(from, to)) &&
+    !/^<\/?[^\s/>]*$/.test(html.slice(html.lastIndexOf('<', from - 1), from))
+  );
+}
+
+/** Whether position `p` falls inside a `<!--…-->` comment, terminator included. */
+function inComment(html: string, p: number): boolean {
+  const open = html.lastIndexOf('<!--', p - 1);
+  return open >= 0 && html.indexOf('-->', open + 4) + 3 > p;
+}
+
+/**
+ * `sa` with every position past a text-only edit `[p, aEnd)` moved by `delta`.
+ * A tag starts with `<` and ends after `>`, neither of which is inside the
+ * edit, so a start or close at or after `aEnd` moves, and an open or close
+ * end after `p` moves; the root's end is the string's end.
+ */
+function shiftScan(
+  sa: StaticScan,
+  p: number,
+  aEnd: number,
+  delta: number,
+): StaticScan {
+  return {
+    tag: sa.tag,
+    r: sa.r.map((v, i) => {
+      const f = i % W;
+      const moves =
+        f === START || f === CLOSE
+          ? v >= aEnd
+          : (f === OPEN_END || f === END) && (v > p || i === END);
+      return moves ? v + delta : v;
+    }),
+  };
+}
+
 /** The host's element children whose span overlaps the edit `[p, to)`. */
 function overlapping(s: StaticScan, host: number, p: number, to: number) {
   const out: number[] = [];
@@ -288,17 +333,16 @@ export function morphStaticChange(
 ): boolean {
   const rootTag = rootEl.localName;
   const sa = cache.html === prev ? cache.scan : scanStatic(prev, rootTag);
-  const sb = scanStatic(next, rootTag);
-  cache.html = next;
-  cache.scan = sb;
-  if (sa === null || sb === null) return false;
-  const a = sa.r;
-  const b = sb.r;
-
   const delta = next.length - prev.length;
   const p = commonRun(prev, next, Math.min(prev.length, next.length), false);
   const q = commonRun(prev, next, Math.min(prev.length, next.length) - p, true);
   const aEnd = prev.length - q;
+  if (sa === null) {
+    cache.html = next;
+    cache.scan = scanStatic(next, rootTag);
+    return false;
+  }
+  const a = sa.r;
 
   // Innermost element enclosing the edit — open tag in the prefix, close tag
   // in the suffix — starting from the last element opening before the edit
@@ -314,6 +358,24 @@ export function morphStaticChange(
   }
   while (!(a[host * W + OPEN_END] <= p && a[host * W + CLOSE] >= aEnd))
     host = a[host * W + PARENT];
+
+  // KF-6YWB4V: a text-only edit leaves the element structure as it was, so
+  // `next`'s scan is `prev`'s with positions shifted — no rescan of the page.
+  // It must sit in the host's own text: not in a child's tag (no child
+  // overlaps it), not in a comment, not in a table box or foreign content
+  // (whose nested tags the table does not record).
+  const sb =
+    !(a[host * W + FLAG] & (BOX | FOREIGN)) &&
+    overlapping(sa, host, p, aEnd).length === 0 &&
+    !inComment(prev, p) &&
+    textOnly(prev, p, aEnd) &&
+    textOnly(next, p, next.length - q)
+      ? shiftScan(sa, p, aEnd, delta)
+      : scanStatic(next, rootTag);
+  cache.html = next;
+  cache.scan = sb;
+  if (sb === null) return false;
+  const b = sb.r;
   // Climb above the topmost parser-context-sensitive ancestor.
   for (let x = host; x > 0; x = a[x * W + PARENT])
     if (a[x * W + FLAG] & SENSITIVE) host = a[x * W + PARENT];

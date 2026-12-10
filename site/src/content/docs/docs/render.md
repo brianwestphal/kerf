@@ -512,6 +512,14 @@ Each region re-renders only when its own dependencies change. Adding an item to 
 
 The regions must be disjoint: mounting the same element twice, or an element inside (or containing) an already-mounted tree, throws immediately — one mount per tree. Compose with plain functions that return JSX instead of nesting mounts; see [`docs/11-dev-warnings.md`](/kerf/docs/dev-warnings/) for the guard's details. **One sanctioned exception:** an element carrying both `data-kerf-overlay-host` and `data-morph-skip` (the overlay host slot, see `popover()` in the API reference) is a boundary between two mounts. `kerfjs/overlay` mounts surfaces inside it, and the enclosing mount leaves it alone: its morph skips the subtree, the nesting guard stops there, and its binding and `each()` marker scans never descend into it.
 
+### What a re-render costs
+
+The diff is scoped to what changed; building the template is not. A re-render runs the whole render function again, so every component it calls rebuilds its markup whether its inputs changed or not, and the cost of one pass grows with the number of elements the render function emits. Measured in Chromium on an Apple-silicon laptop, a page of 2,000 plain `.map()` table rows whose one-line status text changes spends about 3 ms per pass building the template, against well under a millisecond for kerf's own scan and scoped diff of that change. When a value updates often on a large page, keep it off the page's render pass:
+
+- **Bind it.** Interpolate the signal itself (`{progress}`, `class={state}`): a write updates that one node and never re-runs the render function.
+- **Render large row lists with `each()`.** Its per-item memo skips the JSX of every unchanged row: the same 2,000 rows cost about 0.1 ms per pass through `each()` against about 1.6 ms through `.map()`.
+- **Give an independently updating region its own `mount()`.** A status line, a progress readout, or a chat transcript that ticks while the rest of the page is idle then re-renders alone.
+
 ## Server-rendering
 
 `SafeHtml.toString()` is server-safe. You can build the same JSX server-side, write the resulting string into your HTML response, and then call `mount()` on the same element on the client. The first-render path bulk-renders into the existing DOM via `innerHTML`; if the server output and client output match (which they should, given the same store state), the resulting tree is identical — and signal subscriptions are now wired up for future updates.
