@@ -6657,10 +6657,16 @@ test('extends the fitted ListHeader action to a 44px pointer target without over
       const headerBounds = header.getBoundingClientRect();
       const bounds = action.getBoundingClientRect();
       const cx = bounds.left + bounds.width / 2;
-      const cy = bounds.top + bounds.height / 2;
+      const compact = header.dataset.density === 'compact';
+      // KF-6GT9QT: a bottom-aligned standard header seats the square on its
+      // bottom edge, so the 44px layer grows upward only and ends on that
+      // edge; elsewhere it stays centered on the square.
+      const cy =
+        !compact && header.dataset.vAlign === 'bottom'
+          ? bounds.bottom - 22
+          : bounds.top + bounds.height / 2;
       const halfWidth = 22;
-      const halfHeight =
-        header.dataset.density === 'compact' ? bounds.height / 2 : 22;
+      const halfHeight = compact ? bounds.height / 2 : 22;
       // Probe 1px inside and outside each edge: engines snap the fractional
       // layer box to device pixels, so a half-pixel probe is not stable.
       const inside = [
