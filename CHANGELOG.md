@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **`@kerfjs/ui`: a selected or pressed `ListActionRow` label is readable in forced colors (KF-36Q389).** Chromium painted its readability backplate behind the label, so the label showed as a white box on the `Highlight` band. The selected band now paints its own `Highlight`/`HighlightText` pair and opts out of forced adjustment locally, as a selected `ChoiceChips` pill does.
+
 - **`@kerfjs/ui`: PopupMenu item `details` no longer resize SVG inside app content (KF-PMN1CZ).** Only a direct icon in `details` takes the 16px row icon size. A status badge that draws its own SVG, such as a progress ring at 100% of the badge, keeps its size and position.
 
 - **A re-render whose change is plain text no longer rescans the whole page (KF-6YWB4V).** When the changed characters sit in one element's own text, the change-scoped diff reuses the previous render's tag scan with its positions shifted instead of scanning the full markup again. On a page of 2,000 `.map()` rows whose status line ticks, a pass fell from 5.0 ms to 3.3 ms in Chromium. The render docs gain a "What a re-render costs" section: the template is rebuilt on every pass, so bind fast-changing values, render large lists with `each()`, or give a ticking region its own `mount()`.
