@@ -183,6 +183,115 @@ describe('morphStaticChange — scoped (equivalent to the full walk)', () => {
   });
 });
 
+describe('morphStaticChange — a path element it cannot descend (KF-D1C1ME)', () => {
+  // A path element holding children the template lacks, a morph-protected
+  // one, or a focused one used to send the whole mount to the full walk. Now
+  // only that element is morphed, with the full walk's own rules, so the
+  // result still equals the full walk while state outside it survives.
+  const shell = (main: string): string =>
+    `<header>h</header><main>${main}</main><footer>f</footer>`;
+  const prev = shell('<div tabindex="0"><span>1</span></div>');
+  const next = shell('<div tabindex="0"><span>2</span></div>');
+  const mark = (r: HTMLElement): void => {
+    r.querySelector('header')!.setAttribute('data-x', 'kept');
+    r.querySelector('footer')!.setAttribute('data-x', 'kept');
+  };
+  const unmark = (r: HTMLElement): void => {
+    expect(r.querySelector('header')!.getAttribute('data-x')).toBe('kept');
+    expect(r.querySelector('footer')!.getAttribute('data-x')).toBe('kept');
+    r.querySelector('header')!.removeAttribute('data-x');
+    r.querySelector('footer')!.removeAttribute('data-x');
+  };
+  function scoped(
+    from: string,
+    to: string,
+    disturb: (r: HTMLElement) => void,
+  ): HTMLElement {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    root.innerHTML = from;
+    mark(root);
+    disturb(root);
+    expect(morphStaticChange(root, from, to, freshCache(), new Set())).toBe(
+      true,
+    );
+    unmark(root);
+    return root;
+  }
+  /** The full walk over the same start, for equivalence. */
+  function full(
+    from: string,
+    to: string,
+    disturb: (r: HTMLElement) => void,
+  ): string {
+    const root = document.createElement('div');
+    root.innerHTML = from;
+    disturb(root);
+    morph(root, to);
+    return root.innerHTML;
+  }
+
+  it('morphs only a path element holding a child the template lacks', () => {
+    const extra = (r: HTMLElement): void => {
+      r.querySelector('main')!.appendChild(document.createElement('i'));
+    };
+    const root = scoped(prev, next, extra);
+    expect(root.querySelector('i')).toBeNull();
+    expect(root.innerHTML).toBe(full(prev, next, extra));
+  });
+
+  it('morphs only a path element that lost its children', () => {
+    const empty = (r: HTMLElement): void => {
+      r.querySelector('div')!.replaceChildren();
+    };
+    const root = scoped(prev, next, empty);
+    expect(root.innerHTML).toBe(full(prev, next, empty));
+    expect(root.querySelector('span')!.textContent).toBe('2');
+  });
+
+  it('keeps a preserved child of a path element, as the full walk does', () => {
+    const preserved = (r: HTMLElement): void => {
+      const b = document.createElement('b');
+      b.dataset.morphPreserve = '';
+      r.querySelector('main')!.appendChild(b);
+    };
+    const root = scoped(prev, next, preserved);
+    expect(root.querySelector('span')!.textContent).toBe('2');
+    expect(root.querySelector('main > b')).not.toBeNull();
+    expect(root.innerHTML).toBe(full(prev, next, preserved));
+  });
+
+  it('applies the morph-skip rules of a protected path element', () => {
+    for (const attr of ['data-morph-skip', 'data-morph-skip-children']) {
+      const from = shell(`<div ${attr}><span>1</span></div>`);
+      const to = shell(`<div ${attr}><span>2</span></div>`);
+      const none = (): void => {};
+      const root = scoped(from, to, none);
+      // The full walk leaves a protected element's contents alone too.
+      expect(root.innerHTML).toBe(full(from, to, none));
+      expect(root.querySelector('span')!.textContent).toBe('1');
+      root.remove();
+    }
+  });
+
+  it('morphs a focused path element and keeps its focus', () => {
+    const focus = (r: HTMLElement): void => {
+      (r.querySelector('div') as HTMLElement).focus();
+    };
+    const root = scoped(prev, next, focus);
+    expect(document.activeElement).toBe(root.querySelector('div'));
+    expect(root.querySelector('span')!.textContent).toBe('2');
+    expect(root.innerHTML).toBe(full(prev, next, () => {}));
+  });
+
+  it('still declines when an imperatively added skip marker makes the full walk replace', () => {
+    run(prev, next, false, {
+      disturb: (r) =>
+        r.querySelector('div')!.setAttribute('data-morph-skip', ''),
+    });
+  });
+});
+
 describe('morphStaticChange — declines (full walk runs instead)', () => {
   it('when the markup cannot be modeled', () => {
     for (const bad of [
@@ -228,39 +337,23 @@ describe('morphStaticChange — declines (full walk runs instead)', () => {
     run('<i>1</i>x<b>1</b>', '<i>2</i>y<b>1</b>', false);
   });
 
-  it('when the live tree disagrees with the previous string', () => {
+  it('when the live tree disagrees at the root or in a tag', () => {
     const prev = '<main><div><span>1</span></div></main>';
     const next = '<main><div><span>2</span></div></main>';
     run(prev, next, false, {
       disturb: (r) => r.appendChild(document.createElement('aside')),
     });
-    run(prev, next, false, {
-      disturb: (r) =>
-        r.querySelector('main')!.appendChild(document.createElement('i')),
-    });
-    run(prev, next, false, {
-      disturb: (r) =>
-        r.querySelector('main')!.replaceWith(document.createElement('main')),
-    });
     run('<div><span>1</span></div>', '<div><span>2</span></div>', false, {
       disturb: (r) =>
         r.querySelector('span')!.replaceWith(document.createElement('em')),
     });
-  });
-
-  it('when a path element is morph-skipped or focused', () => {
-    const prev = '<main><div tabindex="0"><span>1</span></div></main>';
-    const next = '<main><div tabindex="0"><span>2</span></div></main>';
+    // A path element (an ancestor of the changed host) swapped for another tag.
     run(prev, next, false, {
-      disturb: (r) =>
-        r.querySelector('div')!.setAttribute('data-morph-skip', ''),
-    });
-    run(prev, next, false, {
-      disturb: (r) =>
-        r.querySelector('div')!.setAttribute('data-morph-skip-children', ''),
-    });
-    run(prev, next, false, {
-      disturb: (r) => (r.querySelector('div') as HTMLElement).focus(),
+      disturb: (r) => {
+        const section = document.createElement('section');
+        section.innerHTML = '<span>1</span>';
+        r.querySelector('div')!.replaceWith(section);
+      },
     });
   });
 
@@ -443,7 +536,7 @@ describe('mount(): keyed each() re-renders through the scoped morph', () => {
     );
   });
 
-  it('falls back to the full walk for a change in the element holding the rows', () => {
+  it('morphs a sibling of the rows without morphing their holder (KF-D1C1ME)', () => {
     const data = lines(4);
     const grid = signal('grid');
     const foot = signal('end');
@@ -453,14 +546,19 @@ describe('mount(): keyed each() re-renders through the scoped morph', () => {
 
     grid.value = 'grid dense';
     expect(root.querySelector('.grid')!.className).toBe('grid dense');
-    // A sibling of the rows: its index among the live children is shifted by
-    // the rows, so the scoped morph must decline rather than misplace it.
+    // A sibling of the rows: the path walk skips the rows (the full walk
+    // never touches them either), so it descends through their holder and
+    // morphs the footer alone; the holder itself is not morphed.
+    root.querySelector('.grid')!.setAttribute('data-x', 'grid');
     foot.value = 'done';
+    expect(root.querySelector('.grid')!.getAttribute('data-x')).toBe('grid');
+    root.querySelector('.grid')!.removeAttribute('data-x');
     expect(root.querySelector('footer')!.textContent).toBe('done');
 
     expect(Array.from(root.querySelectorAll('.row'))).toEqual(rows);
-    // The full walk ran: imperative state on an unchanged element is gone.
-    expect(root.querySelector('aside')!.hasAttribute('data-x')).toBe(false);
+    // Only the rows' holder was morphed: state on an unchanged sibling stays.
+    expect(root.querySelector('aside')!.getAttribute('data-x')).toBe('aside');
+    root.querySelector('aside')!.removeAttribute('data-x');
     expect(visible(root)).toBe(page(data, 1, 'grid dense', 'done').toString());
   });
 

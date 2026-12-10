@@ -15,7 +15,11 @@
  *     host's element children overlapping the changed range — same count, same
  *     tags, identical text between them in both strings;
  *  3. locates the host in the live tree by element-child indices, verifying
- *     tag and element-child count at every level;
+ *     tag and element-child count at every level. `each()` rows are skipped
+ *     when counting and indexing (the full walk never touches them either), and
+ *     a path element it cannot descend — children the template lacks, a skip
+ *     marker, focus — is morphed whole as the single changed child instead
+ *     (KF-D1C1ME: morph that element, not the whole mount);
  *  4. parses only the changed children (in the host's own parsing context) and
  *     morphs each against its live counterpart with the same per-element morph
  *     the full walk applies once it has paired them.
@@ -25,11 +29,8 @@
  * (unbalanced or mismatched tags, doctype / bogus comments, `noscript`, a
  * quote outside an attribute value), table-family elements outside their
  * required parents or text directly inside a table box (the parser would
- * foster-parent or drop them), a live structure that disagrees with the
- * previous render's string (including any path element that holds `each()`
- * rows, which the static string omits — so a change in or after a list's rows
- * declines while a change beside it is scoped), `data-morph-skip(-children)` or
- * the focused element on the path, or a changed child whose key / protection
+ * foster-parent or drop them), a live root or path tag that disagrees with the
+ * previous render's string, or a changed child whose key / protection
  * attributes would make the full walk replace rather than morph it.
  * Parser-context-sensitive ancestors (`p`, `li`, `a`, formatting elements,
  * `select`, `template`, foreign content, headings, …) are never used as a
@@ -345,21 +346,31 @@ export function morphStaticChange(
   }
 
   // Walk the live tree down to the host, verifying shape at every level.
-  if (rootEl.childElementCount !== a[COUNT]) return false;
+  // Each() rows are invisible to the full walk (it skips owned elements in
+  // every children walk), so they are skipped here too (KF-D1C1ME).
+  if (childCount(rootEl, ownedItems) !== a[COUNT]) return false;
   const path: number[] = [];
   for (let x = host; x > 0; x = a[x * W + PARENT]) path.push(x);
   let live: Element = rootEl;
   for (let m = path.length - 1; m >= 0; m--) {
     const x = path[m];
-    const el = live.children[a[x * W + INDEX]] as HTMLElement;
+    const el = nthChild(live, a[x * W + INDEX], ownedItems) as HTMLElement;
+    if (el.localName !== sa.tag[x]) return false;
     if (
-      el.localName !== sa.tag[x] ||
-      el.childElementCount !== a[x * W + COUNT] ||
+      childCount(el, ownedItems) !== a[x * W + COUNT] ||
       el.dataset.morphSkip !== undefined ||
       el.dataset.morphSkipChildren !== undefined ||
       el === document.activeElement
-    )
-      return false;
+    ) {
+      // KF-D1C1ME: a path element the scan cannot descend through — it holds
+      // children the template lacks (owned rows, preserved nodes), it is
+      // morph-protected, or it has focus. Rather than send the whole mount to
+      // the full walk, morph just this element: everything outside it is
+      // unchanged, and _morphElement applies the full walk's own rules to it.
+      // Its index is the same in both scans, because it opens before the edit.
+      olds = news = [x];
+      break;
+    }
     live = el;
   }
 
@@ -371,7 +382,7 @@ export function morphStaticChange(
     const n = news[m] * W;
     const nextChild = next.slice(b[n + START], b[n + END]);
     if (prev.slice(a[o + START], a[o + END]) === nextChild) continue;
-    const el = live.children[a[o + INDEX]];
+    const el = nthChild(live, a[o + INDEX], ownedItems);
     if (el.localName !== sa.tag[olds[m]]) return false;
     lives.push(el);
     html += nextChild;
@@ -398,6 +409,31 @@ export function morphStaticChange(
     _morphElement(lives[m], tos[m] as Element, ownedItems);
   if (focusSnap !== null) restoreFocus(focusSnap);
   return true;
+}
+
+/** Element children of `el`, not counting each() rows. */
+function childCount(el: Element, owned: ReadonlySet<Element>): number {
+  if (owned.size === 0) return el.childElementCount;
+  let n = 0;
+  for (let c = el.firstElementChild; c !== null; c = c.nextElementSibling)
+    if (!owned.has(c)) n++;
+  return n;
+}
+
+/**
+ * The `index`th element child of `el`, not counting each() rows. Only called
+ * after `childCount` agreed with the scan, so the child exists.
+ */
+function nthChild(
+  el: Element,
+  index: number,
+  owned: ReadonlySet<Element>,
+): Element {
+  if (owned.size === 0) return el.children[index];
+  let n = -1;
+  let c = el.firstElementChild!;
+  for (; owned.has(c) || ++n < index; c = c.nextElementSibling!);
+  return c;
 }
 
 function keyOf(el: HTMLElement): string {
