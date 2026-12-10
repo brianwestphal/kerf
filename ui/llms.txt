@@ -830,10 +830,18 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   A heading `ListHeader` seats its label on its row's bottom edge (`vAlign`,
   default `bottom`), so headers with and without an `action` keep one
   label-to-row rhythm; `vAlign="middle"` centers it where that reads better.
-- **Group settings rows in `FramedList`.** For rows of arbitrary content in
-  one rounded frame with dividers between them (settings, account cards,
-  shortcut lists), compose `FramedListRow`s; `ValueTable` is the same frame for
-  label/value facts. Never hand-roll a `ul` with borders and row padding.
+- **Group settings rows in a grouped `List`.** For one rounded inset card
+  of rows with separators between them (a collection, a choice, settings),
+  use `<List presentation="grouped">` with `ListItem` and `ListActionRow`
+  rows: they keep their selection, reorder, and focus. `separators` is
+  `auto` (inset past a leading icon), `inset`, `full`, or `none`. A static
+  `ListItem` takes a `trailing` control; give a trailing `Switch`
+  `labelPlacement="hidden"` so the row's label is its name without showing
+  twice. `FramedList` is deprecated; keep it (with `FramedListRow draggable`) only
+  for a draggable row of live controls until a static `ListItem` can be
+  dragged. `ValueTable` is the same
+  card for label/value facts. Never hand-roll a `ul` with borders and row
+  padding.
 - **Bound a result picker with a framed `List`.** For a bordered, scrolling
   list of `ListItem` rows (search results, duplicate candidates), use
   `<List scrollable frame maxHeight={rem(14)} minHeight={rem(4.25)}>`:

@@ -66,6 +66,10 @@ export interface FramedListRowProps {
  * An inset-grouped list (the settings-list pattern): one rounded, bordered
  * frame with 1px dividers between rows of arbitrary content. `ValueTable` is
  * the same frame for label/value facts; this one takes any row content.
+ *
+ * @deprecated KF-CQYM8J: use `List presentation="grouped"` with `ListItem`
+ * and `ListActionRow` rows. A static `ListItem` takes a `trailing` control
+ * (a `Switch` with `labelPlacement="hidden"` when the row shows its label).
  */
 export function FramedList({
   children,
@@ -92,7 +96,12 @@ export function FramedList({
   );
 }
 
-/** One row of a `FramedList`; it owns the row inset and the divider above it. */
+/**
+ * One row of a `FramedList`; it owns the row inset and the divider above it.
+ *
+ * @deprecated KF-CQYM8J: use a `ListItem` or `ListActionRow` in a
+ * `List presentation="grouped"`.
+ */
 export function FramedListRow({
   children,
   highlighted = false,

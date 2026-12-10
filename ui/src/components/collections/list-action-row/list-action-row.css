@@ -468,3 +468,131 @@
     --kui-list-action-row-selected-background: Highlight;
   }
 }
+
+/* KF-CQYM8J: a row in a grouped List is an edge-to-edge band of the card,
+   like a grouped ListItem: no inline margin or rounded corners, hover and
+   selected fill the whole band without the outline (forced colors keep the
+   selected outline as the cue), content starts 8px inside the card, and the
+   focus ring sits inside the row so the card's clip never cuts it. */
+.kui-list[data-presentation="grouped"] > .kui-list-action-row {
+  --_kui-list-action-row-padding-inline: max(
+    0px,
+    calc(var(--kui-layout-item-padding, remify(8px)) - 1px)
+  );
+  --kui-list-action-row-hover-border: transparent;
+  --kui-list-action-row-selected-border: transparent;
+  position: relative;
+  width: 100%;
+  margin-inline: 0;
+  border-radius: 0;
+}
+
+.kui-list[data-presentation="grouped"] > .kui-list-action-row:first-child {
+  border-start-start-radius: var(--_kui-list-action-row-grouped-corner);
+  border-start-end-radius: var(--_kui-list-action-row-grouped-corner);
+}
+
+.kui-list[data-presentation="grouped"] > .kui-list-action-row:last-child {
+  border-end-start-radius: var(--_kui-list-action-row-grouped-corner);
+  border-end-end-radius: var(--_kui-list-action-row-grouped-corner);
+}
+
+.kui-list[data-presentation="grouped"]
+  > .kui-list-action-row:is(:first-child, :last-child) {
+  --_kui-list-action-row-grouped-corner: max(
+    0px,
+    calc(var(--kui-layout-rounded-radius, calc(1px + remify(11px))) - 1px)
+  );
+}
+
+.kui-list[data-presentation="grouped"]
+  > .kui-list-action-row:has(.kui-list-action-row__primary:focus-visible) {
+  outline-offset: -3px;
+}
+
+/* The separator above each row after the first (see ListItem): `auto` insets
+   it to the label when the row has a leading icon or tile. */
+.kui-list[data-presentation="grouped"]:not([data-separators="none"])
+  > *
+  + .kui-list-action-row::before {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--kui-list-divider-color);
+  content: "";
+  pointer-events: none;
+}
+
+.kui-list[data-presentation="grouped"]:is(
+    [data-separators="inset"],
+    [data-separators="auto"]
+  )
+  > *
+  + .kui-list-action-row[data-has-icon="true"]::before,
+.kui-list[data-presentation="grouped"][data-separators="inset"]
+  > *
+  + .kui-list-action-row::before {
+  inset-inline-start: calc(
+    var(--_kui-list-action-row-padding-inline) + 1px +
+      var(--_kui-list-action-row-separator-media, 0px)
+  );
+}
+
+.kui-list[data-presentation="grouped"]
+  > .kui-list-action-row[data-has-icon="true"] {
+  --_kui-list-action-row-separator-media: calc(
+    var(--_kui-list-action-row-icon-size) +
+      var(--kui-layout-item-gap, remify(8px))
+  );
+}
+
+.kui-list[data-presentation="grouped"]
+  > .kui-list-action-row[data-has-icon="true"][data-icon-tile] {
+  --_kui-list-action-row-separator-media: calc(
+    var(--_kui-list-action-row-icon-tile-size) +
+      var(--kui-layout-item-gap, remify(8px))
+  );
+}
+
+.kui-list[data-presentation="grouped"]
+  > .kui-list-action-row:is(
+    [data-selected="true"],
+    [data-pressed="true"]
+  )::before,
+.kui-list[data-presentation="grouped"]
+  > :is(
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-current="page"],
+    [data-selected="true"],
+    [data-pressed="true"]
+  )
+  + .kui-list-action-row::before {
+  visibility: hidden;
+}
+
+/* Forced colors outline every plain row; in a grouped list the separators
+   mark the rows, so only a selected or pressed band keeps an inset outline. */
+@media (forced-colors: active) {
+  .kui-list[data-presentation="grouped"] > .kui-list-action-row {
+    outline: none;
+  }
+
+  .kui-list[data-presentation="grouped"]
+    > .kui-list-action-row:is([data-selected="true"], [data-pressed="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .kui-list[data-presentation="grouped"]
+    > .kui-list-action-row:has(.kui-list-action-row__primary:focus-visible) {
+    outline: var(--kui-focus-ring);
+    outline-offset: -3px;
+  }
+}
+
+/* The grouped list draws the separators, so a row's own `divider` does not. */
+.kui-list[data-presentation="grouped"] > .kui-list-action-row[data-divider] {
+  border-block: 0;
+}

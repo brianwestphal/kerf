@@ -34,6 +34,19 @@
   flex-direction: row-reverse;
   justify-content: space-between;
 }
+/* `labelPlacement="hidden"`: the row already shows the label, so the
+   switch keeps it only as its accessible name and renders the bare track. */
+.kui-switch[data-label-placement="hidden"] .kui-switch__row {
+  gap: 0;
+}
+.kui-switch[data-label-placement="hidden"] .kui-switch__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .kui-switch__input {
   position: absolute;
   inset: 0;

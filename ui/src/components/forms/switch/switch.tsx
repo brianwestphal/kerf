@@ -30,8 +30,14 @@ export interface SwitchProps {
   hint?: string;
   /** Quiet italic text below the hint, included in the switch's description. */
   hintDetail?: string;
-  /** Place text after the track (default), or at the row's start with a trailing track. */
-  labelPlacement?: 'end' | 'start';
+  /**
+   * Place text after the track (default), or at the row's start with a
+   * trailing track. `hidden` (KF-CQYM8J) keeps `label` as the switch's
+   * accessible name without showing it, for a switch whose row already shows
+   * that label, such as the trailing control of a static `ListItem` in a
+   * grouped `List`. It renders the bare track, so pair it with no `hint`.
+   */
+  labelPlacement?: 'end' | 'start' | 'hidden';
   size?: SwitchSize;
   disabled?: boolean;
   /** Delegated `data-action` on the input; listen for `change`. */

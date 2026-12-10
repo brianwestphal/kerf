@@ -1085,7 +1085,7 @@ Every key in `ui/package.json` `exports` is listed here. The source column names
 | `@kerfjs/ui/help-tags/register`           | `ui/src/help-tags-register.ts`        | Registers Help Tags custom elements.                  |
 | `@kerfjs/ui/webawesome`                   | `ui/src/webawesome.ts`                | Web Awesome JSX declaration boundary.                 |
 | `@kerfjs/ui/summary-row`                  | `ui/src/summary-row.tsx`              | Renders or composes Summary Row UI.                   |
-| `@kerfjs/ui/framed-list`                  | `ui/src/framed-list.tsx`              | Renders or composes Framed List UI.                   |
+| `@kerfjs/ui/framed-list`                  | `ui/src/framed-list.tsx`              | Deprecated; use `List presentation="grouped"`.        |
 | `@kerfjs/ui/split-button`                 | `ui/src/split-button.tsx`             | Renders or composes Split Button UI.                  |
 | `@kerfjs/ui/edge-activity-indicator`      | `ui/src/edge-activity-indicator.tsx`  | Renders or composes Edge Activity Indicator UI.       |
 | `@kerfjs/ui/combobox`                     | `ui/src/combobox.tsx`                 | Renders or composes Combobox UI.                      |

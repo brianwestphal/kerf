@@ -435,7 +435,8 @@ describe('Switch', () => {
     expect(render(Switch(props)).hasAttribute('data-label-placement')).toBe(
       false,
     );
-    for (const labelPlacement of ['end', 'start'] as const) {
+    // KF-CQYM8J: hidden keeps the label as the switch's accessible name.
+    for (const labelPlacement of ['end', 'start', 'hidden'] as const) {
       const root = render(Switch({ ...props, labelPlacement }));
       expect(root.dataset.labelPlacement).toBe(labelPlacement);
       expect(root.querySelector('input')!.closest('label')!.textContent).toBe(

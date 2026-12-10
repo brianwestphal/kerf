@@ -1424,6 +1424,32 @@ describe('production UI primitives', () => {
     expect(() => List({ selectionMode: 'single' } as ListProps)).toThrow(
       'Single-select List requires an ariaLabel',
     );
+    // KF-CQYM8J: a grouped List is an inset card; separators apply only to it.
+    expect(asHtml(List({ children: <span>Row</span> }))).not.toMatch(
+      /data-presentation|data-separators/,
+    );
+    expect(
+      asHtml(List({ presentation: 'grouped', children: <span>Row</span> })),
+    ).toContain('data-presentation="grouped" data-separators="auto"');
+    expect(
+      asHtml(
+        List({
+          presentation: 'grouped',
+          separators: 'inset',
+          children: <span>Row</span>,
+        }),
+      ),
+    ).toContain('data-separators="inset"');
+    expect(
+      asHtml(List({ separators: 'none', children: <span>Row</span> })),
+    ).not.toContain('data-separators');
+    expect(() =>
+      List({
+        presentation: 'grouped',
+        frame: true,
+        children: <span>Row</span>,
+      }),
+    ).toThrow('A grouped List is already framed');
     const landmark = asHtml(
       List({
         landmark: 'region',

@@ -3573,7 +3573,7 @@
       "source": "kerf",
       "description": "An inset-grouped list: one rounded, bordered frame with dividers between rows of arbitrary content.",
       "uses": [],
-      "purpose": "Group settings-style rows of arbitrary content (copy, keycaps, controls) in one framed surface with between-row dividers and an optional highlighted row, without app list CSS.",
+      "purpose": "Deprecated: use List with presentation=\"grouped\" and ListItem or ListActionRow rows. Groups settings-style rows of arbitrary content (copy, keycaps, controls) in one framed surface with between-row dividers and an optional highlighted row, without app list CSS.",
       "publicExports": [
         "FramedList",
         "FramedListRow"
@@ -3584,7 +3584,8 @@
       "avoidWhen": [
         "Do not use for read-only label/value facts; use ValueTable.",
         "Do not use for selectable navigation rows; use List with ListItem.",
-        "Do not pad or border its rows from application CSS; FramedListRow owns the inset and divider."
+        "Do not pad or border its rows from application CSS; FramedListRow owns the inset and divider.",
+        "Do not use in new code; it is deprecated. Use List with presentation=\"grouped\"."
       ],
       "alternatives": [
         {
@@ -4979,7 +4980,8 @@
         "Use scrollClearance on the scrollable List that reaches an edge overlaid by chrome (a DialogSurface floating footer) so rows scroll visibly beneath it while the first and last rows still rest clear of it.",
         "Render a bounded, framed result picker of ListItem rows (search results, duplicate candidates) with scrollable, frame, and typed maxHeight/minHeight instead of an app-owned bordered scroller.",
         "Call wireListFocusScroll(root) once when keyboard users move focus through a scrollable List's rows, so Firefox and Safari bring a partly hidden focused row and its ring fully into view as Chromium does.",
-        "Cap and center a page-level content column (a settings page or setup form) with contentWidth and, for long prose, inset=\"document\", instead of an application max-width wrapper."
+        "Cap and center a page-level content column (a settings page or setup form) with contentWidth and, for long prose, inset=\"document\", instead of an application max-width wrapper.",
+        "Group settings-style rows (a collection, a choice, or settings with trailing controls) in one rounded inset card with presentation=\"grouped\": ListItem and ListActionRow rows keep their selection, reorder, and focus, and the card draws between-row separators (separators auto/inset/full/none)."
       ],
       "avoidWhen": [
         "Do not use List as semantic list markup; use ul/ol when list semantics are required and apply layout deliberately.",
@@ -5018,7 +5020,8 @@
         "single-select listbox for SummaryRow or ContentItem options",
         "landmark=\"region\": a named role=region (a reader, a result picker, a board column)",
         "multi-select grid for rich ContentItem rows",
-        "contentWidth (compact 440px, medium 640px, wide 864px) and contentAlign for a readable, centered page column"
+        "contentWidth (compact 440px, medium 640px, wide 864px) and contentAlign for a readable, centered page column",
+        "presentation=\"grouped\": an inset-grouped card of ListItem/ListActionRow rows with separators auto (inset past a leading icon), inset, full, or none; not combined with frame"
       ],
       "accessibility": [
         "List adds layout only and no list role by default; selectionMode=\"single\" makes it a role=listbox and selectionMode=\"multiple\" an aria-multiselectable grid, each with a required ariaLabel. In a listbox the options own aria-selected; wireSummaryRows (SummaryRow options) or wireContentItems (ContentItem options) makes the listbox one roving Tab stop with Up/Down/Home/End movement and Enter/Space selection, while the app owns the selection. landmark=\"region\" with a required ariaLabel makes it a named role=region instead; a landmark List takes no selectionMode.",

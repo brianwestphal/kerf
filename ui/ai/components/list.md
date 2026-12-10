@@ -23,6 +23,7 @@ Standardize vertical component layout, optional physical-side text/control inset
 - Render a bounded, framed result picker of ListItem rows (search results, duplicate candidates) with scrollable, frame, and typed maxHeight/minHeight instead of an app-owned bordered scroller.
 - Call wireListFocusScroll(root) once when keyboard users move focus through a scrollable List's rows, so Firefox and Safari bring a partly hidden focused row and its ring fully into view as Chromium does.
 - Cap and center a page-level content column (a settings page or setup form) with contentWidth and, for long prose, inset="document", instead of an application max-width wrapper.
+- Group settings-style rows (a collection, a choice, or settings with trailing controls) in one rounded inset card with presentation="grouped": ListItem and ListActionRow rows keep their selection, reorder, and focus, and the card draws between-row separators (separators auto/inset/full/none).
 
 **Not when:**
 
@@ -68,6 +69,7 @@ Exact prop names and types: [`@kerfjs/ui/list`](../public-api-signatures-v1.md#k
 - landmark="region": a named role=region (a reader, a result picker, a board column)
 - multi-select grid for rich ContentItem rows
 - contentWidth (compact 440px, medium 640px, wide 864px) and contentAlign for a readable, centered page column
+- presentation="grouped": an inset-grouped card of ListItem/ListActionRow rows with separators auto (inset past a leading icon), inset, full, or none; not combined with frame
 
 **CSS-value props** (typed builders from `@kerfjs/ui/css-values`; raw CSS strings are rejected):
 

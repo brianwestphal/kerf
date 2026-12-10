@@ -252,6 +252,9 @@ import {
   floatingToolbarOpen,
   grammarSearchModel,
   gridTileSelections,
+  groupedDensityChoice,
+  groupedSources,
+  groupedSourceSelection,
   iconTileCurrent,
   inspectorSection,
   itemTypes,
@@ -272,6 +275,7 @@ import {
   reorderRules,
   reorderSelection,
   reportTabActive,
+  resetGroupedListDemo,
   searchFieldHelpOpen,
   searchFieldQuery,
   searchFieldTokens,
@@ -763,6 +767,7 @@ if (findCatalogEntry(initialDemo)?.source === 'webawesome')
 // a click (or Enter/Space) selects one card, Cmd/Ctrl toggles one, and Shift
 // extends a range from the anchor kept per selection group.
 const selectionAnchors = new WeakMap<Element, string>();
+let groupedSourceAnchor: string | undefined;
 function selectCard(
   event: Event,
   card: HTMLElement,
@@ -1431,6 +1436,29 @@ const stopActions = delegateActions(app, 'click', {
   'log-add': () => {
     actionLog.value = 'Add action requested';
   },
+  'select-grouped-source': (event, element) => {
+    const target = (element as HTMLElement).dataset.itemId!;
+    const result = applySelection({
+      items: groupedSources.value.map((source) => source.id),
+      selected: groupedSourceSelection.value,
+      anchor: groupedSourceAnchor,
+      target,
+      gesture: selectionGesture(event as MouseEvent),
+    });
+    groupedSourceAnchor = result.anchor;
+    groupedSourceSelection.value = result.selected;
+    actionLog.value = `Selected ${result.selected.length} sources`;
+  },
+  'select-grouped-density': (_event, element) => {
+    groupedDensityChoice.value = (element as HTMLElement).dataset.itemId!;
+    actionLog.value = `Density: ${groupedDensityChoice.value}`;
+  },
+  'log-grouped-reset': () => {
+    actionLog.value = 'Reset shortcuts requested';
+  },
+  'log-grouped-shortcuts-menu': () => {
+    actionLog.value = 'Shortcut actions requested';
+  },
   'log-default-provider': () => {
     actionLog.value = 'Local Model selected';
   },
@@ -2026,6 +2054,11 @@ const routeWires: Partial<Record<string, RouteWire>> = {
     reset: resetColumnExplorerDemo,
     target: 'canvas',
     wire: (canvas) => wireColumnExplorerDemo(canvas),
+  },
+  list: {
+    reset: resetGroupedListDemo,
+    target: 'canvas',
+    wire: () => () => {},
   },
   'tree-list': {
     reset: resetTreeListDemo,
@@ -2829,9 +2862,11 @@ const stopListReorder = wireListReorder(app, {
           ? reorderFiles
           : listId === 'demo-reorder-rules'
             ? reorderRules
-            : listId === 'demo-reorder-milestones'
-              ? reorderMilestones
-              : undefined;
+            : listId === 'demo-grouped-sources'
+              ? groupedSources
+              : listId === 'demo-reorder-milestones'
+                ? reorderMilestones
+                : undefined;
     if (!rows) return;
     rows.value = reorderListItems(
       rows.value,

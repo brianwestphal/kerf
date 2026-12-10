@@ -8,7 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`@kerfjs/ui`: `List presentation="grouped"` draws an inset-grouped card of list rows (KF-CQYM8J).** `ListItem` and `ListActionRow` rows keep their selection, multi-select, reorder, and focus inside one rounded card, with separators between them: `separators="auto"` (the default) insets them past a leading icon, and `inset`, `full`, and `none` choose explicitly. Selected rows drop the separators beside them, and forced colors outline the selected row. A grouped List cannot also take `frame`. `Switch` gains `labelPlacement="hidden"`, which keeps its label as the accessible name for a row that already shows it.
+
 - **`@kerfjs/ui`: a bottom-sheet `DialogSurface` docks a companion card above the sheet (KF-CZDFYS).** `companion` renders a separate card, such as a pending permission request above a conversation, at the sheet's width and 8px above it, inside the dialog's modal scope. While it is present the sheet gives up the card's measured height, so neither covers the other, and the card slides with the sheet. Apps no longer position such a card with their own CSS or override the sheet's height.
+
+### Deprecated
+
+- **`@kerfjs/ui`: `FramedList` and `FramedListRow` (KF-CQYM8J).** Use `List presentation="grouped"` with `ListItem` and `ListActionRow` rows. Keep `FramedListRow draggable` only for a draggable row of live controls until a static `ListItem` can be dragged.
 
 ### Fixed
 

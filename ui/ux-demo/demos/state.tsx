@@ -178,6 +178,26 @@ export const reorderRules = signal<DemoReorderRow[]>([
   { id: 'notify', label: 'Notify the owner' },
   { id: 'archive', label: 'Archive completed tasks' },
 ]);
+// KF-CQYM8J grouped List demos: an ordered, multi-selectable collection and
+// a single choice.
+export const groupedSources = signal<DemoReorderRow[]>([
+  { id: 'github', label: 'GitHub Issues' },
+  { id: 'linear', label: 'Linear' },
+  { id: 'local', label: 'Local Store' },
+  { id: 'email', label: 'Email Inbox' },
+]);
+export const groupedSourceSelection = signal<string[]>(['linear']);
+export const groupedDensityChoice = signal('comfortable');
+export function resetGroupedListDemo(): void {
+  groupedSources.value = [
+    { id: 'github', label: 'GitHub Issues' },
+    { id: 'linear', label: 'Linear' },
+    { id: 'local', label: 'Local Store' },
+    { id: 'email', label: 'Email Inbox' },
+  ];
+  groupedSourceSelection.value = ['linear'];
+  groupedDensityChoice.value = 'comfortable';
+}
 export const reorderMilestones = signal<DemoReorderRow[]>([
   { id: 'release', label: 'Release Candidate' },
   { id: 'review', label: 'Accessibility Review' },

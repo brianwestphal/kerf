@@ -37,6 +37,8 @@ const listProtectedAttributes = new Set([
   'data-scrollable',
   'data-scroll-clearance',
   'data-frame',
+  'data-presentation',
+  'data-separators',
   'data-surface',
   'data-inset',
   'data-content-width',
@@ -56,6 +58,8 @@ type ListRootAttributes = StructuralRootAttributes &
     'data-scrollable'?: never;
     'data-scroll-clearance'?: never;
     'data-frame'?: never;
+    'data-presentation'?: never;
+    'data-separators'?: never;
     'data-surface'?: never;
     'data-inset'?: never;
     'data-content-width'?: never;
@@ -143,6 +147,24 @@ interface ListBaseProps {
    * `maxHeight` it is a bounded result picker of `ListItem` rows.
    */
   frame?: boolean;
+  /**
+   * `grouped` draws the stack as one rounded card of edge-to-edge rows (the
+   * settings-list pattern, KF-CQYM8J): an 8px inline margin, a 1px neutral
+   * border, the rounded radius, and a lowered fill (`surface="base"` for the
+   * page surface). Rows touch; hover, selected, and pressed fill the whole
+   * row band and the card clips the first and last rows to its corners.
+   * The list draws the separators between rows (`separators`); a row's own
+   * `divider` does not apply. It replaces `gap`, `inset`, `textInsets`, and
+   * `controlInsets`, and cannot be combined with `frame`. Default `plain`.
+   */
+  presentation?: ListPresentation;
+  /**
+   * The separators a `grouped` list draws above each row after the first.
+   * `auto` (default) insets a row's separator to its label when the row has
+   * a leading icon or icon tile and runs it edge to edge otherwise; `inset`
+   * and `full` force one style; `none` draws none. Ignored when `plain`.
+   */
+  separators?: ListSeparators;
   /**
    * The List's maximum block size, a typed `CssLength` from
    * `@kerfjs/ui/css-values` (such as `rem(14)`). Pair it with `scrollable` so
@@ -344,6 +366,12 @@ function roleAttributesFor(
   }
 }
 
+/** `plain` stacks rows; `grouped` draws them as one card of edge-to-edge rows. */
+export type ListPresentation = 'plain' | 'grouped';
+
+/** Separator style between the rows of a `grouped` List. */
+export type ListSeparators = 'auto' | 'inset' | 'full' | 'none';
+
 /** A stretch-aligned vertical stack with optional gap, flex, fill, scroll, and dividers. */
 export function List({
   children,
@@ -359,6 +387,8 @@ export function List({
   scrollable = false,
   scrollClearance,
   frame = false,
+  presentation = 'plain',
+  separators = 'auto',
   maxHeight,
   minHeight,
   surface,
@@ -379,6 +409,12 @@ export function List({
   }
   if (selectionMode === 'single' && !ariaLabel) {
     throw new Error('Single-select List requires an ariaLabel');
+  }
+  const grouped = presentation === 'grouped';
+  if (grouped && frame) {
+    throw new Error(
+      'A grouped List is already framed; remove frame or use presentation plain',
+    );
   }
   if (landmark !== undefined) {
     if (selectionMode !== undefined) {
@@ -439,6 +475,8 @@ export function List({
       data-scrollable={String(scrollable)}
       data-scroll-clearance={scrollClearance}
       data-frame={frame ? 'true' : undefined}
+      data-presentation={grouped ? 'grouped' : undefined}
+      data-separators={grouped ? separators : undefined}
       data-surface={surface}
       data-inset={inset}
       data-content-width={contentWidth}

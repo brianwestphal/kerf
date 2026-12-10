@@ -397,7 +397,7 @@ export const generatedKerfCatalog = [
     "category": "Structure",
     "kind": "component",
     "source": "kerf",
-    "description": "Group settings-style rows of arbitrary content (copy, keycaps, controls) in one framed surface with between-row dividers and an optional highlighted row, without app list CSS.",
+    "description": "Deprecated: use List with presentation=\"grouped\" and ListItem or ListActionRow rows. Groups settings-style rows of arbitrary content (copy, keycaps, controls) in one framed surface with between-row dividers and an optional highlighted row, without app list CSS.",
     "uses": [],
     "demoSource": "ui/ux-demo/demos/framed-list.tsx",
     "componentSource": "ui/src/components/collections/framed-list/framed-list.tsx",

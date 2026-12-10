@@ -10,6 +10,7 @@ import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { Pane } from '@kerfjs/ui/pane';
 import { Row } from '@kerfjs/ui/row';
 import { StateBanner } from '@kerfjs/ui/state-banner';
+import { Switch } from '@kerfjs/ui/switch';
 import { Text } from '@kerfjs/ui/text';
 import { TextField } from '@kerfjs/ui/text-field';
 import { Toolbar } from '@kerfjs/ui/toolbar';
@@ -21,10 +22,12 @@ import { ToolbarText } from '@kerfjs/ui/toolbar-text';
 import { each } from 'kerfjs';
 import {
   CircleQuestionMark,
+  Database,
   Ellipsis,
   FileText,
   Folder,
   Inbox,
+  Mail,
   Plus,
   Settings,
   Wrench,
@@ -33,7 +36,12 @@ import {
 import { ViewTransitionListRow } from '../view-transition-list-row.js';
 import { DemoContentItem } from './demo-content-item.js';
 import { DemoFrameShell } from './demo-frame-shell.js';
-import { menuToolsOpen } from './state.js';
+import {
+  groupedDensityChoice,
+  groupedSources,
+  groupedSourceSelection,
+  menuToolsOpen,
+} from './state.js';
 import { viewTransitionListRows } from './view-transition-list-state.js';
 
 /** Duplicate candidates for the Result Picker example. */
@@ -63,6 +71,19 @@ const RESULT_PICKER_CANDIDATES = [
     title: 'Scrollable list compresses multiline rows',
     detail: 'Closed in August, list',
   },
+] as const;
+
+const groupedSourceIcons: Record<string, typeof Inbox> = {
+  github: FileText,
+  linear: Folder,
+  local: Database,
+  email: Mail,
+};
+
+const groupedDensities = [
+  { id: 'comfortable', label: 'Comfortable' },
+  { id: 'compact', label: 'Compact' },
+  { id: 'spacious', label: 'Spacious' },
 ] as const;
 
 export function ListDemo() {
@@ -448,6 +469,87 @@ export function ListDemo() {
               <ViewTransitionListRow row={row} />
             ))}
           </List>
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Grouped Collection"
+        note="One card of edge-to-edge rows. Rows with icons get separators inset to their labels. Click to select, Cmd or Ctrl to toggle, Shift to extend; drag a row, or focus it and press Alt+Shift+Up or Down, to reorder."
+        viewport={{ width: 'medium' }}
+        rootAttributes={{ 'data-demo-grouped-collection': '' }}
+      >
+        <List
+          presentation="grouped"
+          rootAttributes={{ 'data-list-id': 'demo-grouped-sources' }}
+        >
+          {each(groupedSources.value, (source) => (
+            <ListItem
+              action="select-grouped-source"
+              itemId={source.id}
+              label={source.label}
+              icon={
+                <LucideIcon
+                  icon={groupedSourceIcons[source.id]!}
+                  name={source.id}
+                />
+              }
+              pressed={groupedSourceSelection.value.includes(source.id)}
+              draggable
+              rootAttributes={{ 'data-key': source.id }}
+            />
+          ))}
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Grouped Choice"
+        note="Rows without icons get edge-to-edge separators; the selected band hides the separators beside it."
+        viewport={{ width: 'medium' }}
+        rootAttributes={{ 'data-demo-grouped-choice': '' }}
+      >
+        <List presentation="grouped">
+          {groupedDensities.map((density) => (
+            <ListItem
+              action="select-grouped-density"
+              itemId={density.id}
+              label={density.label}
+              pressed={groupedDensityChoice.value === density.id}
+            />
+          ))}
+        </List>
+      </CatalogExample>
+      <CatalogExample
+        label="Grouped Settings"
+        note="Static rows hold trailing controls. With inset separators, every separator starts on the row content."
+        viewport={{ width: 'medium' }}
+        rootAttributes={{ 'data-demo-grouped-settings': '' }}
+      >
+        <List presentation="grouped" separators="inset">
+          <ListItem
+            label="Desktop Notifications"
+            description="Show a notification when a ticket changes."
+            trailing={
+              <Switch
+                label="Desktop Notifications"
+                labelPlacement="hidden"
+                checked
+              />
+            }
+          />
+          <ListItem
+            label="Search"
+            description="Focus the search field."
+            trailing={
+              <Text variant="span" font="monospace" wrap="nowrap">
+                /
+              </Text>
+            }
+          />
+          <ListActionRow
+            action="log-grouped-reset"
+            label="Reset Shortcuts"
+            trailingAction="log-grouped-shortcuts-menu"
+            trailingActionLabel="Shortcut Actions"
+            trailingActionIcon={<LucideIcon icon={Ellipsis} name="ellipsis" />}
+          />
         </List>
       </CatalogExample>
     </CatalogExampleStack>

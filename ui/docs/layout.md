@@ -1076,8 +1076,9 @@ honors the List's scroll padding in every engine. It leaves pointer focus
 alone, so a click never scrolls its row from under the pointer, and it is a
 no-op where Chromium has already scrolled. `maxHeight` and `minHeight` take typed
 `CssLength`s from `@kerfjs/ui/css-values` and bound the List directly, with no
-flex-column ancestor; pair `maxHeight` with `scrollable`. A frame of settings
-rows with dividers between them is a `FramedList`, not a framed List.
+flex-column ancestor; pair `maxHeight` with `scrollable`. A card of settings
+rows with separators between them is a `List presentation="grouped"`
+([grouped-list.md](./grouped-list.md)), not a framed List.
 
 For long reading content, such as a reader view, pass `inset="document"`: 24px
 block and 32px inline on all four sides, narrowing to 16px inline below 576px.

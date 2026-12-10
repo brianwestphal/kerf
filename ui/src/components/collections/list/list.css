@@ -279,6 +279,32 @@
   --_kui-list-divider-left: var(--kui-list-divider-color);
 }
 
+/* KF-CQYM8J `presentation="grouped"`: one rounded card of edge-to-edge
+   rows (the settings-list pattern). The card owns the 8px inline margin, the
+   1px border, the rounded radius, and a lowered fill (`surface` below
+   replaces the fill); rows touch, so the stack drops its gap and insets.
+   The card clips its first and last rows to its corners: `overflow: clip`
+   when it does not scroll, its own scroll box when it does. Rows draw their
+   bands and the separators in their own stylesheets, keyed on
+   `data-presentation` and `data-separators`. */
+.kui-list[data-presentation="grouped"] {
+  --_kui-list-inset-top: 0px;
+  --_kui-list-inset-right: 0px;
+  --_kui-list-inset-bottom: 0px;
+  --_kui-list-inset-left: 0px;
+  --kui-color-surface-current-tint: var(--kui-color-surface-lowered);
+  margin-inline: var(--kui-layout-inline-margin, remify(8px));
+  border: 1px solid var(--kui-list-divider-color);
+  border-radius: var(--kui-layout-rounded-radius, calc(1px + remify(11px)));
+  background: var(--kui-color-surface-lowered);
+  column-gap: 0;
+  row-gap: 0;
+}
+
+.kui-list[data-presentation="grouped"]:not([data-scrollable="true"]) {
+  overflow: clip;
+}
+
 /* `surface`: a solid background behind the stack and its insets. */
 .kui-list[data-surface="base"] {
   --kui-color-surface-current: var(--kui-color-surface);

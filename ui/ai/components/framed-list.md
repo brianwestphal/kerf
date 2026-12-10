@@ -8,7 +8,7 @@ An inset-grouped list: one rounded, bordered frame with dividers between rows of
 
 ## When to use
 
-Group settings-style rows of arbitrary content (copy, keycaps, controls) in one framed surface with between-row dividers and an optional highlighted row, without app list CSS.
+Deprecated: use List with presentation="grouped" and ListItem or ListActionRow rows. Groups settings-style rows of arbitrary content (copy, keycaps, controls) in one framed surface with between-row dividers and an optional highlighted row, without app list CSS.
 
 - Settings rows, account or source cards, or shortcut lists group several rows of arbitrary content in one framed surface.
 
@@ -17,6 +17,7 @@ Group settings-style rows of arbitrary content (copy, keycaps, controls) in one 
 - Do not use for read-only label/value facts; use ValueTable.
 - Do not use for selectable navigation rows; use List with ListItem.
 - Do not pad or border its rows from application CSS; FramedListRow owns the inset and divider.
+- Do not use in new code; it is deprecated. Use List with presentation="grouped".
 
 **Alternatives:**
 

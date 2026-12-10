@@ -903,6 +903,8 @@ type ListRootAttributes = StructuralRootAttributes & Readonly<{
     'data-scrollable'?: never;
     'data-scroll-clearance'?: never;
     'data-frame'?: never;
+    'data-presentation'?: never;
+    'data-separators'?: never;
     'data-surface'?: never;
     'data-inset'?: never;
     'data-content-width'?: never;
@@ -984,6 +986,24 @@ interface ListBaseProps {
      * `maxHeight` it is a bounded result picker of `ListItem` rows.
      */
     frame?: boolean;
+    /**
+     * `grouped` draws the stack as one rounded card of edge-to-edge rows (the
+     * settings-list pattern, KF-CQYM8J): an 8px inline margin, a 1px neutral
+     * border, the rounded radius, and a lowered fill (`surface="base"` for the
+     * page surface). Rows touch; hover, selected, and pressed fill the whole
+     * row band and the card clips the first and last rows to its corners.
+     * The list draws the separators between rows (`separators`); a row's own
+     * `divider` does not apply. It replaces `gap`, `inset`, `textInsets`, and
+     * `controlInsets`, and cannot be combined with `frame`. Default `plain`.
+     */
+    presentation?: ListPresentation;
+    /**
+     * The separators a `grouped` list draws above each row after the first.
+     * `auto` (default) insets a row's separator to its label when the row has
+     * a leading icon or icon tile and runs it edge to edge otherwise; `inset`
+     * and `full` force one style; `none` draws none. Ignored when `plain`.
+     */
+    separators?: ListSeparators;
     /**
      * The List's maximum block size, a typed `CssLength` from
      * `@kerfjs/ui/css-values` (such as `rem(14)`). Pair it with `scrollable` so
@@ -1147,10 +1167,14 @@ type ListProps = ListBaseProps & ({
  * styling it. An omitted or `undefined` field keeps the composite's default.
  */
 type ListConfig = Pick<ListProps, 'gap' | 'hAlign' | 'vAlign' | 'dividerSides' | 'textInsets' | 'controlInsets'>;
+/** `plain` stacks rows; `grouped` draws them as one card of edge-to-edge rows. */
+type ListPresentation = 'plain' | 'grouped';
+/** Separator style between the rows of a `grouped` List. */
+type ListSeparators = 'auto' | 'inset' | 'full' | 'none';
 /** A stretch-aligned vertical stack with optional gap, flex, fill, scroll, and dividers. */
-declare function List({ children, selectionMode, landmark, ariaLabel, labelledBy, gap, flex, fill, hAlign, vAlign, scrollable, scrollClearance, frame, maxHeight, minHeight, surface, inset, contentWidth, contentAlign, dividerSides, textInsets, controlInsets, className, id, hidden, rootAttributes, slot, }: ListProps): kerfjs.SafeHtml;
+declare function List({ children, selectionMode, landmark, ariaLabel, labelledBy, gap, flex, fill, hAlign, vAlign, scrollable, scrollClearance, frame, presentation, separators, maxHeight, minHeight, surface, inset, contentWidth, contentAlign, dividerSides, textInsets, controlInsets, className, id, hidden, rootAttributes, slot, }: ListProps): kerfjs.SafeHtml;
 
-export { CssFlex, CssFlexKeyword, CssLength, HorizontalAlignment, List, type ListConfig, type ListContentWidth, type ListInset, type ListLandmark, type ListProps, type ListSelectionMode, type ListSurface, ListVerticalAlignment, ScrollClearance, Sides, UiGap };
+export { CssFlex, CssFlexKeyword, CssLength, HorizontalAlignment, List, type ListConfig, type ListContentWidth, type ListInset, type ListLandmark, type ListPresentation, type ListProps, type ListSelectionMode, type ListSeparators, type ListSurface, ListVerticalAlignment, ScrollClearance, Sides, UiGap };
 ```
 
 ## `@kerfjs/ui/list-action-row`
@@ -6382,9 +6406,18 @@ interface FramedListRowProps {
  * An inset-grouped list (the settings-list pattern): one rounded, bordered
  * frame with 1px dividers between rows of arbitrary content. `ValueTable` is
  * the same frame for label/value facts; this one takes any row content.
+ *
+ * @deprecated KF-CQYM8J: use `List presentation="grouped"` with `ListItem`
+ * and `ListActionRow` rows. A static `ListItem` takes a `trailing` control
+ * (a `Switch` with `labelPlacement="hidden"` when the row shows its label).
  */
 declare function FramedList({ children, label, surface, id, className, rootAttributes, slot, }: FramedListProps): kerfjs.SafeHtml;
-/** One row of a `FramedList`; it owns the row inset and the divider above it. */
+/**
+ * One row of a `FramedList`; it owns the row inset and the divider above it.
+ *
+ * @deprecated KF-CQYM8J: use a `ListItem` or `ListActionRow` in a
+ * `List presentation="grouped"`.
+ */
 declare function FramedListRow({ children, highlighted, itemId, draggable, dragging, dropPosition, id, className, rootAttributes, }: FramedListRowProps): kerfjs.SafeHtml;
 
 export { FramedList, type FramedListProps, FramedListRow, type FramedListRowProps, type FramedListSurface };
@@ -8009,8 +8042,14 @@ interface SwitchProps {
     hint?: string;
     /** Quiet italic text below the hint, included in the switch's description. */
     hintDetail?: string;
-    /** Place text after the track (default), or at the row's start with a trailing track. */
-    labelPlacement?: 'end' | 'start';
+    /**
+     * Place text after the track (default), or at the row's start with a
+     * trailing track. `hidden` (KF-CQYM8J) keeps `label` as the switch's
+     * accessible name without showing it, for a switch whose row already shows
+     * that label, such as the trailing control of a static `ListItem` in a
+     * grouped `List`. It renders the bare track, so pair it with no `hint`.
+     */
+    labelPlacement?: 'end' | 'start' | 'hidden';
     size?: SwitchSize;
     disabled?: boolean;
     /** Delegated `data-action` on the input; listen for `change`. */

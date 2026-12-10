@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 490200,
-  "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 490186,
+  "totalJavaScriptGzip": 491200,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 491129,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8787,6 +8787,22 @@
         "measuredTotalJavaScriptGzip": 490186,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 490200
+      }
+    },
+    {
+      "at": "2026-12-10T05:13:59.872Z",
+      "reason": "KF-CQYM8J grouped List demos: collection, choice, and settings examples",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 490186,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 490200
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491129,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491200
       }
     }
   ]
