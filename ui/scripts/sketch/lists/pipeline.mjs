@@ -60,8 +60,8 @@ async function generate() {
   const fixtures = JSON.parse(await readFile(paths.fixturesPath, 'utf8'));
   assert.equal(
     fixtures.length,
-    46,
-    'Capture all 23 list/data variants in two themes',
+    48,
+    'Capture all 24 list/data variants in two themes',
   );
   const enriched = fixtures.map((fixture) => ({
     ...fixture,
@@ -111,9 +111,9 @@ async function generate() {
   );
   assert.deepEqual(await processIds(), before, 'Sketch process list changed');
   const report = status.result;
-  assert.equal(report.length, 46);
+  assert.equal(report.length, 48);
   const symbols = Object.fromEntries(report.map((entry) => [entry.id, entry]));
-  assert.equal(Object.keys(symbols).length, 46);
+  assert.equal(Object.keys(symbols).length, 48);
   for (const [id, old] of Object.entries(previous)) {
     assert.ok(
       symbols[id],
@@ -224,7 +224,7 @@ async function verify() {
     [...status.librariesBefore].sort(),
   );
   assert.deepEqual(await processIds(), before, 'Sketch process list changed');
-  assert.equal(status.result.symbols, 46);
+  assert.equal(status.result.symbols, 48);
   assert.equal(status.result.instances.length, 12);
   assert.equal(status.result.reopened.length, 12);
   await writeFile(

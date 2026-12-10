@@ -3750,6 +3750,46 @@
         }
       ]
     },
+    "lists/list-grouped-control-light": {
+      "family": "lists",
+      "name": "Grouped · Control/Light",
+      "symbolId": "575B2821-0F52-4192-AB2B-76C5AF3A2C94",
+      "layerId": "7C0247BD-8B4F-49E8-B5D3-9875D5A25E23",
+      "text": [
+        {
+          "id": "D278BEF7-5BF0-4EA8-A658-A219ECE0D65B",
+          "value": "Inbox"
+        },
+        {
+          "id": "CA398129-835D-48DA-BF6A-3EC029FACF14",
+          "value": "Projects"
+        },
+        {
+          "id": "06403C37-850C-48AD-8C0D-5035FB76A07A",
+          "value": "Archive"
+        }
+      ]
+    },
+    "lists/list-grouped-control-dark": {
+      "family": "lists",
+      "name": "Grouped · Control/Dark",
+      "symbolId": "14DFA2C0-9BE5-4256-84E2-3A29D435C60C",
+      "layerId": "100C12D3-B709-4564-B565-7DA2C968A213",
+      "text": [
+        {
+          "id": "9162C3DC-AB10-4ACC-BD59-01E036E3CA84",
+          "value": "Inbox"
+        },
+        {
+          "id": "AA67CD52-FABF-48A1-903F-97001A65425B",
+          "value": "Projects"
+        },
+        {
+          "id": "2AA7BA22-F0CF-4EF8-A4BA-34C23FD80E3C",
+          "value": "Archive"
+        }
+      ]
+    },
     "toolbar/toolbar-control-group-icon-tile-neutral-control-light": {
       "family": "toolbar",
       "name": "Icon Tile Neutral · Control/Light",
@@ -6764,7 +6804,7 @@
       "name": "List",
       "page": "Lists and Data",
       "id": "019731C3-091D-43F1-BCA7-D0F1677EDEE3",
-      "states": ["Stack · Control", "Compact · Control"],
+      "states": ["Stack · Control", "Compact · Control", "Grouped · Control"],
       "variants": [
         {
           "name": "Stack · Control/Light",
@@ -6793,6 +6833,20 @@
           "theme": "Dark",
           "symbolId": "42F26302-C6DD-40B9-9B70-4DDED8CB32A8",
           "originalName": "List / Compact / Control / Dark"
+        },
+        {
+          "name": "Grouped · Control/Light",
+          "state": "Grouped · Control",
+          "theme": "Light",
+          "symbolId": "575B2821-0F52-4192-AB2B-76C5AF3A2C94",
+          "originalName": "List / Grouped / Control / Light"
+        },
+        {
+          "name": "Grouped · Control/Dark",
+          "state": "Grouped · Control",
+          "theme": "Dark",
+          "symbolId": "14DFA2C0-9BE5-4256-84E2-3A29D435C60C",
+          "originalName": "List / Grouped / Control / Dark"
         }
       ]
     },

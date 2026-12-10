@@ -35,11 +35,6 @@
       "name": "Kerf/Lists/dark/selected-icon",
       "color": "#355c6dff"
     },
-    "light.brand-icon": {
-      "id": "ED60B94F-D336-4C1A-898F-DA44C89A3044",
-      "name": "Kerf/Lists/light/brand-icon",
-      "color": "#0c62f3ff"
-    },
     "light.neutral-border-normal": {
       "id": "0C40DC9B-33E8-4995-8F13-513CDAEAFC5C",
       "name": "Kerf/Lists/light/neutral-border-normal",
@@ -49,11 +44,16 @@
       "id": "E6608ADC-1AFD-4B34-B59E-69BED3D2B3A8",
       "name": "Kerf/Lists/dark/neutral-border-normal",
       "color": "#fdfdff32"
+    },
+    "light.brand-icon": {
+      "id": "ED60B94F-D336-4C1A-898F-DA44C89A3044",
+      "name": "Kerf/Lists/light/brand-icon",
+      "color": "#0c62f3ff"
     }
   },
   "bindings": {
-    "text": 110,
-    "fills": 5,
-    "borders": 48
+    "text": 116,
+    "fills": 6,
+    "borders": 52
   }
 }

@@ -27,7 +27,7 @@ export const defaultOutput = resolve(uiRoot, 'docs/design/sketch/lists');
 // Keys are authored per individual component. A showcase reorder must change
 // this table deliberately instead of silently moving a consumer's Symbol ID.
 export const targets = {
-  list: { stack: ['control'], compact: ['control'] },
+  list: { stack: ['control'], grouped: ['control'], compact: ['control'] },
   'list-item': {
     default: ['control'],
     selected: ['control'],
@@ -90,8 +90,8 @@ export function verifyTargets() {
       individuals += keys.length;
     }
   }
-  assert.equal(variants, 23);
-  assert.equal(individuals, 23);
+  assert.equal(variants, 24);
+  assert.equal(individuals, 24);
 }
 
 const title = (value) =>

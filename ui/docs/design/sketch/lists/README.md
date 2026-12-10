@@ -1,7 +1,7 @@
 # Lists and Data Sketch library
 
-[Kerf-Lists.sketch](Kerf-Lists.sketch) contains 46 editable light and dark
-Symbols for 23 production variants across List, ListItem, ListHeader,
+[Kerf-Lists.sketch](Kerf-Lists.sketch) contains 48 editable light and dark
+Symbols for 24 production variants across List, ListItem, ListHeader,
 ListActionRow, ValueTable, and TreeList. A whole List, ValueTable, or TreeList
 is a separate Symbol from its reusable rows. Every master uses native Text and vector paths, with
 no bitmap layers. Ten shared Color Variables bind text, fills, and borders.

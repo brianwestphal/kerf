@@ -5,8 +5,8 @@ Generated from `scripts/build-design-templates.mjs` by
 the template manifest or a family assignment. The offline
 `check:design-templates` gate compares this file with the current tree.
 
-The source inventory has **35 components**, **115 variants**,
-and **230 light/dark SVG captures**. Supported means that an editable
+The source inventory has **35 components**, **116 variants**,
+and **232 light/dark SVG captures**. Supported means that an editable
 native Symbol batch passed its own browser, override, resize, imported consumer,
 and save/reopen checks. Pending means the SVG exists but its reusable Sketch
 component boundary and semantic layout have not passed those checks. A source
@@ -14,7 +14,7 @@ variant may be a multi-control showcase; a family ticket must export its actual
 individual component states and retain the sheet only as a catalog page.
 
 Every supported Symbol ships in one Library, [Kerf-UI.sketch](unified/README.md),
-with 328 light/dark Symbols assembled from the family build inputs. The Button
+with 330 light/dark Symbols assembled from the family build inputs. The Button
 pilot covers seven source showcase variants with 40 appearance Symbols
 ([Button](button/README.md)). The Form controls batch covers 21 showcase
 variants with 68 individual Symbols ([Forms](forms/README.md)). The Advanced
@@ -38,7 +38,7 @@ supported Sketch version.
 | Form controls           |          6 |              21 | supported | KF-8VXPDP |
 | Advanced inputs         |          7 |              17 | supported | KF-6CC071 |
 | Toolbars and navigation |          7 |              25 | supported | KF-6Q8S95 |
-| Lists and data          |          6 |              23 | supported | KF-83M2MW |
+| Lists and data          |          6 |              24 | supported | KF-83M2MW |
 | Content and feedback    |          8 |              22 | supported | KF-P0X4R9 |
 
 ## Variant inventory
@@ -116,6 +116,7 @@ supported Sketch version.
 | chip                  | tags                 | Removable, Link, and Plain Tags                 | supported     | KF-6Q8S95 |
 | chip                  | action-filters       | Action Chips in a Compact Value Table           | supported     | KF-6Q8S95 |
 | list                  | stack                | Standard Gap and Four Dividers                  | supported     | KF-83M2MW |
+| list                  | grouped              | Grouped, Auto Separators                        | supported     | KF-83M2MW |
 | list                  | compact              | Compact, No Gap                                 | supported     | KF-83M2MW |
 | list-item             | default              | Icon and Label                                  | supported     | KF-83M2MW |
 | list-item             | selected             | Selected (aria-current)                         | supported     | KF-83M2MW |

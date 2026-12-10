@@ -1,10 +1,10 @@
 {
-  "symbols": 46,
-  "nativeText": 110,
-  "nativePaths": 830,
+  "symbols": 48,
+  "nativeText": 116,
+  "nativePaths": 902,
   "bitmaps": 0,
   "assets": 10,
-  "assetBindings": 163,
+  "assetBindings": 174,
   "instances": [
     {
       "id": "list-stack-control-light",

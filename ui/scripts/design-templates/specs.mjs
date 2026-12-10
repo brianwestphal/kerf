@@ -136,6 +136,34 @@ export const COMPONENTS = {
           }),
       },
       {
+        // KF-W316BN: the inset-grouped card (KF-CQYM8J).
+        id: 'grouped',
+        label: 'Grouped, Auto Separators',
+        height: 170,
+        render: () =>
+          List({
+            presentation: 'grouped',
+            children: [
+              ListItem({
+                action: 'open-inbox',
+                label: 'Inbox',
+                icon: glyph(Inbox, 'inbox'),
+                pressed: true,
+              }),
+              ListItem({
+                action: 'open-projects',
+                label: 'Projects',
+                icon: glyph(Folder, 'folder'),
+              }),
+              ListItem({
+                action: 'open-archive',
+                label: 'Archive',
+                icon: glyph(Folder, 'folder'),
+              }),
+            ],
+          }),
+      },
+      {
         id: 'compact',
         label: 'Compact, No Gap',
         height: 150,

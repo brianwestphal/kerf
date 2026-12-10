@@ -132,8 +132,8 @@ const rows = families.flatMap((family) =>
     })),
   ),
 );
-assert.equal(rows.length, 115, 'Reconcile catalog count and ticket batches');
-assert.equal(rows.filter((row) => row.status === 'supported').length, 115);
+assert.equal(rows.length, 116, 'Reconcile catalog count and ticket batches');
+assert.equal(rows.filter((row) => row.status === 'supported').length, 116);
 assert.equal(rows.filter((row) => row.status === 'pending').length, 0);
 assert.equal(
   new Set(rows.map((row) => `${row.component}/${row.variant}`)).size,

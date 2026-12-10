@@ -1,5 +1,5 @@
 {
-  "sketchPid": 43459,
+  "sketchPid": 66419,
   "symbols": [
     {
       "id": "list-stack-control-light",
@@ -28,9 +28,9 @@
       ],
       "paths": 29,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 60,
       "retreed": null,
-      "sourceHash": "ac9120a65c4afa3cb2df1ee6352e1414019a184fc9204b60ecc9dca8047bb250"
+      "sourceHash": "9b4c9b39e16ca073586ac9ed4551054cc37fc06399a40ccf167bdb17666881ab"
     },
     {
       "id": "list-stack-control-dark",
@@ -59,9 +59,63 @@
       ],
       "paths": 29,
       "bitmaps": 0,
+      "migratedLayers": 60,
+      "retreed": null,
+      "sourceHash": "53c89f12984604243f2c418fb378c1765cc60cd70046cf3ae2ea6f0afcaeaa98"
+    },
+    {
+      "id": "list-grouped-control-light",
+      "name": "List / Grouped / Control / Light",
+      "symbolId": "575B2821-0F52-4192-AB2B-76C5AF3A2C94",
+      "layerId": "7C0247BD-8B4F-49E8-B5D3-9875D5A25E23",
+      "width": 324,
+      "height": 134,
+      "text": [
+        {
+          "id": "D278BEF7-5BF0-4EA8-A658-A219ECE0D65B",
+          "value": "Inbox"
+        },
+        {
+          "id": "CA398129-835D-48DA-BF6A-3EC029FACF14",
+          "value": "Projects"
+        },
+        {
+          "id": "06403C37-850C-48AD-8C0D-5035FB76A07A",
+          "value": "Archive"
+        }
+      ],
+      "paths": 36,
+      "bitmaps": 0,
       "migratedLayers": 0,
       "retreed": null,
-      "sourceHash": "b0a4b04c9880d66764d12b346c90b8a10b9e4543b1489a6bbabce1c06e952e06"
+      "sourceHash": "7560d624e01b155d1cbb0739d61d11d3055366413bb376bca4e384aeb72ebc1d"
+    },
+    {
+      "id": "list-grouped-control-dark",
+      "name": "List / Grouped / Control / Dark",
+      "symbolId": "14DFA2C0-9BE5-4256-84E2-3A29D435C60C",
+      "layerId": "100C12D3-B709-4564-B565-7DA2C968A213",
+      "width": 324,
+      "height": 134,
+      "text": [
+        {
+          "id": "9162C3DC-AB10-4ACC-BD59-01E036E3CA84",
+          "value": "Inbox"
+        },
+        {
+          "id": "AA67CD52-FABF-48A1-903F-97001A65425B",
+          "value": "Projects"
+        },
+        {
+          "id": "2AA7BA22-F0CF-4EF8-A4BA-34C23FD80E3C",
+          "value": "Archive"
+        }
+      ],
+      "paths": 36,
+      "bitmaps": 0,
+      "migratedLayers": 0,
+      "retreed": null,
+      "sourceHash": "f37d1f39b686d993138af567e51cbb580acb8dc06a1850db17ad70b75c104db1"
     },
     {
       "id": "list-compact-control-light",
@@ -82,9 +136,9 @@
       ],
       "paths": 27,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 53,
       "retreed": null,
-      "sourceHash": "fab5d15b57acc79ab43676dc97b56099b1ad6000218312f6077009bb7bc1b2cd"
+      "sourceHash": "eb93a1482ad04d2b0f5b3ca6b7f5dcc1ca65271af5bf464bd0fba0b37de3ec24"
     },
     {
       "id": "list-compact-control-dark",
@@ -105,9 +159,9 @@
       ],
       "paths": 27,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 53,
       "retreed": null,
-      "sourceHash": "89570249f9ec9cbb7fea0afe22b0aa10647134e4b62202d8b4c584d28aeaa6bc"
+      "sourceHash": "448d7465d805fa96c73c91eb6f50ae9e17a8281cb1c0caf0ae184f390b40c9c0"
     },
     {
       "id": "list-item-default-control-light",
@@ -124,9 +178,9 @@
       ],
       "paths": 15,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 29,
       "retreed": null,
-      "sourceHash": "f2826d51cf35863e58281c785f328dc3c8f409c2d5eaf916c3c8899f8c83fb80"
+      "sourceHash": "2033744e9b156375307b8736b656d9513bae078384120c5526325874e95efb63"
     },
     {
       "id": "list-item-default-control-dark",
@@ -143,9 +197,9 @@
       ],
       "paths": 15,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 29,
       "retreed": null,
-      "sourceHash": "94ac57a6b51cb2db8b17d505bd5d7c4369647ac67623a6698cea0748ba97345f"
+      "sourceHash": "6a2016847a6b6dda9e1f9e192e92e5e6358ff806cb4b22e3e1f5974117a26dfe"
     },
     {
       "id": "list-item-selected-control-light",
@@ -162,9 +216,9 @@
       ],
       "paths": 13,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 28,
       "retreed": null,
-      "sourceHash": "1f2fe8d4ef1df521acbbc4a4d1cacc2e81e5dfcda9afea1b62050ff3afa5c58b"
+      "sourceHash": "5e382dcd07e2436cf97d8c3a4a6e72cd395d328822df979a43205785fa2164b6"
     },
     {
       "id": "list-item-selected-control-dark",
@@ -181,9 +235,9 @@
       ],
       "paths": 13,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 28,
       "retreed": null,
-      "sourceHash": "0da054483f73492352320144b981bc3f357e8e9c2b9b2d7e408ce56b3af1c40c"
+      "sourceHash": "940b36a2a9fa3841db1c4749aa718cfa8f6606d56a1d2eef100391ba3d226619"
     },
     {
       "id": "list-item-trailing-control-light",
@@ -204,9 +258,9 @@
       ],
       "paths": 12,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 27,
       "retreed": null,
-      "sourceHash": "3f1cc434fc78339b70e7a969de2065647cc96e7bbfe4dec5aae2b2c1dd265a2b"
+      "sourceHash": "f0541da336b279eb5cb419f6f3eba8f33bd0032169eb7418c39b7a130213e8f4"
     },
     {
       "id": "list-item-trailing-control-dark",
@@ -227,9 +281,9 @@
       ],
       "paths": 12,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 27,
       "retreed": null,
-      "sourceHash": "30e08fd88c634dfb540e87f74ccb0d3cd3428a964cf37c206a65961a1266bbae"
+      "sourceHash": "f74ddf0b45396820ecb84311c443aff60e4fcc8d388ab48696e013895d384618"
     },
     {
       "id": "list-item-multiline-control-light",
@@ -250,9 +304,9 @@
       ],
       "paths": 7,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 18,
       "retreed": null,
-      "sourceHash": "2cbc99e1a49a78276674faf28131bd8de78a9a6e52c7fbfe327d151d037e72e5"
+      "sourceHash": "7d4051e394108be35749c88897ac0d95ea7badd57733a7f3763d9ca5c9cc656b"
     },
     {
       "id": "list-item-multiline-control-dark",
@@ -273,9 +327,9 @@
       ],
       "paths": 7,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 18,
       "retreed": null,
-      "sourceHash": "82bfadd989ed5277a386a344df75dcc53900023b7549024fcdb93adcc011842b"
+      "sourceHash": "c4822be2938b125cf3d4e587a1b6e852669724ecd262d3a640123511edf4f7e4"
     },
     {
       "id": "list-item-icon-tile-control-light",
@@ -292,9 +346,9 @@
       ],
       "paths": 16,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 32,
       "retreed": null,
-      "sourceHash": "939fa182bbc6d0ac3026302a8c7485f941c50ee8bb80cb8a90620b64263cf1fd"
+      "sourceHash": "9dc7a2c2d5d18c0bbf3e13ba790adb04558cbca57df13d34c6b7e745d19e7a9c"
     },
     {
       "id": "list-item-icon-tile-control-dark",
@@ -311,9 +365,9 @@
       ],
       "paths": 16,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 32,
       "retreed": null,
-      "sourceHash": "dff66304924242f73a2a11610348a34ff5812a3edcd2a99a0280e2846a9b6f32"
+      "sourceHash": "fac08ef8203576f3e3e6f3d0777454870b94247bc4c96c0808eff670b1fad657"
     },
     {
       "id": "list-header-action-control-light",
@@ -330,9 +384,9 @@
       ],
       "paths": 8,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 16,
       "retreed": null,
-      "sourceHash": "48a356d076fee140eca78ee5e0e7cdca3e184daf25db1d97b459bf8b246107d8"
+      "sourceHash": "e5288966be286896cc2510533fee99414c910507afac0f4efc24cf15a889c0eb"
     },
     {
       "id": "list-header-action-control-dark",
@@ -349,9 +403,9 @@
       ],
       "paths": 8,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 16,
       "retreed": null,
-      "sourceHash": "caca7fd970989a75f5c22037814d38fdbdfbba3315a2278039c13c488c710b96"
+      "sourceHash": "a996e5d88cced9186b3f4fef7e44a4deb9074f950690c43cd3f94fed6d75fdc9"
     },
     {
       "id": "list-header-count-control-light",
@@ -372,9 +426,9 @@
       ],
       "paths": 5,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 11,
       "retreed": null,
-      "sourceHash": "c0ed8bc2b88d0febf8220f8cda79951331fac27c3cbf30bc9006f11d545efe03"
+      "sourceHash": "57e0e42aef649da219674505d39ea6e6eb5b4659099a35d94fe98593feeae79f"
     },
     {
       "id": "list-header-count-control-dark",
@@ -395,9 +449,9 @@
       ],
       "paths": 5,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 11,
       "retreed": null,
-      "sourceHash": "dc0c679755742cf142427539133bb1b5e5131ba0ace14c6c15384752094c284c"
+      "sourceHash": "e812724a78094cac7b2b4afcdca13ee72d2fb4cf15a8b4887d25e36e5c42c159"
     },
     {
       "id": "list-header-size-xs-control-light",
@@ -414,9 +468,9 @@
       ],
       "paths": 3,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 8,
       "retreed": null,
-      "sourceHash": "b8a3a4cfc186c039536b5a3f449c02bc4de4c714bcf3cc9b1e84bc669c3a02af"
+      "sourceHash": "b39b02895eeba79ade1c719f3a7dd7321f2d77c63f931b85cc73507f0b41bcce"
     },
     {
       "id": "list-header-size-xs-control-dark",
@@ -433,9 +487,9 @@
       ],
       "paths": 3,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 8,
       "retreed": null,
-      "sourceHash": "4b5cf32fa5a6ed800067f86ee6f8f9c5cf2f428fa193c783cedbaf66b520afbc"
+      "sourceHash": "f097a740b06edbd0e3d2de3f958a09ad1b0057a20254e6c0744b0e8081dd4620"
     },
     {
       "id": "list-header-size-m-control-light",
@@ -452,9 +506,9 @@
       ],
       "paths": 3,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 8,
       "retreed": null,
-      "sourceHash": "a5cdab8e3c255511c307d6e60ca2c907f0a1a39d3104e2aabeddd5d3a4b27a58"
+      "sourceHash": "1ee4d4a58928655759b58705d42cc09f3f36bdd717f00922fddd59d66adf8676"
     },
     {
       "id": "list-header-size-m-control-dark",
@@ -471,9 +525,9 @@
       ],
       "paths": 3,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 8,
       "retreed": null,
-      "sourceHash": "6e4f29f8dd11e5823a75615a209eeccb233e227ddab76a29f4f7047107f570ae"
+      "sourceHash": "f2b8ce6a5a4f53ee8c189bf63c989fe10d4ce2412ce7b8a2a26c64773ea487ce"
     },
     {
       "id": "list-header-size-l-control-light",
@@ -490,9 +544,9 @@
       ],
       "paths": 3,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 8,
       "retreed": null,
-      "sourceHash": "d6ac85fc816825ca019cc68683abe40b77e9d0c1f7a83d48da9588caebfb6eaa"
+      "sourceHash": "2e37ad6de3187aa0e2e2b1d828d052b3c600fc7e1a2163ce8ed3c38686d1acb2"
     },
     {
       "id": "list-header-size-l-control-dark",
@@ -509,9 +563,9 @@
       ],
       "paths": 3,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 8,
       "retreed": null,
-      "sourceHash": "8cb15b88b654b0a54e3d75ec7b91e9c95324670ce97ecda1f185c69a9dd50734"
+      "sourceHash": "a7af121f2c8b26a25b37f9e954edbd87e704dec5110b6ecde736921f94f2e90e"
     },
     {
       "id": "list-header-size-xl-control-light",
@@ -566,9 +620,9 @@
       ],
       "paths": 8,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 16,
       "retreed": null,
-      "sourceHash": "c8376c00846b0061df2c1506e4bb297dc239083ee779b73d6205c18f66cc3308"
+      "sourceHash": "45e2fa66bd1ac95da3e6aea36828b5e7e734fa01a9b7d9f80dfd601170e322bf"
     },
     {
       "id": "list-header-inline-action-control-dark",
@@ -585,9 +639,9 @@
       ],
       "paths": 8,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 16,
       "retreed": null,
-      "sourceHash": "421a792cb3658103de5cf7509e5ea9a7ee648f0e1a5d2316515dda021b84e427"
+      "sourceHash": "da9da3fc6a9fa55574561a62166a0016aba809eac6229aa60fcbe0b31c9af9b3"
     },
     {
       "id": "list-header-toggle-collapsed-control-light",
@@ -604,9 +658,9 @@
       ],
       "paths": 6,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 14,
       "retreed": null,
-      "sourceHash": "6d09f5f5d845a77dd2660079ad858eb33142318267bcc729680adf7a981416a4"
+      "sourceHash": "bd9317b250ad3fbfe232d852e8e869e62e24ed48af943c1c6b33b5f6d610f90b"
     },
     {
       "id": "list-header-toggle-collapsed-control-dark",
@@ -623,9 +677,9 @@
       ],
       "paths": 6,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 14,
       "retreed": null,
-      "sourceHash": "41665ba53922e89798ca5e41a5e3bbe53fc9abf106a804e93c77643abfc5e4db"
+      "sourceHash": "17432085dd6711b34a8184b563207d70d357470a291de07a2de7033f7263e737"
     },
     {
       "id": "list-header-toggle-expanded-control-light",
@@ -646,9 +700,9 @@
       ],
       "paths": 8,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 18,
       "retreed": null,
-      "sourceHash": "51462489b3faff5117e58ad1dcfd80a33fc0cee97fa873d18262df35187f7b79"
+      "sourceHash": "5084b37081a045aff602eb811d4892d38877bc01ed135f478420472beb657bbd"
     },
     {
       "id": "list-header-toggle-expanded-control-dark",
@@ -669,9 +723,9 @@
       ],
       "paths": 8,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 18,
       "retreed": null,
-      "sourceHash": "24a139084a34deab70d4eeb7a2d4025d503624849e47cf9da18b09aeb5834f6d"
+      "sourceHash": "6032313e7cf430c800fd6c25daa08d84d076ddce6583d673eb5869adf45fd723"
     },
     {
       "id": "list-action-row-default-control-light",
@@ -688,9 +742,9 @@
       ],
       "paths": 17,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 30,
       "retreed": null,
-      "sourceHash": "3da2c01a4f2d1560c8a745d1d606e661f99fedbe08e69c4222fb48327f0ac477"
+      "sourceHash": "5628cf91aa6ace6fb62c2236271609309ab417ff9d831e9d19ad056ad6130e63"
     },
     {
       "id": "list-action-row-default-control-dark",
@@ -707,9 +761,9 @@
       ],
       "paths": 17,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 30,
       "retreed": null,
-      "sourceHash": "8bfcb33f0e10c97307587bf3e6af7bcf03832c7fd18ae55b6ac54b045b5da32f"
+      "sourceHash": "5222def3dbad99c6edf7d35ff80d9866cbc89504adee9fd8813763ae6ef976c3"
     },
     {
       "id": "list-action-row-selected-control-light",
@@ -726,9 +780,9 @@
       ],
       "paths": 18,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 33,
       "retreed": null,
-      "sourceHash": "f8eba1c87904ac051abcab71ab4184c9f95c5023a860fec7a324d4cecf9d2082"
+      "sourceHash": "216418f77fca3afcdbeafd2dffccf147c3cda1fa35657e2620b3934eb2b45e19"
     },
     {
       "id": "list-action-row-selected-control-dark",
@@ -745,9 +799,9 @@
       ],
       "paths": 18,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 33,
       "retreed": null,
-      "sourceHash": "efb20de3b7c70436487e990139895308843071c6a2397929341a457a1532b3e3"
+      "sourceHash": "1d1a51af4166750be053b537ef6fa22a4ab7e83a624cdaea89b8607c7812d1db"
     },
     {
       "id": "list-action-row-trailing-menu-control-light",
@@ -764,9 +818,9 @@
       ],
       "paths": 15,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 28,
       "retreed": null,
-      "sourceHash": "ea78a4920211eea7bd62573779d0e3d7943ec6028ba7a9d0f72cd82da71208d9"
+      "sourceHash": "76b988a3171953219e7188c12e8a12d4865cc9f93457b2893a3762100e828319"
     },
     {
       "id": "list-action-row-trailing-menu-control-dark",
@@ -783,9 +837,9 @@
       ],
       "paths": 15,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 28,
       "retreed": null,
-      "sourceHash": "724c964b8e98a775be33b330ae28a7f8d5d337ac997ca5858d191447a4e515c2"
+      "sourceHash": "890eb4742d47b81c4de892bf4aaee05626e3837cb2214e6c8e8f5479315ba7ea"
     },
     {
       "id": "list-action-row-icon-tile-control-light",
@@ -802,9 +856,9 @@
       ],
       "paths": 18,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 33,
       "retreed": null,
-      "sourceHash": "5f0a02dd70362cd24640983d3636ca67538ce7e8377b0e20cf564ca9fbac2dd0"
+      "sourceHash": "f7dcffb1d0b14413b5a93cce411b9f192401aeed14f61f692585455378c32c4e"
     },
     {
       "id": "list-action-row-icon-tile-control-dark",
@@ -821,9 +875,9 @@
       ],
       "paths": 18,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 33,
       "retreed": null,
-      "sourceHash": "3f63ba4d2a2ed910c5f79baed67b0f74b9026a23b7f0358a4b2fcb8eb137831c"
+      "sourceHash": "c5f38cd4e4922819b3e7c5e06a16a98ddfb17635fc221955f131ab234ae1762f"
     },
     {
       "id": "value-table-details-control-light",
@@ -868,9 +922,9 @@
       ],
       "paths": 24,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 58,
       "retreed": null,
-      "sourceHash": "f4066594ae6fda2c7644676496a152baa9ab812dcc15f6dbcae2aba0e9e6f525"
+      "sourceHash": "eba157e57a55590c2ed84e748573dca8a833d5d61c0fb15517b90a6168f6c5bf"
     },
     {
       "id": "value-table-details-control-dark",
@@ -915,9 +969,9 @@
       ],
       "paths": 24,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 58,
       "retreed": null,
-      "sourceHash": "4981186024558d190ea8ee41b7a72a75ebac9b7ee757161cb9ce05a4e1faf962"
+      "sourceHash": "cd2b2d2a1bd8c96f61b47e7dd5fc18ab3e51b12a9ff1502418aaaa12932d4224"
     },
     {
       "id": "tree-list-files-control-light",
@@ -966,9 +1020,9 @@
       ],
       "paths": 100,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 208,
       "retreed": null,
-      "sourceHash": "5a65e5fc4e2a37b5c6025e115da673972d4e4c943242bd548982bebb5f32931c"
+      "sourceHash": "cda46a699863cea2c6ace986c65fe24d53462dae694738501768ed5b8329102b"
     },
     {
       "id": "tree-list-files-control-dark",
@@ -1017,9 +1071,9 @@
       ],
       "paths": 100,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 208,
       "retreed": null,
-      "sourceHash": "7e455a3ebdf58df69bdde3aa5f84e951227e6bfab3550a2deb8ab28b5954bebc"
+      "sourceHash": "63ebd420a86678b77ec9e2857377e7903d7df3203d51815d4c1e3cd0129b13ea"
     },
     {
       "id": "tree-list-outline-control-light",
@@ -1072,9 +1126,9 @@
       ],
       "paths": 57,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 132,
       "retreed": null,
-      "sourceHash": "a918833a99ed9fc3986f5290bc85bec8f2f6a758e05b88cb3a10380d00131016"
+      "sourceHash": "159e4e5fc1bafe7aac26f5adf088fbcf82f5d7a94286b06cff3a1065e08b2238"
     },
     {
       "id": "tree-list-outline-control-dark",
@@ -1127,9 +1181,9 @@
       ],
       "paths": 57,
       "bitmaps": 0,
-      "migratedLayers": 0,
+      "migratedLayers": 132,
       "retreed": null,
-      "sourceHash": "c209b1a9276239a7a77ae2dde8838d48c6d2807de02f96dc394675e513c54e32"
+      "sourceHash": "943cc9e9b6c877103d53ad3ae30da00ae7c2bd3d22ca684a5013f210d14e163a"
     }
   ]
 }
