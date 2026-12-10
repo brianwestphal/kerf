@@ -44,7 +44,11 @@ export interface PopupMenuItem {
   icon?: SafeHtml;
   /** A checkbox choice, including nested choices; omit for a plain command. */
   checked?: boolean;
-  /** Trailing safe content, such as secondary status. */
+  /**
+   * Trailing safe content, such as secondary status. A direct `<svg>` child
+   * (a `LucideIcon`) takes the row icon size; SVG nested inside other
+   * content keeps its own geometry.
+   */
   details?: SafeHtml;
   /** Destructive command styling. */
   tone?: 'default' | 'danger';

@@ -408,7 +408,9 @@
   color: var(--kui-color-text-quiet);
   font-size: var(--kui-font-s);
 }
-.kui-popup-menu__details svg {
+/* KF-PMN1CZ: only a direct icon takes the row icon size; an SVG inside
+   app content (a status badge with its own ring) keeps its geometry. */
+.kui-popup-menu__details > svg {
   display: block;
   width: var(--_kui-popup-row-icon-size);
   height: var(--_kui-popup-row-icon-size);
