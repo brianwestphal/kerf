@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 489300,
+  "totalJavaScriptGzip": 489900,
   "measuredLargestJavaScriptGzip": 164544,
-  "measuredTotalJavaScriptGzip": 489260,
+  "measuredTotalJavaScriptGzip": 489871,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8739,6 +8739,22 @@
         "measuredTotalJavaScriptGzip": 489260,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 489300
+      }
+    },
+    {
+      "at": "2026-12-10T00:55:47.835Z",
+      "reason": "DialogSurface bottom-sheet companion slot and its catalog example (KF-CZDFYS)",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 489260,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 489300
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164544,
+        "measuredTotalJavaScriptGzip": 489871,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 489900
       }
     }
   ]

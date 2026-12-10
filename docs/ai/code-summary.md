@@ -1474,6 +1474,12 @@ application handles `kui-request-close` and updates its state. See
 `ui/docs/surface-scaffold.md` "Controlled modal stacks",
 `ui/tests/unit/dialog-surface-controller.test.tsx`, and
 `ui/tests/browser/dialog-stack.spec.ts`.
+A bottom sheet's `companion` card (KF-CZDFYS) renders as
+`.kui-dialog-surface__companion`, the dialog's first child; the controller
+measures it into `--_kui-dialog-surface-companion-block-size`, which
+`surface-scaffold.css` subtracts from the sheet cap and adds to the slide
+travel. See `ui/docs/surface-scaffold.md` "A companion card above the
+sheet" and `ui/tests/browser/dialog-bottom-sheet-companion.spec.ts`.
 `ui/src/components/forms/select/select.tsx` renders disabled choices and opt-in multiple-select action
 buttons; the Select controller applies select-all or clear and publishes a
 `change` event for changed values. Select and PopupMenu (`popup-menu.tsx`)

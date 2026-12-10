@@ -304,12 +304,14 @@ import {
   toolbarStackSearchOpen,
 } from './demos/state.js';
 import {
+  answerCompanionPermission,
   CHAT_DIALOG_ID,
   discardDraftSheet,
   openUpNextSheet,
   popDialogStackDemo,
   pushDialogStackDemo,
   reorderDialogStackDemo,
+  requestCompanionPermission,
   resetSurfaceScaffoldDemo,
   restoreLibraryPopoverDemo,
   SEND_CHAT_DIALOG_MESSAGE_ACTION,
@@ -854,6 +856,16 @@ const stopActions = delegateActions(app, 'click', {
       actionLog.value =
         song === undefined ? 'Up Next closed' : `Playing ${song}`;
     });
+  },
+  'allow-companion-permission': () => {
+    actionLog.value = answerCompanionPermission(true);
+  },
+  'deny-companion-permission': () => {
+    actionLog.value = answerCompanionPermission(false);
+  },
+  'request-companion-permission': () => {
+    requestCompanionPermission();
+    actionLog.value = 'Permission requested';
   },
   'open-overlay-sheet': () => {
     void discardDraftSheet().then((discard) => {

@@ -492,7 +492,8 @@ h2.kui-dialog-surface__title {
       calc(
         100dvh -
           var(--kui-safe-area-block-start, env(safe-area-inset-top, 0px)) -
-          var(--_kui-dialog-surface-resolved-gutter)
+          var(--_kui-dialog-surface-resolved-gutter) -
+          var(--_kui-dialog-surface-companion-room, 0px)
       )
     )
   );
@@ -527,6 +528,55 @@ h2.kui-dialog-surface__title {
       ) +
       var(--_kui-dialog-surface-sheet-clearance)
   );
+}
+/* KF-CZDFYS: a companion card docks above the sheet, at its width and inside
+   the dialog's modal scope. The panel stops clipping so the card can sit
+   outside its box; the sheet's cap (and so its resize ceiling and `height`)
+   gives up the card's measured height plus the gap, and the card scrolls on
+   its own past half the space above the gutter. The first chrome element
+   keeps the panel's rounded top corners, which no longer clip it. */
+.kui-dialog-surface[data-presentation="bottom-sheet"][data-companion] {
+  --_kui-dialog-surface-companion-gap: var(--kui-layout-item-gap, remify(8px));
+  --_kui-dialog-surface-companion-room: calc(
+    var(--_kui-dialog-surface-companion-block-size, 0px) +
+      var(--_kui-dialog-surface-companion-gap)
+  );
+  overflow: visible;
+}
+.kui-dialog-surface__companion {
+  position: absolute;
+  box-sizing: border-box;
+  max-height: max(
+    0px,
+    calc(
+      (
+          100dvh -
+            var(--kui-safe-area-block-start, env(safe-area-inset-top, 0px)) -
+            var(--_kui-dialog-surface-resolved-gutter) -
+            var(--_kui-dialog-surface-companion-gap)
+        ) /
+        2
+    )
+  );
+  /* Like a `bodyInset="none"` body: its content (a List) owns the insets. */
+  padding: 0;
+  overflow: auto;
+  border-radius: var(--_kui-dialog-surface-radius);
+  inset-block-end: calc(100% + var(--_kui-dialog-surface-companion-gap));
+  inset-inline: 0;
+  background-color: var(--kui-color-surface-raised);
+  box-shadow: var(--kui-shadow-l);
+  overscroll-behavior: contain;
+}
+.kui-dialog-surface__companion + .kui-dialog-surface__header,
+.kui-dialog-surface__companion + .kui-dialog-surface__body {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+@media (forced-colors: active) {
+  .kui-dialog-surface__companion {
+    border: 1px solid CanvasText;
+  }
 }
 /* A resizable sheet keeps a band at its top edge for its grabber: a
    `role="separator"` that resizes the visible height between `minHeight`
@@ -610,7 +660,8 @@ h2.kui-dialog-surface__title {
 }
 @keyframes kui-dialog-surface-sheet-slide {
   from {
-    translate: 0 100%;
+    /* A docked companion card travels with the sheet, fully off screen. */
+    translate: 0 calc(100% + var(--_kui-dialog-surface-companion-room, 0px));
   }
   to {
     translate: 0 0;

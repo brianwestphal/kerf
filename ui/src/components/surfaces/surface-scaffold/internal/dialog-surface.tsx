@@ -95,6 +95,7 @@ const DIALOG_SURFACE_PROTECTED = new Set([
   'data-stack-active',
   'data-stack-position',
   'data-stack-count',
+  'data-companion',
 ]);
 
 /**
@@ -151,6 +152,21 @@ export interface DialogSurfaceOptions {
   headerActions?: KerfUiContent;
   /** The footer, below the body (or floating over it); usually its buttons. */
   footer?: KerfUiContent;
+  /**
+   * A bottom sheet's companion card: a separate surface docked above the
+   * sheet at the sheet's width, such as a pending permission request beside a
+   * conversation sheet. It adds no inset of its own, like a
+   * `bodyInset="none"` body: compose a `List` (a title `Toolbar`,
+   * `ListInsetText`, an actions `Row`), which owns the insets. It stays
+   * inside the dialog's modal scope (focus,
+   * Escape, and the inert page), first in reading order, and scrolls on its
+   * own when its content exceeds half the space above the sheet's gutter.
+   * While it is present the sheet's cap, resize ceiling, and `height` give up
+   * its measured height plus an 8px gap, so neither covers the other; it
+   * enters and leaves with the sheet's motion. Ignored by other
+   * presentations.
+   */
+  companion?: KerfUiContent;
   /**
    * Render no header: no title and no close button. The content then owns its
    * heading and a way to close (an element with `data-dialog-close`).
@@ -265,6 +281,7 @@ export function DialogSurface({
   heading,
   headerActions,
   footer,
+  companion,
   withoutHeader = false,
   lightDismiss = false,
   closeLabel = 'Close',
@@ -328,6 +345,7 @@ export function DialogSurface({
   ]
     .filter(Boolean)
     .join(';');
+  const docked = presentation === 'bottom-sheet' && companion !== undefined;
   return (
     <dialog
       {...filterDataAttributes(rootAttributes, DIALOG_SURFACE_PROTECTED)}
@@ -373,9 +391,13 @@ export function DialogSurface({
       data-resizable={resizable ? '' : undefined}
       data-enter-motion={enterMotion === 'slide' ? undefined : enterMotion}
       data-exit-motion={exitMotion === 'slide' ? undefined : exitMotion}
+      data-companion={docked ? '' : undefined}
       style={style || undefined}
       slot={slot}
     >
+      {docked ? (
+        <div class="kui-dialog-surface__companion">{companion}</div>
+      ) : null}
       {withoutHeader ? null : (
         <header class="kui-dialog-surface__header">
           {heading === undefined ? (

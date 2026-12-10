@@ -28,6 +28,13 @@ export const FOOTER_BLOCK_SIZE_PROPERTY =
   '--_kui-dialog-surface-footer-block-size';
 
 /**
+ * The panel variable a bottom sheet's companion room reads (KF-CZDFYS): the
+ * docked companion card's block size, which the sheet's cap gives up.
+ */
+export const COMPANION_BLOCK_SIZE_PROPERTY =
+  '--_kui-dialog-surface-companion-block-size';
+
+/**
  * The panel variable a floating header's divider reads: set while content
  * is scrolled away beneath the header, unset (no divider) otherwise.
  */
@@ -154,32 +161,40 @@ function follow(dialog: HTMLDialogElement, state: OpenState): void {
     `${blockSizes.get(element) ?? element.offsetHeight}px`;
   let header: HTMLElement | null = null;
   let footer: HTMLElement | null = null;
+  let companion: HTMLElement | null = null;
   let handle: HTMLElement | null = null;
   let unwireHandle: (() => void) | undefined;
   const measure = () => {
     own(dialog, HEADER_BLOCK_SIZE_PROPERTY, header ? blockSize(header) : null);
     own(dialog, FOOTER_BLOCK_SIZE_PROPERTY, footer ? blockSize(footer) : null);
+    own(
+      dialog,
+      COMPANION_BLOCK_SIZE_PROPERTY,
+      companion ? blockSize(companion) : null,
+    );
   };
-  // The header, footer, and grabber the template renders; a re-render may
-  // replace them.
+  const child = (part: string) =>
+    dialog.querySelector<HTMLElement>(`:scope > .kui-dialog-surface__${part}`);
+  // The header, footer, companion, and grabber the template renders; a
+  // re-render may replace them.
   const track = () => {
-    const nextHeader = dialog.querySelector<HTMLElement>(
-      ':scope > .kui-dialog-surface__header',
-    );
-    const nextFooter = dialog.querySelector<HTMLElement>(
-      ':scope > .kui-dialog-surface__footer',
-    );
-    if (nextHeader !== header || nextFooter !== footer) {
+    const nextHeader = child('header');
+    const nextFooter = child('footer');
+    const nextCompanion = child('companion');
+    if (
+      nextHeader !== header ||
+      nextFooter !== footer ||
+      nextCompanion !== companion
+    ) {
       sizes.disconnect();
       header = nextHeader;
       footer = nextFooter;
-      for (const element of [header, footer])
+      companion = nextCompanion;
+      for (const element of [header, footer, companion])
         if (element) sizes.observe(element);
       measure();
     }
-    const nextHandle = dialog.querySelector<HTMLElement>(
-      ':scope > .kui-dialog-surface__sheet-handle',
-    );
+    const nextHandle = child('sheet-handle');
     if (nextHandle !== handle) {
       unwireHandle?.();
       unwireHandle = undefined;

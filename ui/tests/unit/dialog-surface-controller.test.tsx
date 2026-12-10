@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   closeDialog,
+  COMPANION_BLOCK_SIZE_PROPERTY,
   DIALOG_MOTION_ATTRIBUTE,
   FOOTER_BLOCK_SIZE_PROPERTY,
   HEADER_BLOCK_SIZE_PROPERTY,
@@ -616,6 +617,65 @@ describe('while open', () => {
     closeDialog(dialog);
     expect(dialog.style.getPropertyValue(HEADER_BLOCK_SIZE_PROPERTY)).toBe('');
     expect(resizeObservers[0]!.targets).toEqual([]);
+  });
+
+  it('docks a bottom sheet companion, measures it, and keeps it in the modal scope (KF-CZDFYS)', async () => {
+    const { dialog } = setup({
+      presentation: 'bottom-sheet',
+      lightDismiss: true,
+      companion: (
+        <button type="button" data-allow>
+          Allow
+        </button>
+      ),
+    });
+    const companion = dialog.querySelector<HTMLElement>(
+      ':scope > .kui-dialog-surface__companion',
+    )!;
+    // First in reading order, flagged on the panel.
+    expect(dialog.firstElementChild).toBe(companion);
+    expect(dialog.hasAttribute('data-companion')).toBe(true);
+    Object.defineProperty(companion, 'offsetHeight', {
+      configurable: true,
+      value: 120,
+    });
+    openDialog(dialog);
+    expect(dialog.style.getPropertyValue(COMPANION_BLOCK_SIZE_PROPERTY)).toBe(
+      '120px',
+    );
+    resizeObservers[0]!.callback([
+      { target: companion, borderBoxSize: [{ blockSize: 150 }] },
+    ]);
+    expect(dialog.style.getPropertyValue(COMPANION_BLOCK_SIZE_PROPERTY)).toBe(
+      '150px',
+    );
+    // A press inside the card is not a backdrop press.
+    const allow = companion.querySelector('button')!;
+    allow.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        clientX: 0,
+        clientY: 0,
+      }),
+    );
+    allow.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }),
+    );
+    expect(dialog.open).toBe(true);
+    // A re-render that drops the card drops its room.
+    companion.remove();
+    await flush();
+    expect(dialog.style.getPropertyValue(COMPANION_BLOCK_SIZE_PROPERTY)).toBe(
+      '',
+    );
+    closeDialog(dialog);
+    expect(resizeObservers[0]!.targets).toEqual([]);
+  });
+
+  it('renders no companion outside a bottom sheet (KF-CZDFYS)', () => {
+    const { dialog } = setup({ companion: <p>Card</p> });
+    expect(dialog.querySelector('.kui-dialog-surface__companion')).toBeNull();
+    expect(dialog.hasAttribute('data-companion')).toBe(false);
   });
 
   it('shows a floating header divider while content scrolls beneath it', () => {

@@ -257,6 +257,31 @@ const INITIAL_THREAD: readonly ChatMessage[] = [
 /** The resizable bottom sheet example's id. */
 export const SHEET_DIALOG_ID = 'catalog-sheet-dialog';
 
+/** The companion card example's id (KF-CZDFYS). */
+export const COMPANION_SHEET_ID = 'catalog-companion-sheet';
+
+/** Whether the companion example's permission request is still pending. */
+const permissionPending = signal(true);
+
+/** Answer the companion example's permission request; returns the log line. */
+export function answerCompanionPermission(allow: boolean): string {
+  permissionPending.value = false;
+  return allow ? 'File edit allowed' : 'File edit denied';
+}
+
+/** Raise the companion example's permission request again. */
+export function requestCompanionPermission(): void {
+  permissionPending.value = true;
+}
+
+const ASSISTANT_CHAT: readonly ChatMessage[] = [
+  { from: 'user', text: 'Rename the sheet example in the catalog.' },
+  {
+    from: 'assistant',
+    text: 'I found it in the surface scaffold demo. I need your permission to edit that file.',
+  },
+];
+
 /** Each chat-style example's transcript, by its dialog id. */
 const transcripts = {
   [CHAT_DIALOG_ID]: signal<readonly ChatMessage[]>(INITIAL_CHAT),
@@ -373,6 +398,7 @@ export function resetSurfaceScaffoldDemo(): void {
     ?.hidePopover();
   transcripts[CHAT_DIALOG_ID].value = INITIAL_CHAT;
   transcripts[THREAD_DIALOG_ID].value = INITIAL_THREAD;
+  permissionPending.value = true;
 }
 
 /** A transcript's message bubbles. */
@@ -750,6 +776,72 @@ export function SurfaceScaffoldDemo() {
                 rows={4}
               />
             </ListInsetControl>
+          </List>
+        </DialogSurface>
+      </CatalogExample>
+      <CatalogExample
+        label="Bottom Sheet with a Companion"
+        note="companion docks a separate card above a bottom sheet, at the sheet's width and inside the dialog's modal scope: here a pending permission request above an assistant conversation. While the card is present the sheet gives up the card's height plus an 8px gap, so neither covers the other. Answer it and the sheet takes the room back."
+        align="inline-control"
+      >
+        <Button
+          action="show-dialog"
+          rootAttributes={{ 'data-dialog-id': COMPANION_SHEET_ID }}
+        >
+          Show Permission Request
+        </Button>
+        <DialogSurface
+          id={COMPANION_SHEET_ID}
+          label="Assistant"
+          lightDismiss
+          presentation="bottom-sheet"
+          height={remify(360)}
+          bodyLayout="fill"
+          bodyInset="none"
+          companion={
+            permissionPending.value ? (
+              <List gap="xs">
+                <Toolbar
+                  label="Allow File Edit"
+                  leading={
+                    <ToolbarText
+                      text="Allow File Edit?"
+                      size="xlarge-fixed"
+                      headingLevel={2}
+                    />
+                  }
+                />
+                <ListInsetText>
+                  The assistant wants to edit
+                  ux-demo/demos/surface-scaffold.tsx.
+                </ListInsetText>
+                <Row hAlign="right" controlInsets="rbl">
+                  <ToolbarControlGroup
+                    label="Permission Actions"
+                    content="text"
+                  >
+                    <ToolbarButton action="deny-companion-permission">
+                      Deny
+                    </ToolbarButton>
+                    <ToolbarButton action="allow-companion-permission">
+                      Allow
+                    </ToolbarButton>
+                  </ToolbarControlGroup>
+                </Row>
+              </List>
+            ) : undefined
+          }
+          footer={
+            <Button
+              action="request-companion-permission"
+              disabled={permissionPending.value}
+            >
+              Ask Again
+            </Button>
+          }
+        >
+          <List gap="xs" controlInsets="tb" scrollable>
+            {chatBubbles(ASSISTANT_CHAT)}
           </List>
         </DialogSurface>
       </CatalogExample>

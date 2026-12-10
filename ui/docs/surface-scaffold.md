@@ -259,6 +259,56 @@ import { DialogSurface } from '@kerfjs/ui/surface-scaffold';
 `preferredWidth`, `bodyLayout`, the floating header and footer, and the
 insets compose with a bottom sheet as they do with a modal.
 
+#### A companion card above the sheet
+
+`companion` docks a separate card above a bottom sheet, such as a pending
+permission request beside a conversation (KF-CZDFYS). Do not position a card
+with app CSS or override the sheet's height for this.
+
+- **Placement.** The card sits above the sheet at the sheet's width, with an
+  8px gap, on the raised surface with the dialog's radius and shadow.
+- **One modal scope.** It is a child of the `<dialog>`: focus, Escape, and the
+  inert page include it, and it comes first in reading order. A press inside
+  it is not a backdrop press; a press in the gap is.
+- **Room.** `openDialog` measures the card. While it is present, the sheet's
+  cap gives up the card's height plus the gap, which also lowers its resize
+  ceiling and any `height` taller than what remains, so neither covers the
+  other. Remove the card and the sheet takes the room back.
+- **Scrolling.** The card scrolls on its own past half the space above the
+  gutter.
+- **Insets.** It adds no inset, like a `bodyInset="none"` body: compose a
+  `List` with a title `Toolbar`, `ListInsetText`, and an actions `Row`.
+- **Motion.** It slides in and out with the sheet, starting fully off screen.
+
+Other presentations ignore `companion`.
+
+```tsx
+<DialogSurface
+  id="assistant"
+  label="Assistant"
+  presentation="bottom-sheet"
+  height={remify(360)}
+  bodyLayout="fill"
+  bodyInset="none"
+  companion={
+    pending ? (
+      <List gap="xs">
+        <Toolbar label="Allow File Edit" leading={<ToolbarText text="Allow File Edit?" size="xlarge-fixed" headingLevel={2} />} />
+        <ListInsetText>The assistant wants to edit src/app.ts.</ListInsetText>
+        <Row hAlign="right" controlInsets="rbl">
+          <ToolbarControlGroup label="Permission Actions" content="text">
+            <ToolbarButton action="deny">Deny</ToolbarButton>
+            <ToolbarButton action="allow">Allow</ToolbarButton>
+          </ToolbarControlGroup>
+        </Row>
+      </List>
+    ) : undefined
+  }
+>
+  {/* The conversation */}
+</DialogSurface>;
+```
+
 ### Core dialogs as bottom sheets
 
 The core `kerfjs/overlay` surfaces (`overlay()` and the `confirm`, `prompt`,

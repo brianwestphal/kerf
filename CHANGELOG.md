@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **`@kerfjs/ui`: a bottom-sheet `DialogSurface` docks a companion card above the sheet (KF-CZDFYS).** `companion` renders a separate card, such as a pending permission request above a conversation, at the sheet's width and 8px above it, inside the dialog's modal scope. While it is present the sheet gives up the card's measured height, so neither covers the other, and the card slides with the sheet. Apps no longer position such a card with their own CSS or override the sheet's height.
+
 ### Fixed
 
 - **A re-render whose change is plain text no longer rescans the whole page (KF-6YWB4V).** When the changed characters sit in one element's own text, the change-scoped diff reuses the previous render's tag scan with its positions shifted instead of scanning the full markup again. On a page of 2,000 `.map()` rows whose status line ticks, a pass fell from 5.0 ms to 3.3 ms in Chromium. The render docs gain a "What a re-render costs" section: the template is rebuilt on every pass, so bind fast-changing values, render large lists with `each()`, or give a ticking region its own `mount()`.
