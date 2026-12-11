@@ -131,7 +131,9 @@ test('focused <input> in a row keeps value + caret across an unrelated re-render
   const input = page.locator('li[data-key="b"] .inp');
   await input.click();
   await input.pressSequentially('hello');
-  await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 4)); // "he[ll]o"
+  await input.evaluate((el: HTMLInputElement) =>
+    el.setSelectionRange(2, 4, 'backward'),
+  );
 
   const assertIntact = async () => {
     const live = page.locator('li[data-key="b"] .inp');
@@ -142,6 +144,9 @@ test('focused <input> in a row keeps value + caret across an unrelated re-render
     expect(await live.evaluate((el: HTMLInputElement) => el.selectionEnd)).toBe(
       4,
     );
+    expect(
+      await live.evaluate((el: HTMLInputElement) => el.selectionDirection),
+    ).toBe('backward');
     expect(await live.evaluate((el) => document.activeElement === el)).toBe(
       true,
     );
@@ -166,7 +171,9 @@ test('focused <textarea> in a moved row keeps its in-progress edit + caret', asy
   const ta = page.locator('li[data-key="b"] .ta');
   await ta.click();
   await ta.pressSequentially('line one');
-  await ta.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(4, 4)); // "line| one"
+  await ta.evaluate((el: HTMLTextAreaElement) =>
+    el.setSelectionRange(4, 7, 'backward'),
+  );
 
   await page.evaluate(() => {
     (window as any)._tick.value++;
@@ -181,7 +188,57 @@ test('focused <textarea> in a moved row keeps its in-progress edit + caret', asy
   expect(
     await live.evaluate((el: HTMLTextAreaElement) => el.selectionStart),
   ).toBe(4);
+  expect(
+    await live.evaluate((el: HTMLTextAreaElement) => el.selectionEnd),
+  ).toBe(7);
+  expect(
+    await live.evaluate((el: HTMLTextAreaElement) => el.selectionDirection),
+  ).toBe('backward');
   expect(await live.evaluate((el) => document.activeElement === el)).toBe(true);
+});
+
+test('morph copies a focused textarea’s backward selection to the template', async ({
+  page,
+}) => {
+  const result = await page.evaluate(() => {
+    const { morph } = (window as any).kerf;
+    const root = document.getElementById('root')!;
+    const template = document.createElement('div');
+    root.innerHTML = '<textarea></textarea>';
+    template.innerHTML = '<textarea title="updated">stale</textarea>';
+    const live = root.querySelector('textarea')!;
+    live.value = 'draft text';
+    live.focus();
+    live.setSelectionRange(2, 6, 'backward');
+
+    morph(root, template);
+
+    const target = template.querySelector('textarea')!;
+    return {
+      retained: root.querySelector('textarea') === live,
+      focused: document.activeElement === live,
+      title: live.title,
+      value: live.value,
+      liveSelection: [
+        live.selectionStart,
+        live.selectionEnd,
+        live.selectionDirection,
+      ],
+      targetSelection: [
+        target.selectionStart,
+        target.selectionEnd,
+        target.selectionDirection,
+      ],
+    };
+  });
+  expect(result).toEqual({
+    retained: true,
+    focused: true,
+    title: 'updated',
+    value: 'draft text',
+    liveSelection: [2, 6, 'backward'],
+    targetSelection: [2, 6, 'backward'],
+  });
 });
 
 test('focused [contenteditable] in a moved row keeps its typed content + caret', async ({

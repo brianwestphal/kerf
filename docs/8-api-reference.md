@@ -270,7 +270,7 @@ The diff:
   - `fromEl.isEqualNode(toEl)` (no work needed).
   - It's the focused `[contenteditable]` (entire subtree preserved on this morph; see §8.7 below and `docs/4-render.md` §4.4).
 - The trailing-removal pass (unmatched live children that the new template doesn't emit) skips elements marked `data-morph-preserve` — imperatively-injected nodes whose lifetime the consumer manages outside kerf.
-- Otherwise preserves the focused text-entry's value + selection range, then proceeds.
+- Otherwise preserves the focused text control’s value, selection range, and direction, then proceeds.
 - A list parent owned by `each(...)` is not short-circuited: the diff still morphs its attributes and walks all of its children, skipping only the rows `each`'s reconciler owns, so non-list siblings before or after the rows reconcile normally.
 
 Lists rendered with `each(...)` go through a separate keyed reconciler that operates directly on the live parent's children. The snapshot path scans O(rows) to classify the new list but limits rendering and DOM mutations to cache misses and structural changes; an `arraySignal` patch queue can skip that scan and run in O(patches). See `each` below.
@@ -661,7 +661,7 @@ The returned node is always adopted into the live `document` (`node.ownerDocumen
 
 | Element kind                                                                       | Behavior when focused during a morph                                                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<input type="text" \| "search" \| "url" \| "email" \| "tel" \| "password" \| "">` | Live `.value` + `selectionStart`/`selectionEnd` copied to the morph target; morph proceeds (attribute updates apply).                                                                                                                 |
+| `<input type="text" \| "search" \| "url" \| "email" \| "tel" \| "password" \| "">` | Live `.value`, selection range, and `selectionDirection` copied to the morph target; morph proceeds (attribute updates apply).                                                                                                        |
 | `<textarea>`                                                                       | Same as text-entry inputs.                                                                                                                                                                                                            |
 | `[contenteditable]`                                                                | Entire subtree skipped on this morph (same mechanism as `data-morph-skip`). User's edit + caret + multi-range selection preserved verbatim; attribute updates deferred until the next render after blur. See `docs/4-render.md` §4.4. |
 | Anything else (`<button>`, `<a>`, `<div tabindex>`, non-text inputs…)              | Morph proceeds normally — no special handling.                                                                                                                                                                                        |

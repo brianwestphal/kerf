@@ -289,7 +289,7 @@ When the diff is about to update an element that is currently the active element
 
 For `input[type=text|search|url|email|tel|password|""]` and `<textarea>`, kerf:
 
-- Copies the live `.value` and `selectionStart` / `selectionEnd` onto the morph target.
+- Copies the live `.value`, selection endpoints, and `selectionDirection` onto the morph target.
 - Lets the diff proceed with the update.
 
 The result: attribute updates from the surrounding render still apply (className, disabled, etc.), but the user's typed value and cursor position survive. They never see their cursor jump mid-keystroke.
@@ -319,7 +319,7 @@ For anything else with focus (a `<button>`, `<a>`, `<div tabindex>`), the diff p
 
 ### Across `each()` reorders
 
-When the keyed list reconciler moves a row whose descendant is the focused element, the row's DOM node is reused. Before every `each()` or `bindList` move pass, kerf snapshots the active element plus an input/textarea range or the exact contenteditable Selection boundary nodes and offsets, then re-applies that state afterwards. This covers engines that blur on `insertBefore` and engines whose native move keeps focus but retargets a contenteditable caret.
+When the keyed list reconciler moves a row whose descendant is the focused element, the row's DOM node is reused. Before every `each()` or `bindList` move pass, kerf snapshots the active element plus an input/textarea range and direction or the exact contenteditable Selection boundary nodes and offsets, then re-applies that state afterwards. This covers engines that blur on `insertBefore` and engines whose native move keeps focus but retargets a contenteditable caret.
 
 Where the engine supports `Node.prototype.moveBefore()` (Chromium 133+, spreading), connected-row moves are performed atomically without disconnecting the node, preserving richer state such as `<iframe>` documents, playing media, and running CSS animations. A node that is, or contains, a closed `<details>` is the exception: it moves with `insertBefore()`, because Chromium could otherwise leave the closed element's content painted, and kerf puts back focus that was inside it. Scroll positions of scrolled containers inside a moved row or keyed element are saved and restored around every move, in every engine: a move without `moveBefore()` resets them, and so does Firefox's `moveBefore()`. The focus snapshot still runs: Firefox can keep the contenteditable focused while retargeting its live Selection to the list parent during `moveBefore()`, so kerf reconstructs the exact caret afterwards. This is fully transparent.
 

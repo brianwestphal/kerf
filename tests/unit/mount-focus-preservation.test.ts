@@ -103,24 +103,22 @@ describe('mount() — focus and selection preservation', () => {
   });
 
   it('does not crash when setSelectionRange throws (e.g. an input type that rejects it)', () => {
-    const spy = vi
-      .spyOn(HTMLInputElement.prototype, 'setSelectionRange')
-      .mockImplementation(() => {
-        throw new Error('selection unsupported on this input type');
-      });
     const cls = signal('a');
     mount(root, () =>
-      jsx('input', { id: 'q', type: 'text', className: cls.value }),
+      jsx('input', { id: 'q', type: 'email', className: cls.value }),
     );
     const input = root.querySelector<HTMLInputElement>('#q')!;
-    input.value = 'abc';
+    input.value = 'draft@example.com';
     input.focus();
+    expect(input.selectionDirection).toBeNull();
+    expect(() => input.setSelectionRange(0, 1)).toThrow();
 
     expect(() => {
       cls.value = 'b';
     }).not.toThrow();
-    expect(root.querySelector<HTMLInputElement>('#q')!.value).toBe('abc');
-    spy.mockRestore();
+    expect(input.value).toBe('draft@example.com');
+    expect(input.className).toBe('b');
+    expect(document.activeElement).toBe(input);
   });
 
   it('does not intercept morph for focused non-text elements (e.g. a button)', () => {

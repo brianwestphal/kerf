@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Backward text selections survive rerenders and keyed row moves (KF-VV96WK).** Focused text inputs and textareas keep their selection direction as well as both endpoints.
+
 - **`@kerfjs/ui`: a selected or pressed `ListActionRow` label is readable in forced colors (KF-36Q389).** Chromium painted its readability backplate behind the label, so the label showed as a white box on the `Highlight` band. The selected band now paints its own `Highlight`/`HighlightText` pair and opts out of forced adjustment locally, as a selected `ChoiceChips` pill does.
 
 - **`@kerfjs/ui`: PopupMenu item `details` no longer resize SVG inside app content (KF-PMN1CZ).** Only a direct icon in `details` takes the 16px row icon size. A status badge that draws its own SVG, such as a progress ring at 100% of the badge, keeps its size and position.

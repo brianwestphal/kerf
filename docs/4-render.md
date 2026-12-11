@@ -296,7 +296,7 @@ When the diff is about to update an element that is currently the active element
 
 For `input[type=text|search|url|email|tel|password|""]` and `<textarea>`, kerf:
 
-- Copies the live `.value` and `selectionStart` / `selectionEnd` onto the morph target.
+- Copies the live `.value`, selection endpoints, and `selectionDirection` onto the morph target.
 - Lets the diff proceed with the update.
 
 The result: attribute updates from the surrounding render still apply (className, disabled, etc.), but the user's typed value and cursor position survive. They never see their cursor jump mid-keystroke.
@@ -326,7 +326,7 @@ For anything else with focus (a `<button>`, `<a>`, `<div tabindex>`), attributes
 
 ### Across `each()` reorders
 
-When the keyed list reconciler moves a row whose descendant is the focused element, the row's DOM node is reused. Before every `each()` or `bindList` move pass, kerf snapshots the active element plus an input/textarea range or the exact contenteditable Selection boundary nodes and offsets, then re-applies that state afterwards. Restoring focus does not scroll the element into view. This covers engines that blur on `insertBefore` and engines whose native move keeps focus but retargets a contenteditable caret.
+When the keyed list reconciler moves a row whose descendant is the focused element, the row's DOM node is reused. Before every `each()` or `bindList` move pass, kerf snapshots the active element plus an input/textarea range and direction or the exact contenteditable Selection boundary nodes and offsets, then re-applies that state afterwards. Restoring focus does not scroll the element into view. This covers engines that blur on `insertBefore` and engines whose native move keeps focus but retargets a contenteditable caret.
 
 Where the engine supports `Node.prototype.moveBefore()` (Chromium 133+, spreading), connected-row moves are performed atomically without disconnecting the node, preserving richer state such as `<iframe>` documents, playing media, and running CSS animations. The focus snapshot still runs: Firefox can keep the contenteditable focused while retargeting its live Selection (and even a cloned Range) to the list parent during `moveBefore()`. Kerf therefore records raw boundary-node references plus offsets and reconstructs the selection after the move. This is fully transparent; see [`docs/18-state-preserving-moves.md`](18-state-preserving-moves.md).
 

@@ -479,7 +479,7 @@ describe('morph()', () => {
     const input = live.querySelector('input') as HTMLInputElement;
     input.focus();
     input.value = 'typing';
-    input.setSelectionRange(2, 5);
+    input.setSelectionRange(2, 5, 'backward');
     const tpl = renderTemplate('<input type="text" data-x="now" />');
     morph(live, tpl, new Set());
     const after = live.querySelector('input') as HTMLInputElement;
@@ -487,6 +487,8 @@ describe('morph()', () => {
     expect(after.value).toBe('typing');
     expect(after.selectionStart).toBe(2);
     expect(after.selectionEnd).toBe(5);
+    expect(after.selectionDirection).toBe('backward');
+    expect(tpl.querySelector('input')?.selectionDirection).toBe('backward');
   });
 
   it('skips a focused contenteditable subtree entirely (KF-19 behavior)', () => {

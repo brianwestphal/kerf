@@ -15,6 +15,7 @@ export type FocusSnapshot = [
   el: HTMLElement,
   selStart: number | null,
   selEnd: number | null,
+  selDirection: SelectionDirection | undefined,
   domSelection:
     | [
         anchorNode: Node,
@@ -38,11 +39,14 @@ export function captureFocus(liveParent: Element): FocusSnapshot | null {
   const el = active as HTMLElement;
   let selStart: number | null = null;
   let selEnd: number | null = null;
-  let domSelection: FocusSnapshot[3] = null;
+  let selDirection: SelectionDirection | undefined;
+  let domSelection: FocusSnapshot[4] = null;
   if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
     try {
-      selStart = (el as HTMLInputElement).selectionStart;
-      selEnd = (el as HTMLInputElement).selectionEnd;
+      const control = el as HTMLInputElement | HTMLTextAreaElement;
+      selStart = control.selectionStart;
+      selEnd = control.selectionEnd;
+      selDirection = control.selectionDirection ?? undefined;
     } catch {
       // Some input types (number, range, color, …) reject selection APIs.
     }
@@ -66,16 +70,20 @@ export function captureFocus(liveParent: Element): FocusSnapshot | null {
       ];
     }
   }
-  return [el, selStart, selEnd, domSelection];
+  return [el, selStart, selEnd, selDirection, domSelection];
 }
 
 export function restoreFocus(snap: FocusSnapshot): void {
-  const [el, selStart, selEnd, domSelection] = snap;
+  const [el, selStart, selEnd, selDirection, domSelection] = snap;
   if (!el.isConnected) return;
   if (document.activeElement !== el) el.focus({ preventScroll: true });
   if (selStart !== null && selEnd !== null) {
     try {
-      (el as HTMLInputElement).setSelectionRange(selStart, selEnd);
+      (el as HTMLInputElement | HTMLTextAreaElement).setSelectionRange(
+        selStart,
+        selEnd,
+        selDirection,
+      );
     } catch {
       // Selection may have been clobbered by .focus(); not fatal.
     }

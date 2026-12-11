@@ -15,7 +15,7 @@ describe('list reconcile focus snapshots', () => {
     parent.appendChild(input);
     document.body.appendChild(parent);
     input.focus();
-    input.setSelectionRange(1, 4);
+    input.setSelectionRange(1, 4, 'backward');
 
     const snapshot = captureFocus(parent);
     expect(snapshot).not.toBeNull();
@@ -25,6 +25,7 @@ describe('list reconcile focus snapshots', () => {
     expect(document.activeElement).toBe(input);
     expect(input.selectionStart).toBe(1);
     expect(input.selectionEnd).toBe(4);
+    expect(input.selectionDirection).toBe('backward');
   });
 
   it('restores exact contenteditable boundary nodes and offsets after retargeting', () => {

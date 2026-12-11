@@ -706,7 +706,7 @@ function morphAttributes(fromEl: Element, toEl: Element): void {
 
 /**
  * A focused text-entry control (a `<textarea>` or a text-like `<input>`)
- * keeps the user's in-progress value and caret: copy them onto the template
+ * keeps the user's in-progress value and selection: copy them onto the template
  * so the attribute + child morph below carries them instead of the stale
  * template value.
  */
@@ -725,6 +725,7 @@ function preserveTextEntryState(fromEl: Element, toEl: Element): void {
       toInput.setSelectionRange(
         fromInput.selectionStart,
         fromInput.selectionEnd,
+        fromInput.selectionDirection ?? undefined,
       );
     } catch {
       // Some input types (number, range, color, …) reject selection APIs.
