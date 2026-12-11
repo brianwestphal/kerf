@@ -279,6 +279,15 @@ behavior, or deliberately validating a cross-browser concern. CI remains the
 authoritative full Chromium/Firefox/WebKit matrix; ordinary local iteration
 does not need to duplicate it.
 
+**CI unavailable.** Automatically switch to local-only verification when CI
+cannot run or its result cannot be obtained through the available provider
+access. Run the applicable project checks for the change on the current
+machine's platform and skip CI and non-local platforms. Record why CI was
+unavailable, which platform and checks ran, and their results. Passing local
+checks satisfy Kerf's ticket verification and completion requirements during
+the outage, including the shared covering-CI requirement below. A pending or
+failing CI run follows the normal workflow whenever CI is available.
+
 Concurrent local WebKit browsers across sessions can exhaust macOS
 IOSurfaces and crash WindowServer (one WebKit page holds about 500-800). The
 root and `ui/` Playwright configs therefore call `prepareWebkitRun()`
