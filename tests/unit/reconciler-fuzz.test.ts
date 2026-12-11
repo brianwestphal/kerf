@@ -243,6 +243,7 @@ describe('reconciler fuzz', () => {
       if (failures.length > 0)
         expect.fail(report(failures, RUNS, 'listsWithPlain'));
     },
-    Math.max(30_000, RUNS * 40),
+    // KF-F7C1QP: this sweep took 33 seconds under full local gate load.
+    Math.max(60_000, RUNS * 40),
   );
 });
