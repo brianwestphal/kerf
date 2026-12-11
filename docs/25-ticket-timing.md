@@ -287,7 +287,9 @@ and succeeded with a 110 s one).
 - **Use `npm run push`** (arguments follow `--`, e.g. `npm run push -- origin
 main`). It requires a clean worktree, checks that the ref being pushed has
   HEAD's tree, runs `npm run check` before git connects, and confirms the
-  hook can reuse that pass before opening SSH. Without arguments it pushes
+  hook can reuse that pass before opening SSH. On macOS, the wrapper checks
+  the Node version and architecture chosen by the hook's fresh interactive
+  shell before the gate and again before connecting. Without arguments it pushes
   HEAD to its configured upstream branch. The hook still verifies every
   outgoing ref. A dirty checkout fails before the long gate starts, because
   the clean-tree cache cannot record a reusable pass.

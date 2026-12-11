@@ -1,5 +1,6 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 import {
   decideCheckSkip,
@@ -12,6 +13,29 @@ import {
 
 const DIRTY_HELP =
   'Push requires a clean worktree before verification. Keep unrelated edits in place and push from a clean detached worktree at the exact commit (see docs/25-ticket-timing.md).';
+const execFileAsync = promisify(execFile);
+const runtime = `${process.version} (${process.arch})`;
+
+async function readHookRuntime(cwd) {
+  if (process.platform !== 'darwin') return runtime;
+  // The hook uses a fresh interactive zsh, which can replace the caller's
+  // selected Node even when the caller also started in an interactive shell.
+  const marker = 'kerf-pre-push-node: ';
+  const { stdout } = await execFileAsync(
+    '/bin/zsh',
+    [
+      '-ic',
+      `node -p '"${marker}" + process.version + " (" + process.arch + ")"'`,
+      'kerf-pre-push',
+    ],
+    { cwd },
+  );
+  return stdout
+    .split('\n')
+    .findLast((line) => line.startsWith(marker))
+    ?.slice(marker.length)
+    .trim();
+}
 
 function run(command, args, cwd) {
   return new Promise((resolve, reject) => {
@@ -74,6 +98,7 @@ export async function verifiedPush({
   getEnvironment = readCheckEnvironment,
   getPass = readCheckPass,
   getTree = treeOf,
+  getHookRuntime = readHookRuntime,
   gitOutput,
   check = () => run('npm', ['run', 'check'], cwd),
   push = (pushArgs) => run('git', ['push', ...pushArgs], cwd),
@@ -91,6 +116,15 @@ export async function verifiedPush({
       'The pushed refspec differs from HEAD. Check out that commit in a clean worktree before pushing.',
     );
 
+  async function assertHookRuntime() {
+    const hookRuntime = await getHookRuntime(cwd);
+    if (hookRuntime !== runtime)
+      throw new Error(
+        `The pre-push hook uses Node ${hookRuntime ?? '(unknown)'}, but this command uses ${runtime}. Run npm run push with the Node selected by a fresh interactive zsh.`,
+      );
+  }
+
+  await assertHookRuntime();
   await check();
   const current = await getState(cwd);
   const decision = decideCheckSkip({
@@ -106,6 +140,7 @@ export async function verifiedPush({
     throw new Error(
       `Check passed but the pre-push hook would rerun it (${decision.reason}). Push from a clean worktree with a recorded pass; see docs/25-ticket-timing.md.`,
     );
+  await assertHookRuntime();
   await push(pushArgs);
 }
 
