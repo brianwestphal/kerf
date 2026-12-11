@@ -26,6 +26,9 @@ export default defineConfig({
     ],
   },
   test: {
+    // KF-EFB8FM: local analyzer and composition tests timed out under
+    // unrestricted worker contention and passed with two workers.
+    maxWorkers: process.env.CI ? undefined : 2,
     environment: new URL('../tests/happy-dom-environment.ts', import.meta.url)
       .pathname,
     // KF-9XZ6XQ: strip Git hook variables before any test spawns git.

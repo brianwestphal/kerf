@@ -306,6 +306,11 @@ HEAD`, followed by `npm ci` in the worktree and each package with a lockfile
   the hook's own `npm run check` recorded the pass, so the retry skips the gate
   and pushes in seconds. A 141 that follows a _failed_ gate is just the failure.
 
+The local UI Vitest configuration defaults to two workers. This keeps the
+analyzer and composition tests within their existing timeouts during the
+package gate. `VITEST_MAX_WORKERS` can override the local default. CI keeps
+Vitest's usual worker selection.
+
 ## Record format
 
 The note schema is versioned as `KERF_TICKET_TIMING_V1`. Gate and failure names
