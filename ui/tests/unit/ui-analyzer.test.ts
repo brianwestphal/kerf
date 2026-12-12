@@ -18,7 +18,7 @@ import {
 } from '../../analyzer/loud-pairs.mjs';
 import { makeTestTempRoot } from '../helpers/test-temp-root.js';
 
-async function fixture({ suppressSpacing = false } = {}) {
+async function fixture() {
   const root = await makeTestTempRoot('kerf-ui-analyzer-');
   await mkdir(join(root, 'src'));
   await writeFile(
@@ -26,16 +26,7 @@ async function fixture({ suppressSpacing = false } = {}) {
     JSON.stringify({
       schemaVersion: 1,
       scope: 'workspace',
-      exceptions: suppressSpacing
-        ? [
-            {
-              id: 'legacy-spacing',
-              rules: ['KUI-L006'],
-              target: 'src/app.css',
-              rationale: 'Legacy spacing is isolated until the next redesign.',
-            },
-          ]
-        : [],
+      exceptions: [],
     }),
   );
   await writeFile(
@@ -196,14 +187,43 @@ export const app = [
   });
 
   it('applies only exact profile exceptions and stays deterministic', async () => {
-    const root = await fixture({ suppressSpacing: true });
+    const root = await makeTestTempRoot('kerf-ui-analyzer-exact-exception-');
+    await mkdir(join(root, 'src'));
+    const css = '.app { padding: 7px; }';
+    await writeFile(join(root, 'src/reviewed.css'), css);
+    await writeFile(join(root, 'src/unreviewed.css'), css);
+    await writeFile(
+      join(root, '.kerf-ui-profile.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        scope: 'workspace',
+        exceptions: [
+          {
+            id: 'legacy-spacing',
+            rules: ['KUI-L006'],
+            target: 'src/reviewed.css',
+            rationale: 'Legacy spacing is isolated until the next redesign.',
+          },
+        ],
+      }),
+    );
     const first = await analyzeUiProject({ root, profile: packageProfile });
     const second = await analyzeUiProject({ root, profile: packageProfile });
 
     expect(first).toEqual(second);
-    expect(first.diagnostics).not.toEqual(
-      expect.arrayContaining([expect.objectContaining({ ruleId: 'KUI-L006' })]),
-    );
+    expect(first.diagnostics).toEqual([
+      expect.objectContaining({
+        ruleId: 'KUI-L006',
+        location: expect.objectContaining({ file: 'src/unreviewed.css' }),
+      }),
+    ]);
+    expect(first.suppressed).toEqual([
+      expect.objectContaining({
+        ruleId: 'KUI-L006',
+        exceptionId: 'legacy-spacing',
+        location: expect.objectContaining({ file: 'src/reviewed.css' }),
+      }),
+    ]);
     expect(first.summary.suppressed).toBe(1);
   });
 
