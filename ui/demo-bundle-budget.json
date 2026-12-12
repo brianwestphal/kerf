@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 491600,
+  "totalJavaScriptGzip": 491900,
   "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 491561,
+  "measuredTotalJavaScriptGzip": 491819,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8819,6 +8819,22 @@
         "measuredTotalJavaScriptGzip": 491561,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491600
+      }
+    },
+    {
+      "at": "2026-12-12T00:48:10.423Z",
+      "reason": "KF-326MM2 tracks native panel and backdrop animation completion on dialog reopen",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491561,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491600
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491819,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491900
       }
     }
   ]

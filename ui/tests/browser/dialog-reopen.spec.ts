@@ -10,6 +10,92 @@ import { expect, test } from '@playwright/test';
 
 const DIALOG = '#catalog-thread-dialog';
 
+test('a reopened DialogSurface finishes both enter animations', async ({
+  browserName,
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/?component=surface-scaffold');
+  const open = page.getByRole('button', { name: 'Open Bounded Dialog' });
+  const dialog = page.locator('#catalog-bounded-dialog');
+  await open.click();
+  await expect(dialog).not.toHaveAttribute('data-kui-dialog-motion');
+  await dialog.getByRole('button', { name: /close/i }).first().click();
+  await expect(dialog).not.toHaveAttribute('open');
+
+  await dialog.evaluate((element, slowBackdrop) => {
+    const node = element as HTMLDialogElement;
+    const record = {
+      ended: [] as string[],
+      canceled: [] as string[],
+      slowed: false,
+    };
+    (globalThis as { enterMotionRecord?: typeof record }).enterMotionRecord =
+      record;
+    node.addEventListener('animationstart', (event) => {
+      if (
+        !slowBackdrop ||
+        event.target !== node ||
+        event.pseudoElement !== '::backdrop'
+      )
+        return;
+      const animation = node
+        .getAnimations({ subtree: true })
+        .find(
+          (candidate) =>
+            'animationName' in candidate &&
+            candidate.animationName === event.animationName,
+        );
+      if (animation) {
+        // Make the backdrop finish later than the computed CSS duration,
+        // as in the consumer's measured restore.
+        animation.updatePlaybackRate(0.8);
+        record.slowed = true;
+      }
+    });
+    node.addEventListener('animationend', (event) => {
+      if (event.target === node) record.ended.push(event.animationName);
+    });
+    node.addEventListener('animationcancel', (event) => {
+      if (event.target === node) record.canceled.push(event.animationName);
+    });
+  }, browserName === 'chromium');
+
+  await open.click();
+  await expect(dialog).toHaveAttribute('open', '');
+  await expect(dialog).not.toHaveAttribute('data-kui-dialog-motion');
+  const result = await page.evaluate(() => {
+    const record = (
+      globalThis as {
+        enterMotionRecord?: {
+          ended: string[];
+          canceled: string[];
+          slowed: boolean;
+        };
+      }
+    ).enterMotionRecord!;
+    return { ...record, ended: record.ended.slice().sort() };
+  });
+  expect(result).toEqual({
+    ended: ['kui-dialog-surface-backdrop', 'kui-dialog-surface-show'],
+    canceled: [],
+    slowed: browserName === 'chromium',
+  });
+  if (browserName === 'chromium') {
+    for (const [index, width] of [1280, 900, 390, 1280].entries()) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(
+        dialog.getByRole('heading', { name: 'Close Workspace' }),
+      ).toBeVisible();
+      await page.screenshot({
+        animations: 'disabled',
+        path: testInfo.outputPath(`kf-326mm2-restored-${index}-${width}.png`),
+      });
+    }
+  }
+});
+
 for (const setup of ['nonmodal', 'moved'] as const) {
   test(`openDialog restores modality to a ${setup} open surface`, async ({
     browserName,

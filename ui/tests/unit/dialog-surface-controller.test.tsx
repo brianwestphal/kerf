@@ -231,7 +231,7 @@ describe('controlled dialog stacks', () => {
 });
 
 /** Make the panel report a running animation of `duration`. */
-function animate(duration: string) {
+function animate(duration: string, backdropDuration = '0ms') {
   const real = globalThis.getComputedStyle;
   vi.spyOn(globalThis, 'getComputedStyle').mockImplementation(
     (element, pseudo) => {
@@ -239,8 +239,10 @@ function animate(duration: string) {
       if (!(element instanceof HTMLDialogElement)) return style;
       return {
         ...style,
-        animationName: 'kui-dialog-surface-show, other',
-        animationDuration: duration,
+        animationName: pseudo
+          ? 'kui-dialog-surface-backdrop'
+          : 'kui-dialog-surface-show',
+        animationDuration: pseudo ? backdropDuration : duration,
       } as CSSStyleDeclaration;
     },
   );
@@ -285,13 +287,51 @@ describe('openDialog and closeDialog', () => {
     expect(focus).not.toHaveBeenCalled();
   });
 
-  it('plays the enter and exit motions for their durations', () => {
+  it('keeps enter motion until the panel and backdrop finish', () => {
+    vi.useFakeTimers();
+    animate('150ms', '150ms');
+    const { dialog } = setup();
+    const motionEvent = (
+      type: 'animationstart' | 'animationend',
+      pseudoElement: '' | '::backdrop',
+    ) =>
+      new AnimationEvent(type, {
+        animationName: pseudoElement
+          ? 'kui-dialog-surface-backdrop'
+          : 'kui-dialog-surface-show',
+        bubbles: true,
+        pseudoElement,
+      });
+    openDialog(dialog);
+    dialog.dispatchEvent(motionEvent('animationstart', ''));
+    dialog.dispatchEvent(motionEvent('animationstart', '::backdrop'));
+    vi.advanceTimersByTime(165);
+    dialog.dispatchEvent(motionEvent('animationend', ''));
+    dialog.dispatchEvent(motionEvent('animationend', ''));
+    dialog.firstElementChild!.dispatchEvent(
+      motionEvent('animationend', '::backdrop'),
+    );
+    expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('enter');
+    dialog.dispatchEvent(motionEvent('animationend', '::backdrop'));
+    expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
+    expect(dialog.open).toBe(true);
+    closeDialog(dialog);
+    dialog.dispatchEvent(motionEvent('animationend', '::backdrop'));
+    vi.advanceTimersByTime(100);
+    expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('exit');
+    vi.advanceTimersByTime(50);
+    expect(dialog.open).toBe(false);
+  });
+
+  it('uses a bounded enter fallback and keeps the exit duration unchanged', () => {
     vi.useFakeTimers();
     animate('0.15s, 300ms');
     const { dialog } = setup();
     openDialog(dialog);
     expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('enter');
     vi.advanceTimersByTime(300);
+    expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('enter');
+    vi.advanceTimersByTime(100);
     expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
     closeDialog(dialog);
     expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('exit');
@@ -300,6 +340,48 @@ describe('openDialog and closeDialog', () => {
     closeDialog(dialog);
     vi.advanceTimersByTime(300);
     expect(dialog.open).toBe(false);
+    expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
+  });
+
+  it('recognizes a backdrop-only enter by name and ignores unrelated starts', () => {
+    vi.useFakeTimers();
+    animate('0ms', '150ms');
+    const { dialog } = setup();
+    const backdropEvent = (
+      type: 'animationstart' | 'animationend',
+      animationName = 'kui-dialog-surface-backdrop',
+    ) =>
+      new AnimationEvent(type, {
+        animationName,
+        bubbles: true,
+        // WebKit reports backdrop events with no pseudo-element name.
+        pseudoElement: '',
+      });
+    openDialog(dialog);
+    dialog.firstElementChild!.dispatchEvent(backdropEvent('animationstart'));
+    dialog.dispatchEvent(backdropEvent('animationstart', 'unrelated'));
+    dialog.dispatchEvent(backdropEvent('animationend', 'unrelated'));
+    dialog.dispatchEvent(backdropEvent('animationend'));
+    expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('enter');
+
+    dialog.dispatchEvent(backdropEvent('animationstart'));
+    dialog.dispatchEvent(backdropEvent('animationend'));
+    expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
+  });
+
+  it('cleans up when an app removes the enter marker and can reopen', () => {
+    vi.useFakeTimers();
+    animate('150ms', '150ms');
+    const { dialog } = setup();
+    openDialog(dialog);
+    dialog.removeAttribute(DIALOG_MOTION_ATTRIBUTE);
+    vi.advanceTimersByTime(250);
+    expect(dialog.open).toBe(true);
+    expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
+    dialog.close();
+    openDialog(dialog);
+    expect(dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe('enter');
+    vi.advanceTimersByTime(250);
     expect(dialog.hasAttribute(DIALOG_MOTION_ATTRIBUTE)).toBe(false);
   });
 

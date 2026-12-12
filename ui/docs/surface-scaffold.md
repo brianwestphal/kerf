@@ -58,6 +58,8 @@ openDialog(document.getElementById('edit-workspace') as HTMLDialogElement);
 - **Opening and closing.** Render the dialog closed and open it with
   `openDialog(dialog)`: it opens modally in the top layer, the rest of the
   page is inert, and focus moves to an `autofocus` element or else the panel.
+  The enter marker stays until the panel and backdrop finish their animations,
+  with a bounded fallback if animation events are interrupted or missing.
   `closeDialog(dialog)` closes it after its exit motion; the browser returns
   focus to the element that opened it. The latest request wins: calling
   `openDialog` while it closes, even after the exit motion but before the

@@ -57,11 +57,14 @@ const SCROLL_THRESHOLD = 1;
 
 type Motion = 'enter' | 'exit' | 'pulse';
 
+/** Allow the browser's animation clock to catch up with the wall-clock timer. */
+const ENTER_EVENT_GRACE_MS = 100;
+
 interface OpenState {
   /** Panel variables the controller owns while open, restored after a morph. */
   readonly owned: Map<string, string>;
   readonly stop: (() => void)[];
-  motionTimer: number | undefined;
+  stopMotion: (() => void) | undefined;
   closing: boolean;
 }
 
@@ -90,8 +93,7 @@ export function keyboardInset(
 }
 
 /** The longest running animation on the panel, in ms (0 when none runs). */
-function motionDuration(dialog: HTMLElement): number {
-  const style = globalThis.getComputedStyle(dialog);
+function motionDuration(style: CSSStyleDeclaration): number {
   if (!style.animationName || style.animationName === 'none') return 0;
   return Math.max(
     0,
@@ -103,9 +105,45 @@ function motionDuration(dialog: HTMLElement): number {
 }
 
 /**
- * Mark a motion while its keyframes run, then finish it. A timer, not
- * `animationend`, ends it, so an application re-render that drops the marker
- * mid-animation still closes the dialog.
+ * Wait for this enter's own panel and backdrop events. A matching start
+ * keeps a queued end from a superseded motion out of the new enter.
+ */
+function followEnter(
+  dialog: HTMLDialogElement,
+  panelNames: string,
+  backdropNames: string,
+  finish: () => void,
+): () => void {
+  // The panel and backdrop use distinct keyframes. WebKit can report the
+  // backdrop event on the dialog with an empty pseudoElement.
+  const pending = new Set<string>();
+  for (const names of [panelNames, backdropNames]) {
+    for (const name of names.split(',').map((part) => part.trim())) {
+      if (name && name !== 'none') pending.add(name);
+    }
+  }
+  const started = new Set<string>();
+  const onStart = (event: AnimationEvent) => {
+    if (event.target !== dialog) return;
+    if (pending.has(event.animationName)) started.add(event.animationName);
+  };
+  const onEnd = (event: AnimationEvent) => {
+    if (event.target !== dialog) return;
+    if (!started.delete(event.animationName)) return;
+    pending.delete(event.animationName);
+    if (pending.size === 0) finish();
+  };
+  dialog.addEventListener('animationstart', onStart);
+  dialog.addEventListener('animationend', onEnd);
+  return () => {
+    dialog.removeEventListener('animationstart', onStart);
+    dialog.removeEventListener('animationend', onEnd);
+  };
+}
+
+/**
+ * Enter normally completes on browser events. The deadline still settles
+ * motions if a re-render drops the marker or an engine omits the events.
  */
 function runMotion(
   dialog: HTMLDialogElement,
@@ -114,16 +152,48 @@ function runMotion(
 ): void {
   const state = states.get(dialog);
   const view = realmOf(dialog);
-  if (state) view.clearTimeout(state.motionTimer);
+  state?.stopMotion?.();
   dialog.setAttribute(DIALOG_MOTION_ATTRIBUTE, motion);
   const finish = () => {
     done?.();
     if (dialog.getAttribute(DIALOG_MOTION_ATTRIBUTE) === motion)
       dialog.removeAttribute(DIALOG_MOTION_ATTRIBUTE);
   };
-  const duration = motionDuration(dialog);
-  if (duration === 0 || !state) finish();
-  else state.motionTimer = view.setTimeout(finish, duration);
+  const panelStyle = globalThis.getComputedStyle(dialog);
+  const panelDuration = motionDuration(panelStyle);
+  const backdropStyle =
+    motion === 'enter'
+      ? globalThis.getComputedStyle(dialog, '::backdrop')
+      : null;
+  const backdropDuration = backdropStyle ? motionDuration(backdropStyle) : 0;
+  const duration = Math.max(panelDuration, backdropDuration);
+  if (duration === 0 || !state) {
+    finish();
+    return;
+  }
+  const complete = () => {
+    if (state.stopMotion !== stop) return;
+    stop();
+    finish();
+  };
+  const unfollow = backdropStyle
+    ? followEnter(
+        dialog,
+        panelDuration > 0 ? panelStyle.animationName : '',
+        backdropDuration > 0 ? backdropStyle.animationName : '',
+        complete,
+      )
+    : undefined;
+  const timer = view.setTimeout(
+    complete,
+    duration + (backdropStyle ? ENTER_EVENT_GRACE_MS : 0),
+  );
+  const stop = () => {
+    state.stopMotion = undefined;
+    view.clearTimeout(timer);
+    unfollow?.();
+  };
+  state.stopMotion = stop;
 }
 
 /** Set (or, with `null`, clear) a panel variable the controller owns. */
@@ -278,7 +348,7 @@ function settle(dialog: HTMLDialogElement): void {
   const state = states.get(dialog);
   if (!state) return;
   states.delete(dialog);
-  realmOf(dialog).clearTimeout(state.motionTimer);
+  state.stopMotion?.();
   for (const stop of state.stop) stop();
   for (const property of state.owned.keys())
     dialog.style.removeProperty(property);
@@ -316,8 +386,7 @@ export function openDialog(dialog: HTMLDialogElement): void {
     // browser drops modality. showModal() needs the native dialog closed.
     if (current) {
       current.closing = false;
-      realmOf(dialog).clearTimeout(current.motionTimer);
-      current.motionTimer = undefined;
+      current.stopMotion?.();
       dialog.removeAttribute(DIALOG_MOTION_ATTRIBUTE);
     }
     suppressNextClose(dialog);
@@ -337,7 +406,7 @@ export function openDialog(dialog: HTMLDialogElement): void {
   const state: OpenState = (restoring ? current : undefined) ?? {
     owned: new Map(),
     stop: [],
-    motionTimer: undefined,
+    stopMotion: undefined,
     closing: false,
   };
   states.set(dialog, state);

@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Restored `DialogSurface` enter animations finish (KF-326MM2).** The panel and backdrop can finish fading in even when the browser’s animation timeline starts later than the wall-clock timer.
+
 - **Backward text selections survive rerenders and keyed row moves (KF-VV96WK).** Focused text inputs and textareas keep their selection direction as well as both endpoints.
 
 - **`@kerfjs/ui`: a selected or pressed `ListActionRow` label is readable in forced colors (KF-36Q389).** Chromium painted its readability backplate behind the label, so the label showed as a white box on the `Highlight` band. The selected band now paints its own `Highlight`/`HighlightText` pair and opts out of forced adjustment locally, as a selected `ChoiceChips` pill does.

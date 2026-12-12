@@ -624,8 +624,9 @@ h2.kui-dialog-surface__title {
   }
 }
 
-/* Motion: the controller marks the panel while an enter, exit, or pulse
-   runs, and ends each by a timer read from these durations. The panel scales
+/* Motion: the controller marks the panel while an enter, exit, or pulse runs.
+   Enter follows animation events, with a timer based on these durations.
+   Exit and pulse use timers. The panel scales
    and fades in (and back out); a bottom sheet slides up from, and back down
    to, the bottom edge; a refused close pulses. Reduced motion and the static
    effects mode skip it. */
