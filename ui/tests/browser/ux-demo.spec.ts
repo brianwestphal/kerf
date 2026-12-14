@@ -8895,11 +8895,12 @@ test('renders controlled toolbar, rounded, and pill SegmentedControl Variants', 
   const controls = demo.locator(
     '[data-component="segmented-control"]:not([data-placeholder="true"], [data-disabled="true"])',
   );
-  // Toolbar, Corner Count (a toolbar and a filled track), Rounded, and Pill.
-  await expect(controls).toHaveCount(5);
+  // Toolbar, two Corner Count controls, Notification Badge Palette, Rounded, and Pill.
+  await expect(controls).toHaveCount(6);
   await expect(demo.locator('.kui-list-header__title > .kui-text')).toHaveText([
     'Toolbar',
     'Corner Count',
+    'Notification Badge Palette',
     'Rounded Rectangle',
     'Pill',
     'Placeholder',
@@ -8924,6 +8925,7 @@ test('renders controlled toolbar, rounded, and pill SegmentedControl Variants', 
       'standalone-toolbar-view',
       'corner-count-toolbar',
       'corner-count-track',
+      'notification-badge-palette',
       'inspector-section',
       'display-density',
       'segmented-placeholder',
