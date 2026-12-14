@@ -668,21 +668,54 @@ describe('TextField commitDelay (KF-FBNMEZ)', () => {
     stop();
   });
 
-  it('waits for a composition to end before scheduling', () => {
-    const { commits, control, type, stop } = setup(
-      TextField({ label: 'Title', commitDelay: 100 }),
-    );
-    type('ni', { isComposing: true });
-    vi.advanceTimersByTime(500);
-    expect(commits).toEqual([]);
-    control.value = '\u4f60';
-    control.dispatchEvent(
-      new CompositionEvent('compositionend', { bubbles: true }),
-    );
-    vi.advanceTimersByTime(100);
-    expect(commits).toEqual(['\u4f60']);
-    stop();
-  });
+  it.each(['fresh', 'pending'] as const)(
+    'waits for a composition to finish with a %s typing timer',
+    (timer) => {
+      const { root, commits, control, type, stop } = setup(
+        <form>{TextField({ label: 'Title', commitDelay: 200 })}</form>,
+      );
+      if (timer === 'pending') {
+        type('n');
+        vi.advanceTimersByTime(70);
+      }
+      control.dispatchEvent(
+        new CompositionEvent('compositionstart', { bubbles: true }),
+      );
+      control.value = 'ni';
+      type('', { isComposing: true });
+      vi.advanceTimersByTime(200);
+      expect(commits).toEqual([]);
+
+      // Some input events omit isComposing. The start/end lifecycle still
+      // protects the field from immediate and delayed publication.
+      type('h');
+      control.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      control.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      root
+        .querySelector('form')!
+        .dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true }),
+        );
+      flushTextFieldCommits(root);
+      vi.advanceTimersByTime(200);
+      expect(commits).toEqual([]);
+
+      control.value = '你';
+      control.dispatchEvent(
+        new CompositionEvent('compositionend', { bubbles: true }),
+      );
+      vi.advanceTimersByTime(199);
+      expect(commits).toEqual([]);
+      vi.advanceTimersByTime(1);
+      expect(commits).toEqual(['你']);
+      type('!');
+      vi.advanceTimersByTime(200);
+      expect(commits).toEqual(['你', '你!']);
+      stop();
+    },
+  );
 
   it('commits a clear at once', () => {
     const { root, commits, type, control, stop } = setup(
@@ -723,6 +756,9 @@ describe('TextField commitDelay (KF-FBNMEZ)', () => {
     );
     for (const element of root.querySelectorAll('input')) {
       element.value = 'x';
+      element.dispatchEvent(
+        new CompositionEvent('compositionstart', { bubbles: true }),
+      );
       element.dispatchEvent(new InputEvent('input', { bubbles: true }));
       element.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
       element.dispatchEvent(

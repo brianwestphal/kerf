@@ -872,7 +872,8 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   counting, and `commitDelay`. When each keystroke would re-render an expensive
   view, set `commitDelay` (ms) and listen for the bubbling `kui-commit` event
   (`detail.value`) instead of `input`: it fires at a typing pause and at once on
-  blur, Enter, form submit, and clear, never mid-composition. Call
+  blur, Enter, form submit, and clear. IME composition cancels a pending
+  commit and starts the delay again when composition ends. Call
   `flushTextFieldCommits(root)` before reading the draft elsewhere. For `type="number"`, pass native `min`, `max`, and `step` as numbers
   or strings (`step="any"` accepts arbitrary decimals). Set `shape="pill"`
   on a single-line field for fully rounded ends, including native `type="search"`.

@@ -55,6 +55,7 @@ export function flushTextFieldCommits(root: Root): void {
  * cancels pending commits below root.
  */
 export function wireTextFields(root: Root): () => void {
+  const composing = new WeakSet<TextControl>();
   const onClick = (event: Event) => {
     const button =
       event.target instanceof Element
@@ -77,16 +78,30 @@ export function wireTextFields(root: Root): () => void {
     if (!input) return;
     const control = buffered(input);
     // A composition commits once, when it ends (`compositionend`).
-    if (control && !(event as InputEvent).isComposing) schedule(control);
+    if (
+      control &&
+      !composing.has(control) &&
+      !(event as InputEvent).isComposing
+    )
+      schedule(control);
     const count = input
       .closest(FIELD)
       ?.querySelector<HTMLElement>('[data-text-field-count]');
     if (!count) return;
     count.textContent = `${String(input.value.length)} / ${String(input.maxLength)}`;
   };
+  const onCompositionStart = (event: Event) => {
+    const control = textControl(event.target);
+    if (!control) return;
+    composing.add(control);
+    // A pending commit reads the live value, which will now hold preedit.
+    cancelPendingCommit(control);
+  };
   const onCompositionEnd = (event: Event) => {
-    const control = buffered(event.target);
-    if (control) schedule(control);
+    const control = textControl(event.target);
+    if (!control) return;
+    composing.delete(control);
+    if (control.matches(BUFFERED)) schedule(control);
   };
   // The capture-phase flushes below run before the application's own
   // blur, Enter, and submit handlers, so those see the committed text.
@@ -105,6 +120,7 @@ export function wireTextFields(root: Root): () => void {
   };
   root.addEventListener('click', onClick);
   root.addEventListener('input', onInput);
+  root.addEventListener('compositionstart', onCompositionStart, true);
   root.addEventListener('compositionend', onCompositionEnd);
   root.addEventListener('focusout', onFocusOut, true);
   root.addEventListener('keydown', onKeyDown as EventListener, true);
@@ -112,6 +128,7 @@ export function wireTextFields(root: Root): () => void {
   return () => {
     root.removeEventListener('click', onClick);
     root.removeEventListener('input', onInput);
+    root.removeEventListener('compositionstart', onCompositionStart, true);
     root.removeEventListener('compositionend', onCompositionEnd);
     root.removeEventListener('focusout', onFocusOut, true);
     root.removeEventListener('keydown', onKeyDown as EventListener, true);

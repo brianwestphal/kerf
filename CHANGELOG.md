@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Buffered `TextField` commits wait for IME composition (KF-BX02PW).** Starting a composition cancels any pending typing timer. The commit delay starts again from the end of composition, so apps receive the final text.
+
 - **Restored `DialogSurface` enter animations finish (KF-326MM2).** The panel and backdrop can finish fading in even when the browser’s animation timeline starts later than the wall-clock timer.
 
 - **Backward text selections survive rerenders and keyed row moves (KF-VV96WK).** Focused text inputs and textareas keep their selection direction as well as both endpoints.

@@ -8082,7 +8082,7 @@
         "A filter needs native search semantics: type=search, with shape=pill for fully rounded ends. Add icon or clearable when useful.",
         "An exact number needs native range or decimal-step validation: type=number with min, max, and step (including step=any).",
         "A form needs a calendar date with the browser's native date picker: type=date.",
-        "Each keystroke would trigger an expensive app render (a whole-view re-render on every draft change): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, and at once on blur, Enter, form submit, and clear; call flushTextFieldCommits(root) before reading the draft elsewhere."
+        "Each keystroke would trigger an expensive app render (a whole-view re-render on every draft change): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, and at once on blur, Enter, form submit, and clear. Starting an IME composition cancels any pending commit. Call flushTextFieldCommits(root) before reading the draft elsewhere."
       ],
       "avoidWhen": [
         "Do not use when only existing values are allowed; use Select.",
