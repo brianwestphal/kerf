@@ -11,7 +11,7 @@ A raised chat or prompt composer: a framed message field that grows with its con
 Write a chat message or prompt in a raised frame whose border turns brand while focus is within, with a field that grows between row bounds and a trailing send action.
 
 - Write a chat message, assistant prompt, or comment reply that is sent with a trailing action, especially in a DialogSurface floating footer over a transcript.
-- Each keystroke would trigger an expensive app render (a draft signal that re-renders a transcript or workspace): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, at once when the message turns empty or non-empty (so Send enables in step), and before blur, a send action, or form submit; call flushMessageComposerCommits(root) before reading the draft elsewhere.
+- Each keystroke would trigger an expensive app render (a draft signal that re-renders a transcript or workspace): commitDelay buffers the text in the field and reports it with a bubbling kui-commit event once typing pauses, at once when the message turns empty or non-empty (so Send enables in step), and before blur, a send action, or form submit. IME composition cancels any pending commit. Call flushMessageComposerCommits(root) before reading the draft elsewhere.
 
 **Not when:**
 

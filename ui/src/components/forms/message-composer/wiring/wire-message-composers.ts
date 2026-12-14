@@ -9,7 +9,8 @@ type Root = HTMLElement | Document;
 
 const COMPOSER = '[data-component="message-composer"]';
 const ACTION = 'wa-button, button, [data-action]';
-const BUFFERED = '.kui-message-composer__field[data-commit-delay]';
+const FIELD = '.kui-message-composer__field';
+const BUFFERED = `${FIELD}[data-commit-delay]`;
 
 /** The `detail` of a `commitDelay` composer's `kui-commit` event: its text when it committed. */
 export interface MessageComposerCommitDetail {
@@ -41,13 +42,9 @@ const IME_KEY_CODE = 229;
 function composerFieldOf(
   target: EventTarget | null,
 ): HTMLTextAreaElement | null {
-  if (
-    !(target instanceof HTMLTextAreaElement) ||
-    !target.classList.contains('kui-message-composer__field')
-  )
-    return null;
-  const composer = target.closest<HTMLElement>(COMPOSER);
-  return composer?.dataset.submitOnEnter === 'true' ? target : null;
+  return target instanceof HTMLTextAreaElement && target.matches(FIELD)
+    ? target
+    : null;
 }
 
 function isUnavailable(action: Element): boolean {
@@ -99,13 +96,15 @@ export function wireMessageComposers(root: Root): () => void {
   };
   const onCompositionStart = (event: Event) => {
     const field = composerFieldOf(event.target);
-    if (field) composing.add(field);
+    if (!field) return;
+    composing.add(field);
+    cancelPendingCommit(field);
   };
   const onCompositionEnd = (event: Event) => {
     const field = composerFieldOf(event.target);
-    if (field) composing.delete(field);
-    const buffered = bufferedField(event.target);
-    if (buffered) settle(buffered);
+    if (!field) return;
+    composing.delete(field);
+    if (field.matches(BUFFERED)) settle(field);
   };
   const onBeforeInput = (event: Event) => {
     const field = bufferedField(event.target);
@@ -114,7 +113,8 @@ export function wireMessageComposers(root: Root): () => void {
   const onInput = (event: Event) => {
     const field = bufferedField(event.target);
     // A composition commits once, when it ends (`compositionend`).
-    if (field && !(event as InputEvent).isComposing) settle(field);
+    if (field && !composing.has(field) && !(event as InputEvent).isComposing)
+      settle(field);
   };
   // The capture-phase flushes below run before the application's own blur,
   // send, and submit handlers, so those see the committed text.
@@ -137,20 +137,20 @@ export function wireMessageComposers(root: Root): () => void {
     if (key.key !== 'Enter' || key.shiftKey || key.altKey) return;
     const field = composerFieldOf(key.target);
     if (!field || field.disabled) return;
+    const composer = field.closest<HTMLElement>(COMPOSER);
+    if (composer?.dataset.submitOnEnter !== 'true') return;
     if (key.isComposing || key.keyCode === IME_KEY_CODE || composing.has(field))
       return;
     key.preventDefault();
     if (key.repeat || field.value.trim() === '') return;
-    // composerFieldOf found the field inside a composer.
-    const action = field
-      .closest(COMPOSER)!
+    const action = composer
       .querySelector(':scope > .kui-toolbar > .kui-toolbar__trailing')
       ?.querySelector<HTMLElement>(ACTION);
     if (!action || isUnavailable(action)) return;
     flushPendingCommit(field);
     action.click();
   };
-  root.addEventListener('compositionstart', onCompositionStart);
+  root.addEventListener('compositionstart', onCompositionStart, true);
   root.addEventListener('compositionend', onCompositionEnd);
   root.addEventListener('keydown', onKeyDown);
   root.addEventListener('beforeinput', onBeforeInput, true);
@@ -159,7 +159,7 @@ export function wireMessageComposers(root: Root): () => void {
   root.addEventListener('click', onClick, true);
   root.addEventListener('submit', onSubmit, true);
   return () => {
-    root.removeEventListener('compositionstart', onCompositionStart);
+    root.removeEventListener('compositionstart', onCompositionStart, true);
     root.removeEventListener('compositionend', onCompositionEnd);
     root.removeEventListener('keydown', onKeyDown);
     root.removeEventListener('beforeinput', onBeforeInput, true);

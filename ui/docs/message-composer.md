@@ -126,7 +126,9 @@ app.addEventListener('kui-commit', (event) => {
 | Enter-to-send, form submit                                 | At once, before app code    |
 | During an IME composition                                  | Never; it waits for the end |
 
-The field keeps the person's text the whole time, and native `input` events
+Starting an IME composition cancels the pending typing timer. When the
+composition ends, the final value follows the same pause or immediate
+empty-state rules. The field keeps the person's text the whole time, and native `input` events
 are unchanged. Call `flushMessageComposerCommits(root)` before reading the
 draft elsewhere (saving, switching conversations, a page hide). Disposing the
 wiring cancels pending commits.

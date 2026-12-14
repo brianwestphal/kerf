@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Buffered `MessageComposer` commits wait for IME composition (KF-SHHT0E).** Starting a composition cancels a pending typing timer. The committed value still follows the usual pause or immediate empty-state transition.
+
 - **Buffered `TextField` commits wait for IME composition (KF-BX02PW).** Starting a composition cancels any pending typing timer. The commit delay starts again from the end of composition, so apps receive the final text.
 
 - **Restored `DialogSurface` enter animations finish (KF-326MM2).** The panel and backdrop can finish fading in even when the browser’s animation timeline starts later than the wall-clock timer.

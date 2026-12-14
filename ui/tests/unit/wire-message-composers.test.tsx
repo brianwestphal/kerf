@@ -406,6 +406,65 @@ describe('MessageComposer commitDelay (KF-AQ4Z5K)', () => {
     expect(commits).toEqual(['xか']);
   });
 
+  it.each([false, true])(
+    'cancels a pending timer during composition with submitOnEnter=%s',
+    (submitOnEnter) => {
+      const { host, field, commits, type } = buffered({
+        submitOnEnter,
+        value: 'draft',
+      });
+      type('draft n');
+      vi.advanceTimersByTime(70);
+      field.dispatchEvent(
+        new CompositionEvent('compositionstart', { bubbles: true }),
+      );
+      type('draft ni', { isComposing: true });
+      vi.advanceTimersByTime(300);
+      expect(commits).toEqual([]);
+
+      type('draft nih');
+      flushMessageComposerCommits(host);
+      field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      vi.advanceTimersByTime(300);
+      expect(commits).toEqual([]);
+
+      field.value = 'draft 你';
+      field.dispatchEvent(
+        new CompositionEvent('compositionend', { bubbles: true }),
+      );
+      vi.advanceTimersByTime(299);
+      expect(commits).toEqual([]);
+      vi.advanceTimersByTime(1);
+      expect(commits).toEqual(['draft 你']);
+      type('draft 你!');
+      vi.advanceTimersByTime(300);
+      expect(commits).toEqual(['draft 你', 'draft 你!']);
+    },
+  );
+
+  it.each([
+    ['', '你'],
+    ['draft', ''],
+  ])(
+    'commits the empty-state transition from %j to %j at compositionend',
+    (value, final) => {
+      const { field, commits, type } = buffered({ value });
+      field.dispatchEvent(
+        new CompositionEvent('compositionstart', { bubbles: true }),
+      );
+      type('ni', { isComposing: true });
+      vi.advanceTimersByTime(300);
+      expect(commits).toEqual([]);
+      field.value = final;
+      field.dispatchEvent(
+        new CompositionEvent('compositionend', { bubbles: true }),
+      );
+      expect(commits).toEqual([final]);
+      vi.advanceTimersByTime(300);
+      expect(commits).toEqual([final]);
+    },
+  );
+
   it('leaves unbuffered composers and stray events alone', () => {
     vi.useFakeTimers();
     const { host, field } = setup();

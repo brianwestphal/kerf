@@ -44,6 +44,7 @@ export function start(host: HTMLElement) {
             </Button>
           }
         />
+        <output data-draft>{draft.value}</output>
       </div>
     );
   });
