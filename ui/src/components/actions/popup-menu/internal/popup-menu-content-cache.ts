@@ -138,6 +138,10 @@ function hashEntry(entry: PopupMenuEntry): void {
     hashCode(0x3a);
     hashPart(JSON.stringify(entry.description));
   }
+  if (entry.accessibleDescription) {
+    hashCode(0x3b);
+    hashPart(JSON.stringify(entry.accessibleDescription));
+  }
   for (const child of entry.submenu ?? []) {
     hashCode(FIELD_SEPARATOR);
     hashEntry(child);

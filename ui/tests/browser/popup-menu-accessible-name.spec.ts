@@ -68,20 +68,31 @@ test('a context menu and its submenu are named', async ({ page }) => {
   ).toBeVisible();
 });
 
-for (const width of [390, 1280]) {
-  test(`record commands expose the secondary line as their description at ${width}px`, async ({
+for (const width of [390, 760, 1280]) {
+  test(`record commands announce the secondary line and status at ${width}px`, async ({
     page,
-    browserName,
-  }) => {
+  }, testInfo) => {
     await page.setViewportSize({ width, height: 850 });
     const trigger = page.getByRole('button', { name: 'Recent Tickets' });
-    await trigger.click();
+    await trigger.focus();
+    await page.keyboard.press('Enter');
     const menu = page.getByRole('menu', { name: 'Recent Tickets' });
     const item = menu.getByRole('menuitem', { name: 'KF-104', exact: true });
     await expect(item).toHaveAccessibleDescription(
-      'Keep the active project visible when the navigation panel opens',
+      'Keep the active project visible when the navigation panel opens. Draft',
     );
-    await expect(item.getByText('Draft')).toBeVisible();
+    const title = item.getByText(
+      'Keep the active project visible when the navigation panel opens',
+      { exact: true },
+    );
+    await expect(title).toHaveCount(1);
+    await expect(title).toBeVisible();
+    const badge = item.getByText('Draft', { exact: true });
+    await expect(badge).toHaveCount(1);
+    await expect(badge).toBeVisible();
+    await expect(
+      menu.getByRole('menuitem', { name: 'KF-101', exact: true }),
+    ).toHaveAccessibleDescription('Remember the last selected workspace');
     const layout = await item.evaluate((element) => {
       const label = element
         .querySelector('.kui-popup-menu__item-label')!
@@ -99,10 +110,30 @@ for (const width of [390, 1280]) {
       };
     });
     expect(layout).toEqual({ stacked: true, fits: true, overflow: 0 });
-    if (browserName === 'chromium')
-      await menu.screenshot({
-        path: `test-results/popup-menu-records-${width}.png`,
-        animations: 'disabled',
-      });
+    await menu.screenshot({
+      path: testInfo.outputPath(`KF-BTGT3H-records-${width}.png`),
+      animations: 'disabled',
+    });
+    await page.keyboard.press('End');
+    await page.keyboard.press('k');
+    await expect(item).toBeFocused();
+    const root = page
+      .locator('[data-component="popup-menu"]')
+      .filter({ has: trigger });
+    await root.evaluate((element) => {
+      element.addEventListener(
+        'kui-menu-select',
+        (event) => {
+          element.dataset.selected = (
+            event as CustomEvent<{ value: string }>
+          ).detail.value;
+        },
+        { once: true },
+      );
+    });
+    await page.keyboard.press('Enter');
+    await expect(root).toHaveAttribute('data-selected', 'KF-104');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
   });
 }

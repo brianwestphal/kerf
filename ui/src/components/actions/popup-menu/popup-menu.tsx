@@ -36,6 +36,8 @@ export interface PopupMenuItem {
   label: string;
   /** Quiet secondary text beneath the label, announced as the item description. */
   description?: string;
+  /** Accessible description override, for example to include a trailing status. */
+  accessibleDescription?: string;
   /** Delegated `data-action` the app handles when the item is chosen. */
   action?: string;
   /** The item's value, reported in the menu's `kui-menu-select` event. */
@@ -249,6 +251,8 @@ function renderItem(
   const ariaExpanded = entry.submenu ? 'false' : undefined;
   const tone = entry.tone === 'danger' ? 'danger' : undefined;
   const title = entry.disabled ? entry.disabledReason : undefined;
+  const accessibleDescription =
+    entry.accessibleDescription || entry.description;
   const item = (
     <button
       {...(entry.attributes ?? {})}
@@ -259,8 +263,8 @@ function renderItem(
       data-action={entry.action}
       value={entry.value}
       data-tone={tone}
-      aria-label={entry.description ? entry.label : undefined}
-      aria-description={entry.description || undefined}
+      aria-label={accessibleDescription ? entry.label : undefined}
+      aria-description={accessibleDescription || undefined}
       aria-checked={ariaChecked}
       aria-disabled={ariaDisabled}
       aria-haspopup={ariaHaspopup}

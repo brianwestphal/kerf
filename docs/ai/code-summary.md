@@ -1349,6 +1349,8 @@ navigation and typeahead, hover submenus with a CSS safe triangle,
 outside-press dismissal, the `kui-menu-select` choice event, and focus return;
 `internal/reveal-in-menu.ts` scrolls only the item's own menu. Browser
 coverage verifies the nested group structure and actions.
+Item markup keeps the visible `description` separate from the optional
+`accessibleDescription` override, and the cache tracks both fields.
 Its `internal/popup-menu-content-cache.ts` streams the `data-key` FNV-1a digest
 (plus an independent check hash) over the trigger and entry fields without
 joining them, and keeps a bounded LRU of each menu's static trigger and entry

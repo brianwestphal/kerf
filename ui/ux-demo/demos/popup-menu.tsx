@@ -28,6 +28,9 @@ import {
 
 import { popupRunStatuses, popupSortChoice } from './state.js';
 
+const draftTicketTitle =
+  'Keep the active project visible when the navigation panel opens';
+
 export function PopupMenuDemo() {
   const runs = popupRunStatuses.value;
   return (
@@ -103,8 +106,9 @@ export function PopupMenuDemo() {
           items={[
             {
               label: 'KF-104',
-              description:
-                'Keep the active project visible when the navigation panel opens',
+              description: draftTicketTitle,
+              accessibleDescription: `${draftTicketTitle}. Draft`,
+              value: 'KF-104',
               details: <Badge>Draft</Badge>,
             },
             {

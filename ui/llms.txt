@@ -531,6 +531,8 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   row, as in the catalog resource footer. `PopupMenu` items also support nested `submenu`
   actions, headings, dividers, checked or trailing choice marks, danger tone,
   and disabled reasons; nested headings/dividers stay out of keyboard choices;
+  `accessibleDescription` can announce an item's `description` together with
+  its trailing status while leaving the on-screen title and badge separate;
   a choice dispatches its `data-action` plus a bubbling `kui-menu-select` event whose
   `detail.checked` is the state a checkbox choice asks for (the app owns and
   renders that state);

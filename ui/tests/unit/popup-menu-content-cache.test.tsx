@@ -149,12 +149,12 @@ describe('PopupMenu content key and markup cache', () => {
     },
   );
 
-  it('refreshes the markup when only secondary text changes', () => {
-    const render = (description?: string) =>
+  it('refreshes the markup when the secondary text or its announcement changes', () => {
+    const render = (description?: string, accessibleDescription?: string) =>
       String(
         PopupMenu({
           text: 'Commands',
-          items: [{ label: 'Copy', description }],
+          items: [{ label: 'Copy', description, accessibleDescription }],
         }),
       );
     expect(render('')).toBe(render());
@@ -162,6 +162,12 @@ describe('PopupMenu content key and markup cache', () => {
     const second = render('Copy to file');
     expect(keyOf(first)).not.toBe(keyOf(second));
     expect(second).toContain('aria-description="Copy to file"');
+    expect(render('Copy to file', '')).toBe(second);
+    const withStatus = render('Copy to file', 'Copy to file. Draft');
+    expect(keyOf(withStatus)).not.toBe(keyOf(second));
+    expect(withStatus).toContain('aria-description="Copy to file. Draft"');
+    expect(withStatus).toContain('>Copy to file</span>');
+    expect(keyOf(render(undefined, 'Draft'))).not.toBe(keyOf(render('Draft')));
   });
 
   it('hashes a part below the long-part length by its characters', () => {

@@ -536,6 +536,10 @@ For a status `Badge` that opens a menu, pass the Badge as a `PopupMenu`'s
 `triggerContent` with `label` naming it, instead of wrapping it in an
 application button.
 
+For a described `PopupMenu` item with a trailing status badge, supply the
+title as `description` and the title plus status as `accessibleDescription`.
+The item's `label` stays its accessible name and typeahead text.
+
 For a count or dot on an icon control, pass `badge` (plus `badgeLabel` for its
 meaning) to an icon-only `Button`. On a `ToolbarControlGroup` button, pass
 `ToolbarButton` `badge` (a count, short text, or `true` for a dot) with
