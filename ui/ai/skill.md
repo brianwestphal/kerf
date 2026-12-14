@@ -540,6 +540,9 @@ For a described `PopupMenu` item with a trailing status badge, supply the
 title as `description` and the title plus status as `accessibleDescription`.
 The item's `label` stays its accessible name and typeahead text.
 
+On a toolbar `PopupMenu`, pair `focusRingOwner="group"` with
+`ToolbarControlGroup focusRing="outline"` to draw one outline at the group's edge.
+
 For a count or dot on an icon control, pass `badge` (plus `badgeLabel` for its
 meaning) to an icon-only `Button`. On a `ToolbarControlGroup` button, pass
 `ToolbarButton` `badge` (a count, short text, or `true` for a dot) with

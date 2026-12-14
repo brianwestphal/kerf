@@ -569,6 +569,8 @@ An icon-only PopupMenu inside a single icon ToolbarControlGroup fills the
 group's control slot so the glyph stays centered and the 40px trigger hit
 target survives in enabled and disabled states; text and mixed triggers size
 to their content.
+A PopupMenu can delegate its closed trigger outline to a ToolbarControlGroup
+with `focusRingOwner="group"` and group `focusRing="outline"`.
 `emphasis="primary"` gives a labeled PopupMenu trigger a filled brand action
 in its own layout or a ToolbarControlGroup. A wrapping footer toolbar can
 place it in the trailing zone with `placement="top-end"`, preserving the

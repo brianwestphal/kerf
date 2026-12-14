@@ -256,6 +256,14 @@
   overflow: visible;
 }
 
+/* An outline owned by the group reaches beyond the leading zone in WebKit. */
+.kui-toolbar__leading:has(
+  > .kui-toolbar-control-group[data-focus-ring="outline"]
+    > .kui-popup-menu[data-focus-ring-owner="group"]
+) {
+  overflow: visible;
+}
+
 .kui-toolbar__center {
   /* The center content never compresses below its own width (a group cannot
      shrink or clip its controls). The track above takes this as its minimum, so

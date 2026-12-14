@@ -59,6 +59,46 @@ export function PopupMenuDemo() {
           }
         />
       </CatalogExample>
+      <CatalogExample label="Toolbar Focus Ring" align="inline-control">
+        <Toolbar
+          label="Sort Focus Ring"
+          leading={(['group', 'popup-menu'] as const).map((owner) => (
+            <ToolbarControlGroup
+              single
+              nestedDropdown
+              shape="pill"
+              focusRing={owner === 'group' ? 'outline' : 'control'}
+            >
+              <PopupMenu
+                label={
+                  owner === 'group'
+                    ? 'Group Outline Sort'
+                    : 'Trigger Outline Sort'
+                }
+                icon={<LucideIcon icon={ArrowDownAZ} name="arrow-down-a-z" />}
+                caret={false}
+                focusRingOwner={owner === 'group' ? owner : undefined}
+                items={[
+                  {
+                    kind: 'radio',
+                    label: 'Recently Updated',
+                    action: 'sort-recent',
+                    value: 'recent',
+                    checked: popupSortChoice.value === 'recent',
+                  },
+                  {
+                    kind: 'radio',
+                    label: 'Priority',
+                    action: 'sort-priority',
+                    value: 'priority',
+                    checked: popupSortChoice.value === 'priority',
+                  },
+                ]}
+              />
+            </ToolbarControlGroup>
+          ))}
+        />
+      </CatalogExample>
       <CatalogExample
         label="Grouped Commands with Icons"
         align="inline-control"

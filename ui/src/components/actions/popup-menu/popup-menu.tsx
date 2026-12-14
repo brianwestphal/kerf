@@ -25,6 +25,7 @@ type PopupMenuDataAttributes = Readonly<
   Record<`data-${string}`, string | undefined> & {
     'data-action'?: never;
     'data-component'?: never;
+    'data-focus-ring-owner'?: never;
     'data-key'?: never;
     'data-morph-skip-children'?: never;
   }
@@ -176,6 +177,8 @@ export type PopupMenuProps = PopupMenuTrigger & {
    * height, or `compact`, the height and type of a compact `Button`.
    */
   size?: PopupMenuSize;
+  /** Let an enclosing ToolbarControlGroup with focusRing="outline" draw the trigger outline. */
+  focusRingOwner?: 'popup-menu' | 'group';
   /**
    * Quiet text at the bottom of the open menu, below its items, announced as
    * the menu's description. Submenus don't show it.
@@ -580,6 +583,7 @@ export function renderPopupMenu(
     disabled = false,
     emphasis = 'plain',
     size = 'default',
+    focusRingOwner = 'popup-menu',
     rootAttributes = {},
     slot,
     context = false,
@@ -653,6 +657,7 @@ export function renderPopupMenu(
           : undefined
       }
       data-size={size === 'compact' ? size : undefined}
+      data-focus-ring-owner={focusRingOwner === 'group' ? 'group' : undefined}
       style={
         anchor
           ? `--kui-popup-menu-context-x:${anchor.x}px;--kui-popup-menu-context-y:${anchor.y}px`

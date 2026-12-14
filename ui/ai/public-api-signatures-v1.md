@@ -636,7 +636,7 @@ export { FloatingToolbar, type FloatingToolbarPosition, type FloatingToolbarProp
 ## `@kerfjs/ui/popup-menu`
 
 ```ts
-export { P as PopupMenu, a as PopupMenuAnchor, b as PopupMenuDivider, c as PopupMenuElement, n as PopupMenuEmphasis, d as PopupMenuEntry, e as PopupMenuHeading, f as PopupMenuItem, g as PopupMenuPlacement, h as PopupMenuProps, i as PopupMenuRadioItem, p as PopupMenuSize, j as closePopupMenu, k as closedPopupMenuRoot, l as isPopupMenuOpen, o as openPopupMenu, m as openPopupMenuAt } from './popup-menu-CaeudAMo.js';
+export { P as PopupMenu, a as PopupMenuAnchor, b as PopupMenuDivider, c as PopupMenuElement, n as PopupMenuEmphasis, d as PopupMenuEntry, e as PopupMenuHeading, f as PopupMenuItem, g as PopupMenuPlacement, h as PopupMenuProps, i as PopupMenuRadioItem, p as PopupMenuSize, j as closePopupMenu, k as closedPopupMenuRoot, l as isPopupMenuOpen, o as openPopupMenu, m as openPopupMenuAt } from './popup-menu-KXD9MQr3.js';
 import 'kerfjs';
 import './semantic-content-BbzjvSu9.js';
 
@@ -1183,7 +1183,7 @@ export { CssFlex, CssFlexKeyword, CssLength, HorizontalAlignment, List, type Lis
 import { SafeHtml } from 'kerfjs';
 import { L as ListIconTile } from './list-icon-tile-B8dr97OW.js';
 export { a as ListIconTileColor, b as ListIconTileTone } from './list-icon-tile-B8dr97OW.js';
-import { d as PopupMenuEntry, g as PopupMenuPlacement } from './popup-menu-CaeudAMo.js';
+import { d as PopupMenuEntry, g as PopupMenuPlacement } from './popup-menu-KXD9MQr3.js';
 import './css-values.js';
 import './semantic-content-BbzjvSu9.js';
 
@@ -6450,7 +6450,7 @@ import './semantic-content-BbzjvSu9.js';
 import './list-action-row.js';
 import './list-icon-tile-B8dr97OW.js';
 import './css-values.js';
-import './popup-menu-CaeudAMo.js';
+import './popup-menu-KXD9MQr3.js';
 
 interface TreeListProps {
     /** Identifies the tree for `wireTreeList` and in tests. */
@@ -6510,7 +6510,7 @@ import { T as TreeListNode } from './tree-rows-DIQgpe2N.js';
 import './semantic-content-BbzjvSu9.js';
 import './list-action-row.js';
 import './list-icon-tile-B8dr97OW.js';
-import './popup-menu-CaeudAMo.js';
+import './popup-menu-KXD9MQr3.js';
 
 /** One column: the children of the node chosen in the column before it. */
 interface ExplorerColumn {

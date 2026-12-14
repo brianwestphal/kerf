@@ -1351,6 +1351,8 @@ outside-press dismissal, the `kui-menu-select` choice event, and focus return;
 coverage verifies the nested group structure and actions.
 Item markup keeps the visible `description` separate from the optional
 `accessibleDescription` override, and the cache tracks both fields.
+`popup-menu.css` implements trigger focus ownership in an enclosing outline
+ToolbarControlGroup, using the root attribute rendered by `focusRingOwner`.
 Its `internal/popup-menu-content-cache.ts` streams the `data-key` FNV-1a digest
 (plus an independent check hash) over the trigger and entry fields without
 joining them, and keeps a bounded LRU of each menu's static trigger and entry

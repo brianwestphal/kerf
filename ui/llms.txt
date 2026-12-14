@@ -552,7 +552,8 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   `Toolbar responsive="wrap-groups"`: each leading group shares a row with the
   trailing zone while it fits and otherwise moves, whole, to the next row. A
   Select or PopupMenu trigger drops its focus ring while its popup is open and
-  the ring follows the control's shape; never add ring CSS. Compact
+  the ring follows the control's shape. For a single outer PopupMenu outline,
+  pair `focusRingOwner="group"` with `ToolbarControlGroup focusRing="outline"`. Compact
   mixed groups keep standard item padding and raised selected chrome without an
   internal separator; the selected item paints over the outer border. For an
   avatar control, set `content="avatar"` and `avatarImage` on the group instead of

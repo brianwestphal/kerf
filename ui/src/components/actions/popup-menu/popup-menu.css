@@ -49,6 +49,11 @@
   outline: var(--kui-focus-ring);
   outline-offset: 1px;
 }
+.kui-toolbar-control-group[data-focus-ring="outline"]
+  > .kui-popup-menu[data-focus-ring-owner="group"]
+  > .kui-popup-menu__trigger:focus-visible {
+  outline: none;
+}
 .kui-popup-menu__trigger:disabled {
   opacity: 0.5;
   cursor: not-allowed;

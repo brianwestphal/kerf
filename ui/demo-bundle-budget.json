@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 492000,
-  "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 491902,
+  "totalJavaScriptGzip": 492100,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 492006,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8851,6 +8851,22 @@
         "measuredTotalJavaScriptGzip": 491902,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 492000
+      }
+    },
+    {
+      "at": "2026-12-14T08:28:24.252Z",
+      "reason": "KF-MV6ZJN adds a toolbar focus owner and radio comparison demo",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 491902,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 492006,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492100
       }
     }
   ]

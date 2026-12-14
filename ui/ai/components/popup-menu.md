@@ -13,6 +13,7 @@ A typed action menu with nested choices, selected state, and optional pointer-an
 - Group related commands under headings and dividers in one popup.
 - Nest decisions under a parent command, show checked or trailing choice state, or open a context menu at pointer coordinates.
 - Use an item's accessibleDescription to announce its visible description and trailing status together while keeping the label as its accessible name.
+- Set focusRingOwner=group inside a ToolbarControlGroup with focusRing=outline to let the group paint the closed trigger's outline.
 - Make a status Badge the trigger of a menu (a ticket status with a nested phase submenu): pass triggerContent with the Badge and label for the name, instead of wrapping the Badge in an application button.
 
 **Not when:**

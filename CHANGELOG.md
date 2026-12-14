@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **A PopupMenu can use its toolbar group's focus ring (KF-MV6ZJN).** Set `focusRingOwner="group"` in a `ToolbarControlGroup` with `focusRing="outline"` to draw one outer outline on the closed trigger. Focus moves into the menu when opened and returns to the trigger on dismissal.
+
 - **PopupMenu items can announce a trailing status (KF-BTGT3H).** Set `accessibleDescription` to give assistive technology the item's secondary text and status while keeping the title and badge separate on screen.
 
 - **`@kerfjs/ui`: a static `ListItem` reorders as a whole and can be highlighted (KF-JN5PSE).** A `ListItem` without `action` that has `draggable` and an `itemId` becomes its own focus stop: Alt+Shift+ArrowUp or Alt+Shift+ArrowDown moves it, and `wireListReorder` drags it from its own surface, while the controls in its `trailing` keep their own keys and pointer behavior. `highlighted` tints a static row with the quiet brand fill (`--kui-list-item-highlighted-background` / `-border`). Together with the grouped `List` this covers everything `FramedList` did.
