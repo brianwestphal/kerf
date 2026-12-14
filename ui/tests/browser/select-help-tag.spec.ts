@@ -284,8 +284,8 @@ test('an icon-only PopupMenu names its trigger; a text trigger has no tag', asyn
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
   const textMenu = page
-    .locator('[data-demo="popup-menu"] .kui-popup-menu')
-    .nth(1);
+    .getByRole('region', { name: 'Grouped Commands with Icons' })
+    .locator('[data-component="popup-menu"]');
   await textMenu.getByRole('button', { name: 'Actions', exact: true }).hover();
   // Intentional fixed wait: proves a negative past HELP_TAG_SHOW_DELAY.
   await page.waitForTimeout(700);

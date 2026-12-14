@@ -193,7 +193,9 @@ test('PopupMenu opens from its toolbar trigger and dispatches the chosen command
   await expect(page.locator('.catalog-log')).toHaveText('Sorted by priority');
 
   // Headings, dividers, item icons, and disabled items.
-  const grouped = demo.locator('[data-component="popup-menu"]').nth(1);
+  const grouped = demo
+    .getByRole('region', { name: 'Grouped Commands with Icons' })
+    .locator('[data-component="popup-menu"]');
   await grouped.getByRole('button', { name: 'Actions' }).click();
   await expect(
     grouped.locator('.kui-popup-menu__heading', { hasText: 'Ticket' }),
