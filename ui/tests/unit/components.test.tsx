@@ -64,7 +64,14 @@ import {
   PopupSurface,
 } from '../../src/components/surfaces/surface-scaffold/surface-scaffold.js';
 import { Text } from '../../src/components/typography/text/text.js';
-import { flex, px, rem, uiColor } from '../../src/shared/styles/css-values.js';
+import {
+  fillColor,
+  flex,
+  foregroundColor,
+  px,
+  rem,
+  uiColor,
+} from '../../src/shared/styles/css-values.js';
 
 const asHtml = (value: unknown) => String(value);
 const icon = LucideIcon({ icon: Circle, name: 'circle' });
@@ -275,6 +282,25 @@ describe('production UI primitives', () => {
     expect(plain).not.toContain('data-truncate');
     expect(plain).not.toContain('title=');
     expect(plain).not.toContain('kui-badge__label');
+  });
+
+  it('combines a solid Badge palette with truncation and its full-text title', () => {
+    const props = {
+      children: 'Needs attention',
+      maxWidth: px(80),
+      palette: {
+        fill: fillColor('#ffcc00'),
+        foreground: foregroundColor('#1a1a1a'),
+      },
+    };
+    const solid = asHtml(Badge({ ...props, appearance: 'solid' }));
+    expect(solid).toContain(
+      'style="--_kui-badge-max-width:80px;--_kui-badge-fill-solid:#ffcc00;--_kui-badge-on-solid:#1a1a1a"',
+    );
+    expect(solid).toContain('title="Needs attention"');
+    expect(asHtml(Badge(props))).toContain(
+      'style="--_kui-badge-max-width:80px"',
+    );
   });
 
   it('renders a text-free Badge dot as a labeled image or a decorative mark', () => {
@@ -4133,6 +4159,18 @@ describe('production UI primitives', () => {
     expect(render({ badge: 2, badgeTone: 'info' }).badge?.dataset.tone).toBe(
       'info',
     );
+    const badgePalette = {
+      fill: fillColor('#ffcc00'),
+      foreground: foregroundColor('#1a1a1a'),
+    };
+    expect(
+      render({
+        badge: 2,
+        badgeTone: 'warning',
+        badgePalette,
+      }).badge?.getAttribute('style'),
+    ).toBe('--_kui-badge-fill-solid:#ffcc00;--_kui-badge-on-solid:#1a1a1a');
+    expect(render({ badge: 0, badgePalette }).badge).toBeNull();
     // 0 (or less) and empty text render no badge at all.
     expect(render({ badge: 0 }).badge).toBeNull();
     expect(render({ badge: -1 }).badge).toBeNull();
@@ -4147,7 +4185,12 @@ describe('production UI primitives', () => {
       'New',
     );
     // `true` is a decorative dot.
-    const dot = render({ badge: true, badgeTone: 'warning' }).badge;
+    const dot = render({
+      badge: true,
+      badgeTone: 'warning',
+      badgePalette,
+    }).badge;
+    expect(dot?.hasAttribute('style')).toBe(false);
     expect(dot?.dataset).toMatchObject({
       size: 'dot',
       tone: 'warning',

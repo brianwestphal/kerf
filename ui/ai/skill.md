@@ -553,6 +553,10 @@ such as a toolbar view switcher's, pass the same `badge`, `badgeTone`, and
 `badgeMax` on the choice and name the count in its `label` and `title`
 ("Workers View, 2 live"); give it icon `content`, since `label` is otherwise
 also the visible text. Never position a badge with application CSS.
+When the choice's count or text badge needs a specific color pair, set
+`badgePalette={{ fill: fillColor('#ffcc00'), foreground: foregroundColor('#1a1a1a') }}`
+with the helpers from `@kerfjs/ui/css-values`. Choose a pair that keeps text
+readable in each theme. Solid text `Badge` takes the same pair as `palette`.
 
 If the primary toolbar has search, make it search or filter the primary searchable content of the current page or view. Rebind its scope and available filters on sub-pages and alternate views; do not wire it only to the first view. Potentially long lists, especially dynamic or user-generated ones, should normally be searchable or filterable. Omit search where the page has no searchable content. `SearchField` supplies the editor; the application owns which content the query filters.
 

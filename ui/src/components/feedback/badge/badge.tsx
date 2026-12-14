@@ -2,7 +2,11 @@ import { isSafeHtml, type SafeHtml } from 'kerfjs';
 
 import type { BoundText } from '../../../shared/content/bound-text.js';
 import { filterDataAttributes } from '../../../shared/dom/extension-attributes.js';
-import type { CssLength } from '../../../shared/styles/css-values.js';
+import type {
+  CssColor,
+  CssForegroundColor,
+  CssLength,
+} from '../../../shared/styles/css-values.js';
 import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
 
 export type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
@@ -12,6 +16,12 @@ export type BadgeAppearance = 'quiet' | 'solid' | 'outline';
 export type BadgeShape = 'pill' | 'rounded';
 /** Size of a text badge. A text-free dot is the separate `size: 'dot'` form. */
 export type BadgeSize = 'compact' | 'default';
+
+/** App-owned colors for a solid text badge. Choose a pair with readable contrast. */
+export interface BadgePalette {
+  fill: CssColor;
+  foreground: CssForegroundColor;
+}
 
 const badgeProtectedAttributes = new Set([
   'data-component',
@@ -68,6 +78,8 @@ export interface BadgeTextProps extends BadgeCommonProps {
   /** Decorative leading icon, normally an unsized LucideIcon, 4px before the text. */
   icon?: SafeHtml;
   appearance?: BadgeAppearance;
+  /** Override the semantic tone colors for a solid text badge. */
+  palette?: BadgePalette;
   shape?: BadgeShape;
   size?: BadgeSize;
   /**
@@ -110,6 +122,7 @@ export type BadgeDotProps = BadgeCommonProps & {
   size: 'dot';
   children?: never;
   appearance?: never;
+  palette?: never;
   shape?: never;
   maxWidth?: never;
 } & (BadgeDotLabeled | BadgeDotDecorative);
@@ -154,6 +167,7 @@ export function Badge(props: BadgeProps) {
     children,
     icon,
     appearance = 'quiet',
+    palette,
     shape = 'pill',
     size = 'default',
     maxWidth,
@@ -162,6 +176,11 @@ export function Badge(props: BadgeProps) {
   } = props;
   const named = !ariaHidden && Boolean(label?.trim());
   const truncates = maxWidth !== undefined;
+  let style = truncates ? `--_kui-badge-max-width:${maxWidth}` : undefined;
+  if (appearance === 'solid' && palette) {
+    const colors = `--_kui-badge-fill-solid:${palette.fill};--_kui-badge-on-solid:${palette.foreground}`;
+    style = style ? `${style};${colors}` : colors;
+  }
   // A truncated label keeps its full text as the hover tooltip.
   const tooltip =
     title ??
@@ -184,7 +203,7 @@ export function Badge(props: BadgeProps) {
       data-has-icon={icon === undefined ? undefined : 'true'}
       data-truncate={truncates ? 'true' : undefined}
       data-placement={placement === 'corner' ? 'corner' : undefined}
-      style={truncates ? `--_kui-badge-max-width:${maxWidth}` : undefined}
+      style={style}
       role={named ? 'img' : undefined}
       aria-label={named ? label : undefined}
       aria-hidden={ariaHidden ? 'true' : undefined}

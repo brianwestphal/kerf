@@ -1869,6 +1869,8 @@ Inset hover and selection surfaces use the foundation
 `--kui-layout-highlight-inset` contract: component CSS subtracts the full inset
 from the owning outer radius, and nested toolbar SegmentedControl choices use
 the group's derived highlight radius so pill and rounded corners stay concentric.
+SegmentedControl passes a choice's `badgePalette` through its existing solid
+Badge composition. Badge applies the pair to its own solid color variables.
 
 `DisclosureArrow` ships an 18px root-scaled default through compiled
 `remify(18px)` CSS; its typed `size` prop sets the retained

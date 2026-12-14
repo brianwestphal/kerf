@@ -191,6 +191,8 @@ test('segmented control choices carry a corner count badge on a toolbar and a fi
             ariaHidden: badge.getAttribute('aria-hidden'),
             pointer: style.pointerEvents,
             ring: style.boxShadow,
+            fill: style.backgroundColor,
+            foreground: style.color,
             dot: badge.dataset.size === 'dot',
             height: mark.height,
             iconOverlap: mark.bottom - icon.top,
@@ -213,6 +215,10 @@ test('segmented control choices carry a corner count badge on a toolbar and a fi
         expect(list).toEqual({ value: 'list', badge: null });
         expect(workers!.badge!.text).toBe('2');
         expect(notifications!.badge!.text).toBe('99+');
+        expect(notifications!.badge).toMatchObject({
+          fill: 'rgb(255, 204, 0)',
+          foreground: 'rgb(26, 26, 26)',
+        });
         expect(settings!.badge!.dot).toBe(true);
         for (const item of [workers, notifications, settings]) {
           const badge = item!.badge!;
@@ -252,3 +258,38 @@ test('segmented control choices carry a corner count badge on a toolbar and a fi
     }
   }
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`a Notifications count keeps its paired palette in ${colorScheme} appearance`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/?component=segmented-control');
+    await expect(page.locator('[data-action="toggle-theme"]')).toHaveAttribute(
+      'data-theme-preview',
+      colorScheme,
+    );
+    const example = page.getByRole('region', {
+      name: 'Notification Badge Palette',
+    });
+    const choice = example.getByRole('button', {
+      name: 'Notifications, 2 Unread',
+    });
+    const badge = choice.locator('[data-component="badge"]');
+    await choice.click();
+    for (const width of [1280, 760, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      await expect(badge).toHaveText('2');
+      await expect(badge).toHaveAttribute('aria-hidden', 'true');
+      await expect(badge).toHaveCSS('background-color', 'rgb(255, 204, 0)');
+      await expect(badge).toHaveCSS('color', 'rgb(26, 26, 26)');
+      await expect(badge).toHaveCSS('height', '16px');
+      await expect(badge).toHaveCSS('box-shadow', /0px 0px 0px 2px/);
+      await example.screenshot({
+        path: testInfo.outputPath(`KF-WP2BJJ-${colorScheme}-${width}.png`),
+        animations: 'disabled',
+      });
+    }
+  });
+}

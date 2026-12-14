@@ -83,7 +83,7 @@
       ],
       "variants": [
         "neutral, info, pop, success, warning, or danger tone",
-        "quiet, solid, or outline appearance",
+        "quiet, solid, or outline appearance; solid text badges accept a paired fill and foreground",
         "pill or rounded shape",
         "compact or default size, or a text-free dot (size: 'dot')",
         "labeled or decorative duplicate",
@@ -6736,7 +6736,7 @@
         "small",
         "placeholder (loading)",
         "disabled (whole control)",
-        "choice corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone"
+        "choice corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone; badgePalette pairs a custom fill and foreground for count and text badges"
       ],
       "accessibility": [
         "Keep choice labels meaningful and every enabled native button in sequential Tab order."

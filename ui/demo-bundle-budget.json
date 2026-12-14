@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 492100,
-  "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 492006,
+  "totalJavaScriptGzip": 492300,
+  "measuredLargestJavaScriptGzip": 164547,
+  "measuredTotalJavaScriptGzip": 492201,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8867,6 +8867,22 @@
         "measuredTotalJavaScriptGzip": 492006,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 492100
+      }
+    },
+    {
+      "at": "2026-12-14T08:35:07.338Z",
+      "reason": "KF-WP2BJJ supports a paired badge palette and demonstrates the Notifications count",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 492006,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492100
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 492201,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492300
       }
     }
   ]

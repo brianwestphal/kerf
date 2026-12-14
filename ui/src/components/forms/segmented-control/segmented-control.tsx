@@ -8,7 +8,7 @@ import {
   type RootDataAttributes,
 } from '../../../shared/dom/extension-attributes.js';
 import type { SemanticTone } from '../../../shared/styles/semantic-tone.js';
-import { Badge } from '../../feedback/badge/badge.js';
+import { Badge, type BadgePalette } from '../../feedback/badge/badge.js';
 
 export type SegmentedControlAppearance = 'filled' | 'outlined' | 'toolbar';
 export type SegmentedControlShape = 'rounded' | 'pill';
@@ -34,6 +34,8 @@ export interface SegmentedControlChoice<Value extends string = string> {
   badge?: BadgeValue;
   /** The badge's tone (default `danger`). */
   badgeTone?: SemanticTone;
+  /** Paired fill and text colors for a count or text badge, overriding badgeTone. */
+  badgePalette?: BadgePalette;
   /**
    * The largest count shown in full; a larger count shows as `{badgeMax}+`
    * (default 99, so 100 shows "99+"). Text badges are shown as given.
@@ -138,6 +140,7 @@ export function SegmentedControl<Value extends string>({
               <ChoiceBadge
                 badge={choice.badge}
                 tone={choice.badgeTone ?? 'danger'}
+                palette={choice.badgePalette}
                 max={choice.badgeMax ?? 99}
               />
             )}
@@ -153,10 +156,12 @@ export function SegmentedControl<Value extends string>({
 function ChoiceBadge({
   badge,
   tone,
+  palette,
   max,
 }: {
   badge: BadgeValue | undefined;
   tone: SemanticTone;
+  palette?: BadgePalette;
   max: number;
 }) {
   if (badge === true)
@@ -166,6 +171,7 @@ function ChoiceBadge({
   return (
     <Badge
       tone={tone}
+      palette={palette}
       appearance="solid"
       size="compact"
       placement="corner"

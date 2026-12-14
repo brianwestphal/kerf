@@ -1236,7 +1236,9 @@ const stopActions = delegateActions(app, 'click', {
     )
       inspectorSection.value = value;
     if (
-      (id === 'corner-count-toolbar' || id === 'corner-count-track') &&
+      (id === 'corner-count-toolbar' ||
+        id === 'corner-count-track' ||
+        id === 'notification-badge-palette') &&
       (value === 'list' ||
         value === 'workers' ||
         value === 'notifications' ||

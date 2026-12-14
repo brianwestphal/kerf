@@ -30,7 +30,7 @@ Exact prop names and types: [`@kerfjs/ui/badge`](../public-api-signatures-v1.md#
 **Variants (configure, do not restyle):**
 
 - neutral, info, pop, success, warning, or danger tone
-- quiet, solid, or outline appearance
+- quiet, solid, or outline appearance; solid text badges accept a paired fill and foreground
 - pill or rounded shape
 - compact or default size, or a text-free dot (size: 'dot')
 - labeled or decorative duplicate

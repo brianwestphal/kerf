@@ -1044,6 +1044,9 @@ created, input }`. Never use a hand-styled `<input list>` + `<datalist>`.
   `title`. A `SegmentedControl` choice (such as a toolbar view switcher's)
   takes the same `badge`, `badgeTone`, and `badgeMax`; the control owns its
   placement over the choice's icon and its ring against the segment's fill.
+  Set `badgePalette` with `fill` and `foreground` from the `fillColor()` and
+  `foregroundColor()` helpers to override count and text badge colors together.
+  Solid text `Badge` accepts the same pair through `palette`.
   Name the count in the choice's `label` and `title`, and give a badged
   choice its own `content` (its `label` is otherwise also the visible text).
   Never imitate an exclusive view switch with group buttons to get a badge.

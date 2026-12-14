@@ -41,7 +41,7 @@ Exact prop names and types: [`@kerfjs/ui/segmented-control`](../public-api-signa
 - small
 - placeholder (loading)
 - disabled (whole control)
-- choice corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone
+- choice corner badge: count (hidden at 0, capped at badgeMax as 99+), short text, or dot, in any semantic badgeTone; badgePalette pairs a custom fill and foreground for count and text badges
 
 ## Composition
 

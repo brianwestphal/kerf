@@ -1,6 +1,7 @@
 import '@kerfjs/ui/lucide-icon.css';
 
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
+import { fillColor, foregroundColor } from '@kerfjs/ui/css-values';
 import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { SegmentedControl } from '@kerfjs/ui/segmented-control';
 import { Text } from '@kerfjs/ui/text';
@@ -13,6 +14,11 @@ import {
   inspectorSection,
   toolbarChoice,
 } from './state.js';
+
+const notificationBadgePalette = {
+  fill: fillColor('#ffcc00'),
+  foreground: foregroundColor('#1a1a1a'),
+};
 
 /** The Corner Count demo's view switcher: 0, 2, 99+, and a dot. */
 function cornerCountChoices() {
@@ -37,6 +43,7 @@ function cornerCountChoices() {
       title: '128 notifications pending',
       content: <LucideIcon icon={Bell} name="bell" />,
       badge: 128,
+      badgePalette: notificationBadgePalette,
     },
     {
       value: 'settings' as const,
@@ -113,6 +120,38 @@ export function SegmentedControlDemo() {
           action="select-segment-demo"
           choices={cornerCountChoices()}
         />
+      </CatalogExample>
+      <CatalogExample label="Notification Badge Palette" align="inline-control">
+        <ToolbarControlGroup>
+          <SegmentedControl
+            id="notification-badge-palette"
+            label="Workspace Notifications"
+            value={
+              cornerCountView.value === 'notifications'
+                ? 'notifications'
+                : 'list'
+            }
+            action="select-segment-demo"
+            appearance="toolbar"
+            shape="pill"
+            size="compact"
+            choices={[
+              {
+                value: 'list',
+                label: 'List View',
+                content: <LucideIcon icon={List} name="list" />,
+              },
+              {
+                value: 'notifications',
+                label: 'Notifications, 2 Unread',
+                title: '2 unread notifications',
+                content: <LucideIcon icon={Bell} name="bell" />,
+                badge: 2,
+                badgePalette: notificationBadgePalette,
+              },
+            ]}
+          />
+        </ToolbarControlGroup>
       </CatalogExample>
       <CatalogExample
         label="Rounded Rectangle"

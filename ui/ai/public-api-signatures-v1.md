@@ -4082,6 +4082,9 @@ import { B as BadgeValue } from './badge-text-Bji5rE_Z.js';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
 import { R as RootDataAttributes } from './extension-attributes-CnqvBmj3.js';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
+import { BadgePalette } from './badge.js';
+import './bound-text-APboV7wZ.js';
+import './css-values.js';
 
 type SegmentedControlAppearance = 'filled' | 'outlined' | 'toolbar';
 type SegmentedControlShape = 'rounded' | 'pill';
@@ -4105,6 +4108,8 @@ interface SegmentedControlChoice<Value extends string = string> {
     badge?: BadgeValue;
     /** The badge's tone (default `danger`). */
     badgeTone?: SemanticTone;
+    /** Paired fill and text colors for a count or text badge, overriding badgeTone. */
+    badgePalette?: BadgePalette;
     /**
      * The largest count shown in full; a larger count shows as `{badgeMax}+`
      * (default 99, so 100 shows "99+"). Text badges are shown as given.
@@ -5044,7 +5049,7 @@ export { type ActionHandler, type DelegateActionsOptions, action, delegateAction
 ```ts
 import { SafeHtml } from 'kerfjs';
 import { B as BoundText } from './bound-text-APboV7wZ.js';
-import { CssLength } from './css-values.js';
+import { CssColor, CssForegroundColor, CssLength } from './css-values.js';
 import { S as SemanticTone } from './semantic-tone-CdW013KF.js';
 
 /** @deprecated Use SemanticTone. */
@@ -5053,6 +5058,11 @@ type BadgeAppearance = 'quiet' | 'solid' | 'outline';
 type BadgeShape = 'pill' | 'rounded';
 /** Size of a text badge. A text-free dot is the separate `size: 'dot'` form. */
 type BadgeSize = 'compact' | 'default';
+/** App-owned colors for a solid text badge. Choose a pair with readable contrast. */
+interface BadgePalette {
+    fill: CssColor;
+    foreground: CssForegroundColor;
+}
 /** Application `data-*` identity on the badge root; Badge-owned markers stay protected. */
 type BadgeRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
     'data-component'?: never;
@@ -5092,6 +5102,8 @@ interface BadgeTextProps extends BadgeCommonProps {
     /** Decorative leading icon, normally an unsized LucideIcon, 4px before the text. */
     icon?: SafeHtml;
     appearance?: BadgeAppearance;
+    /** Override the semantic tone colors for a solid text badge. */
+    palette?: BadgePalette;
     shape?: BadgeShape;
     size?: BadgeSize;
     /**
@@ -5131,6 +5143,7 @@ type BadgeDotProps = BadgeCommonProps & {
     size: 'dot';
     children?: never;
     appearance?: never;
+    palette?: never;
     shape?: never;
     maxWidth?: never;
 } & (BadgeDotLabeled | BadgeDotDecorative);
@@ -5138,7 +5151,7 @@ type BadgeProps = BadgeTextProps | BadgeDotProps;
 /** Compact, non-interactive metadata whose tone, emphasis, and shape are configured by props. */
 declare function Badge(props: BadgeProps): SafeHtml;
 
-export { Badge, type BadgeAppearance, type BadgeDotProps, type BadgePlacement, type BadgeProps, type BadgeRootAttributes, type BadgeShape, type BadgeSize, type BadgeTextProps, type BadgeTone, SemanticTone };
+export { Badge, type BadgeAppearance, type BadgeDotProps, type BadgePalette, type BadgePlacement, type BadgeProps, type BadgeRootAttributes, type BadgeShape, type BadgeSize, type BadgeTextProps, type BadgeTone, SemanticTone };
 ```
 
 ## `@kerfjs/ui/chip`

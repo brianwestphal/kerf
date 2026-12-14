@@ -614,6 +614,9 @@ sits over its block end with an optional `scrim`. Static without scroll-driven
 animation support (Firefox today), under reduced motion, the
 `data-kui-effects="static"` switch, or `update: slow`; a hard edge over solid
 `fadeTo` under reduced transparency or increased contrast.
+SegmentedControl choices accept a typed `badgePalette` fill and foreground
+for their decorative corner count or text badge. Solid text Badge accepts the
+same pair through `palette`. The choice label carries the count's meaning.
 ChoiceChips (shipped) is the wrapping exclusive choice for a visible set too
 large for SegmentedControl: separate pills over native radios (one Tab stop,
 arrow-key selection, real form value), with color swatches including a
