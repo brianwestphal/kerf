@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 492500,
-  "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 492494,
+  "largestJavaScriptGzip": 198500,
+  "totalJavaScriptGzip": 491400,
+  "measuredLargestJavaScriptGzip": 198408,
+  "measuredTotalJavaScriptGzip": 491333,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8899,6 +8899,22 @@
         "measuredTotalJavaScriptGzip": 492494,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 492500
+      }
+    },
+    {
+      "at": "2026-12-17T08:57:23.364Z",
+      "reason": "KF-0XSN2K: removed FramedList and its demo, the only eager importer of Web Awesome's wa-button; that dependency now loads only with the lazy Web Awesome demos chunk, so startup shrinks while that chunk grows",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 492494,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492500
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 198408,
+        "measuredTotalJavaScriptGzip": 491333,
+        "largestJavaScriptGzip": 198500,
+        "totalJavaScriptGzip": 491400
       }
     }
   ]

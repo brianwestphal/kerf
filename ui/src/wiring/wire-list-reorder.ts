@@ -26,14 +26,13 @@ export interface WireListReorderOptions {
 }
 
 const ROW =
-  '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"], [data-component="framed-list-row"], [data-component="content-item"][data-interactive="true"]';
+  '[data-component="list-item"], [data-component="list-item-link"], [data-component="list-action-row"], [data-component="content-item"][data-interactive="true"]';
 // Rows that drag and move only from their own surface, so the controls they
 // hold keep their own keys and pointer behavior. A static ListItem is a div
 // (KF-JN5PSE); an interactive one is the button itself.
 const ROOT_SOURCE =
-  '[data-component="framed-list-row"], [data-component="content-item"], div[data-component="list-item"]';
+  '[data-component="content-item"], div[data-component="list-item"]';
 const LIST = '[data-component="list"]';
-const FRAMED_LIST = '[data-component="framed-list"]';
 const DRAG_TYPE = 'application/x-kerf-list-items';
 
 /**
@@ -71,16 +70,11 @@ function reorderable(row: HTMLElement): boolean {
 
 /** The list a row reorders within: its List, or its parent element. */
 function scopeOf(row: HTMLElement): HTMLElement | undefined {
-  if (row.dataset.component === 'framed-list-row')
-    return row.closest<HTMLElement>(FRAMED_LIST) ?? undefined;
   return row.closest<HTMLElement>(LIST) ?? row.parentElement ?? undefined;
 }
 
 function scopeId(scope: HTMLElement): string | undefined {
-  return (
-    scope.dataset.listId ||
-    (scope.matches(FRAMED_LIST) ? scope.id || undefined : undefined)
-  );
+  return scope.dataset.listId || undefined;
 }
 
 function rowsIn(scope: HTMLElement): HTMLElement[] {
@@ -122,9 +116,9 @@ function focusTarget(row: HTMLElement): HTMLElement {
 
 /**
  * Wire native drag-and-drop and Alt+Shift+ArrowUp/ArrowDown reordering for
- * draggable `ListItem`, `ListItemLink`, `ListActionRow`, `FramedListRow`, and
+ * draggable `ListItem`, `ListItemLink`, `ListActionRow`, and
  * interactive `ContentItem` rows below `root`.
- * Rows reorder within their `List`, `FramedList`, or parent element and are identified by
+ * Rows reorder within their `List` or parent element and are identified by
  * `itemId`. Dragging a selected or pressed row moves every selected row of
  * its list. While a pointer drag is in progress the wiring paints the same
  * `data-dragging` / `data-drop-position` attributes the rows' `dragging` and
@@ -176,9 +170,12 @@ export function wireListReorder(
         (candidate) => {
           if (candidate.dataset.itemId !== itemId) return false;
           const candidateScope = scopeOf(candidate);
+          // A list without an id is found again by identity while it is
+          // still connected, so a move in one of two unnamed lists refocuses
+          // the row in that list; a re-rendered one is matched by its id.
           return (
             candidateScope &&
-            (listId === undefined && scope.matches(FRAMED_LIST)
+            (listId === undefined && scope.isConnected
               ? candidateScope === scope
               : scopeId(candidateScope) === listId)
           );

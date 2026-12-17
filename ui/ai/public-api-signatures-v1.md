@@ -2142,9 +2142,9 @@ interface WireListReorderOptions {
 declare function reorderListItems<T>(items: readonly T[], getId: (item: T) => string, sourceIds: readonly string[], target: ListReorderTarget): T[];
 /**
  * Wire native drag-and-drop and Alt+Shift+ArrowUp/ArrowDown reordering for
- * draggable `ListItem`, `ListItemLink`, `ListActionRow`, `FramedListRow`, and
+ * draggable `ListItem`, `ListItemLink`, `ListActionRow`, and
  * interactive `ContentItem` rows below `root`.
- * Rows reorder within their `List`, `FramedList`, or parent element and are identified by
+ * Rows reorder within their `List` or parent element and are identified by
  * `itemId`. Dragging a selected or pressed row moves every selected row of
  * its list. While a pointer drag is in progress the wiring paints the same
  * `data-dragging` / `data-drop-position` attributes the rows' `dragging` and
@@ -6379,77 +6379,6 @@ interface ValuePreviewProps {
 declare function ValuePreview({ label, value, minHeight, maxHeight, id, className, slot, rootAttributes, }: ValuePreviewProps): kerfjs.SafeHtml;
 
 export { ValuePreview, type ValuePreviewProps };
-```
-
-## `@kerfjs/ui/framed-list`
-
-```ts
-import * as kerfjs from 'kerfjs';
-import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
-
-/** The frame's fill: the lowered surface (as `ValueTable`), or the page surface. */
-type FramedListSurface = 'lowered' | 'base';
-type FramedListRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
-    'data-component'?: never;
-    'data-surface'?: never;
-}>;
-type FramedListRowRootAttributes = Readonly<Record<`data-${string}`, string | undefined> & {
-    'data-component'?: never;
-    'data-highlighted'?: never;
-    'data-item-id'?: never;
-    'data-dragging'?: never;
-    'data-drop-position'?: never;
-}>;
-interface FramedListProps {
-    /** `FramedListRow` children. */
-    children: KerfUiContent;
-    /** Accessible name for the list, when no heading names it. */
-    label?: string;
-    /** Frame fill; defaults to `lowered`, matching `ValueTable`. */
-    surface?: FramedListSurface;
-    id?: string;
-    className?: string;
-    /** Safe `data-*` metadata; FramedList-owned markers stay protected. */
-    rootAttributes?: FramedListRootAttributes;
-    /** Native named-slot assignment when composed inside a web component. */
-    slot?: string;
-}
-interface FramedListRowProps {
-    /** Arbitrary row content: a `Row` of copy and controls, a keycap, … */
-    children: KerfUiContent;
-    /** Tint the row (the row being edited or the current item). */
-    highlighted?: boolean;
-    /** Stable identity used by wireListReorder. */
-    itemId?: string;
-    /** Enable pointer reorder and Alt+Shift+ArrowUp/ArrowDown from row focus. */
-    draggable?: boolean;
-    dragging?: boolean;
-    dropPosition?: 'before' | 'after';
-    id?: string;
-    className?: string;
-    /** Safe `data-*` metadata; FramedListRow-owned markers stay protected. */
-    rootAttributes?: FramedListRowRootAttributes;
-}
-/**
- * An inset-grouped list (the settings-list pattern): one rounded, bordered
- * frame with 1px dividers between rows of arbitrary content. `ValueTable` is
- * the same frame for label/value facts; this one takes any row content.
- *
- * @deprecated KF-CQYM8J: use `List presentation="grouped"` with `ListItem`
- * and `ListActionRow` rows. A static `ListItem` takes a `trailing` control
- * (a `Switch` with `labelPlacement="hidden"` when the row shows its label).
- */
-declare function FramedList({ children, label, surface, id, className, rootAttributes, slot, }: FramedListProps): kerfjs.SafeHtml;
-/**
- * One row of a `FramedList`; it owns the row inset and the divider above it.
- *
- * @deprecated KF-CQYM8J: use a `ListItem` or `ListActionRow` in a
- * `List presentation="grouped"`; a static `ListItem` takes `draggable` with
- * `itemId` and `highlighted` (KF-JN5PSE).
- */
-declare function FramedListRow({ children, highlighted, itemId, draggable, dragging, dropPosition, id, className, rootAttributes, }: FramedListRowProps): kerfjs.SafeHtml;
-
-export { FramedList, type FramedListProps, FramedListRow, type FramedListRowProps, type FramedListSurface };
 ```
 
 ## `@kerfjs/ui/tree-list`

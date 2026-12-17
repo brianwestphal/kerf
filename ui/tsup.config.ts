@@ -110,7 +110,6 @@ const entries = [
   'edge-activity-indicator',
   'button',
   'split-button',
-  'framed-list',
   'tree-list',
   'wire-tree-list',
   'column-explorer',

@@ -213,7 +213,7 @@
          (a sunken Pane, Workbench area, or TabNavigator scene; a Pane's or
          TabNavigator's app `background`; default transparent).
        --kui-color-surface-current-tint: a content surface's fill over that
-         (a SunkenPanel, a sunken Disclosure, a lowered FramedList or its
+         (a SunkenPanel, a sunken Disclosure, a grouped List or its
          highlighted row, a quiet ContentItem, a TabBar strip, and glass
          chrome at rest: a Pane overlay header, NavStack overlay chrome, a
          TabNavigator overlay bar, a dialog's floating header; default

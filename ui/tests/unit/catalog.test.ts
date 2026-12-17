@@ -571,7 +571,6 @@ describe('UX catalog metadata', () => {
       'EditorFrame',
       'ValuePreview',
       'ValueTable',
-      'FramedList',
       'TreeList',
       'ColumnExplorer',
       'SummaryRow',

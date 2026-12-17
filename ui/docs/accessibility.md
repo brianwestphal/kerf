@@ -760,8 +760,8 @@ The line paints the surface the control sits on, not always the base surface:
 a surface that changes the background behind its children publishes the
 surface context (`--kui-color-surface-current`, `-region`, and `-tint`; see
 `docs/component-contract.md`), and the line layers it the same way the page
-does. On a sunken panel, a quiet `ContentItem`, a lowered `FramedList`, a
-raised `List`, popup, or dialog, a highlighted `FramedList` row, a sunken
+does. On a sunken panel, a quiet `ContentItem`, a grouped `List`, a
+raised `List`, popup, or dialog, a highlighted grouped `List` row, a sunken
 Pane, Workbench area, or TabNavigator scene, or a Pane or TabNavigator app
 `background`, the line matches the pixels outside the box, so it reads as a
 cut through the fill instead of a light halo. On a doubly sunken surface the

@@ -30,7 +30,6 @@ import { FilePickerDemo } from './file-picker.js';
 import { FloatingToolbarDemo } from './floating-toolbar.js';
 import { FormDemo } from './form.js';
 import { FoundationDemo } from './foundation.js';
-import { FramedListDemo } from './framed-list.js';
 import { GaugeDemo } from './gauge.js';
 import { GridDemo } from './grid.js';
 import { HeadersDemo } from './headers.js';
@@ -169,7 +168,6 @@ export const demos = {
   'radio-group': RadioGroupDemo,
   switch: SwitchDemo,
   'split-button': SplitButtonDemo,
-  'framed-list': FramedListDemo,
   'sunken-panel': SunkenPanelDemo,
   'empty-state': EmptyStateDemo,
   'loading-spinner': LoadingSpinnerDemo,

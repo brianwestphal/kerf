@@ -467,8 +467,8 @@ a raised `DialogSurface`, popover dialog, `AnchoredSurface`, or `List`
 layers), `--kui-color-surface-current-region` (a layout region's fill: a sunken
 `Pane`, `Workbench` area, or `TabNavigator` scene, and a `Pane`'s or
 `TabNavigator`'s app `background`), and `--kui-color-surface-current-tint` (a
-content surface's fill: a `SunkenPanel`, a sunken `Disclosure`, a lowered
-`FramedList` and its highlighted row, a quiet, hovered, pressed, or selected
+content surface's fill: a `SunkenPanel`, a sunken `Disclosure`, a grouped
+`List` and its highlighted row, a quiet, hovered, pressed, or selected
 `ContentItem`, a `TabBar` strip, and translucent glass chrome at rest — a
 `Pane` overlay header, `NavStack` overlay chrome or bottom toolbar, a
 `TabNavigator` overlay bar, and a dialog's floating header; clear chrome

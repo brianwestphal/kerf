@@ -1,10 +1,6 @@
 import { raw } from 'kerfjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  FramedList,
-  FramedListRow,
-} from '../../src/components/collections/framed-list/framed-list.js';
 import { List } from '../../src/components/collections/list/list.js';
 import { ListActionRow } from '../../src/components/collections/list-action-row/list-action-row.js';
 import {
@@ -335,14 +331,16 @@ describe('wireListReorder pointer drag', () => {
 
 describe('wireListReorder keyboard', () => {
   it.each(['settings', undefined])(
-    'keeps framed moves inside their own frame (%s)',
+    'keeps static grouped moves inside their own List (%s)',
     async (id) => {
       const frame = () =>
-        FramedList({
-          id,
+        List({
+          presentation: 'grouped',
+          rootAttributes: id ? { 'data-list-id': id } : undefined,
           children: ['one', 'two'].map((itemId) =>
-            FramedListRow({
-              children: raw('<button>Toggle</button>'),
+            ListItem({
+              label: itemId,
+              trailing: raw('<button>Toggle</button>'),
               itemId,
               draggable: true,
             }),

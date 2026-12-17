@@ -258,8 +258,8 @@ test('an inset focus ring line matches the sunken surface it sits on', async ({
 });
 
 // Every surface that paints behind its children publishes the context on its
-// own element: quiet ContentItem fills, a lowered FramedList and its
-// highlighted row, a raised List (opaque, so it resets the tint), a sunken
+// own element: quiet ContentItem fills, a grouped List and its highlighted
+// static row, a raised List (opaque, so it resets the tint), a sunken
 // panel nested in a raised surface (the lowered tint over the raised color,
 // not over the base), a TabBar strip, a Pane's or TabNavigator's app color
 // (a sunken Pane's transparent content keeps it), and glass chrome at rest.
@@ -268,14 +268,14 @@ const SURFACES = {
     '<div class="kui-content-item" data-appearance="neutral"><div data-slot></div></div>',
   'info ContentItem':
     '<div class="kui-content-item" data-appearance="info"><div data-slot></div></div>',
-  'lowered FramedList':
-    '<div class="kui-framed-list" style="padding: 8px"><div data-slot></div></div>',
+  'grouped List':
+    '<div class="kui-list" data-presentation="grouped" style="padding: 8px"><div data-slot></div></div>',
   'raised List':
     '<div class="kui-list" data-surface="raised" style="padding: 8px"><div data-slot></div></div>',
   'sunken panel in a raised List':
     '<div class="kui-list" data-surface="raised" style="padding: 8px"><div class="kui-sunken-panel"><div data-slot></div></div></div>',
-  'highlighted FramedList row':
-    '<ul class="kui-framed-list"><li class="kui-framed-list__row" data-highlighted="true"><div data-slot></div></li></ul>',
+  'highlighted grouped List row':
+    '<div class="kui-list" data-presentation="grouped"><div class="kui-list-item" role="group" draggable="true" data-highlighted="true"><div data-slot></div></div></div>',
   'segmented TabBar strip':
     '<nav class="kui-tab-bar" data-presentation="segmented"><div class="kui-tab-bar__tabs" style="padding: 8px"><div data-slot></div></div></nav>',
   'Pane app background':

@@ -1085,7 +1085,6 @@ Every key in `ui/package.json` `exports` is listed here. The source column names
 | `@kerfjs/ui/help-tags/register`           | `ui/src/help-tags-register.ts`        | Registers Help Tags custom elements.                  |
 | `@kerfjs/ui/webawesome`                   | `ui/src/webawesome.ts`                | Web Awesome JSX declaration boundary.                 |
 | `@kerfjs/ui/summary-row`                  | `ui/src/summary-row.tsx`              | Renders or composes Summary Row UI.                   |
-| `@kerfjs/ui/framed-list`                  | `ui/src/framed-list.tsx`              | Deprecated; use `List presentation="grouped"`.        |
 | `@kerfjs/ui/split-button`                 | `ui/src/split-button.tsx`             | Renders or composes Split Button UI.                  |
 | `@kerfjs/ui/edge-activity-indicator`      | `ui/src/edge-activity-indicator.tsx`  | Renders or composes Edge Activity Indicator UI.       |
 | `@kerfjs/ui/combobox`                     | `ui/src/combobox.tsx`                 | Renders or composes Combobox UI.                      |
@@ -1131,7 +1130,7 @@ CSS exports are grouped below. Each `@kerfjs/ui/<name>.css` maps to `ui/src/<nam
 - `@kerfjs/ui/color-swatches.css`, `@kerfjs/ui/color-picker.css`, `@kerfjs/ui/color-field.css`, `@kerfjs/ui/message-composer.css`, `@kerfjs/ui/search-field.css`, `@kerfjs/ui/column-explorer.css`, `@kerfjs/ui/paged-view.css`
 - `@kerfjs/ui/tree-list.css`, `@kerfjs/ui/tag-field.css`, `@kerfjs/ui/state-banner.css`, `@kerfjs/ui/corner-status.css`, `@kerfjs/ui/column-track.css`, `@kerfjs/ui/content-swap.css`, `@kerfjs/ui/scroll-effect.css`, `@kerfjs/ui/backdrop-image.css`
 - `@kerfjs/ui/file-picker.css`, `@kerfjs/ui/text-field.css`, `@kerfjs/ui/checkbox.css`, `@kerfjs/ui/checkbox-group.css`, `@kerfjs/ui/slider.css`, `@kerfjs/ui/radio-group.css`, `@kerfjs/ui/switch.css`, `@kerfjs/ui/combobox.css`
-- `@kerfjs/ui/edge-activity-indicator.css`, `@kerfjs/ui/split-button.css`, `@kerfjs/ui/framed-list.css`, `@kerfjs/ui/summary-row.css`, `@kerfjs/ui/empty-state.css`, `@kerfjs/ui/value-table.css`, `@kerfjs/ui/value-preview.css`, `@kerfjs/ui/editor-frame.css`
+- `@kerfjs/ui/edge-activity-indicator.css`, `@kerfjs/ui/split-button.css`, `@kerfjs/ui/summary-row.css`, `@kerfjs/ui/empty-state.css`, `@kerfjs/ui/value-table.css`, `@kerfjs/ui/value-preview.css`, `@kerfjs/ui/editor-frame.css`
 
 ## Build outputs
 

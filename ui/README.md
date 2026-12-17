@@ -317,7 +317,6 @@ interchangeable. `ListItem` and `ListActionRow` deliberately expose no raw
 | `StateBanner`                                                | `@kerfjs/ui/state-banner`               | `@kerfjs/ui/state-banner.css`            |
 | `Button`                                                     | `@kerfjs/ui/button`                     | `@kerfjs/ui/button.css`                  |
 | `SplitButton`                                                | `@kerfjs/ui/split-button`               | `@kerfjs/ui/split-button.css`            |
-| `FramedList`, `FramedListRow`                                | `@kerfjs/ui/framed-list`                | `@kerfjs/ui/framed-list.css`             |
 | `TreeList`, `treeListRows`, `treeListPath`                   | `@kerfjs/ui/tree-list`                  | `@kerfjs/ui/tree-list.css`               |
 | `wireTreeList`                                               | `@kerfjs/ui/wire-tree-list`             | —                                        |
 | `ColumnExplorer`, `explorerColumns`                          | `@kerfjs/ui/column-explorer`            | `@kerfjs/ui/column-explorer.css`         |

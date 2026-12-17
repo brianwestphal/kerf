@@ -1,6 +1,6 @@
 # Grouped lists
 
-**Status: shipped** (KF-CQYM8J, an inset-grouped `List` presentation that deprecates `FramedList`).
+**Status: shipped** (KF-CQYM8J, an inset-grouped `List` presentation that replaced `FramedList`).
 
 A grouped list is one rounded, bordered card of rows with separators between
 them: a set of sources, a choice among options, or a page of settings. It is a
@@ -34,7 +34,7 @@ are the same in a plain list and a grouped one.
 - The card takes the layout inline margin (8px) and the rounded radius, on
   the lowered surface, with a 1px divider-colored border.
 - Rows fill the card with no gap. Their content starts 9px from the card's
-  outer edge (1px border + 8px row padding), matching the deprecated
+  outer edge (1px border + 8px row padding), matching the removed
   `FramedListRow`.
 - The first and last rows take the card's inner corner radius, so their
   selected fill and focus ring follow the card's corners. Focus rings sit
@@ -54,11 +54,12 @@ are the same in a plain list and a grouped one.
   control. A trailing `Switch` takes `labelPlacement="hidden"`, which keeps
   its `label` as the accessible name without showing it a second time.
 
-## FramedList deprecation
+## Migrating from FramedList
 
-`FramedList` and `FramedListRow` are deprecated in favor of a grouped `List`
-and are removed at the next major (KF-0XSN2K). Every FramedList case has a
-replacement:
+`FramedList` and `FramedListRow`, with their `@kerfjs/ui/framed-list` and
+`@kerfjs/ui/framed-list.css` subpaths, were removed during the 5.0 beta
+(KF-0XSN2K): they shipped only in beta releases, and a grouped `List` covers
+every case:
 
 | FramedList                               | Grouped List                                                                                                                                                             |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -66,6 +67,7 @@ replacement:
 | `FramedListRow highlighted`              | static `ListItem highlighted` (the quiet brand tint)                                                                                                                     |
 | `FramedListRow draggable itemId`         | static `ListItem draggable itemId` (KF-JN5PSE): its own focus stop, moved with Alt+Shift+ArrowUp/ArrowDown or dragged from its surface; its controls keep their own keys |
 | `FramedList id` for the reorder callback | `List rootAttributes={{ 'data-list-id': … }}`                                                                                                                            |
+| `--kui-framed-list-border`               | the List's divider color, `--kui-list-divider-color`                                                                                                                     |
 
 ## Verification
 

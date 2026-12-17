@@ -67,7 +67,7 @@ test('a grouped List seats its rows and separators on the card', async ({
     expect(collection.cardRadius).toBeGreaterThan(0);
     expect(collection.rows.length).toBeGreaterThan(2);
     for (const [index, row] of collection.rows.entries()) {
-      // 1px card border + 8px row padding, as FramedListRow did.
+      // 1px card border + 8px row padding.
       expect(row.contentFromCard, `row ${index}`).toBeCloseTo(9, 0);
       if (index === 0) continue;
       // auto with leading icons: the separator starts on the label column
@@ -217,6 +217,15 @@ test('static grouped rows reorder by keyboard while their switches keep their ke
   await page.keyboard.press('Space');
   await expect(toggle).not.toBeChecked();
   await expect.poll(order).toEqual(['assignments', 'mentions', 'status']);
+
+  // A pointer drag from the row surface (not its switch) moves it too.
+  const status = example.locator('[data-item-id="status"]');
+  await status.dragTo(rows.first(), {
+    sourcePosition: { x: 24, y: 12 },
+    targetPosition: { x: 24, y: 4 },
+  });
+  await expect.poll(order).toEqual(['status', 'assignments', 'mentions']);
+  await expect(toggle).not.toBeChecked();
 
   await example.screenshot({
     path: testInfo.outputPath('KF-JN5PSE-grouped-reorder-1100.png'),

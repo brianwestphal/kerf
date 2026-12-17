@@ -20,9 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **`@kerfjs/ui`: a bottom-sheet `DialogSurface` docks a companion card above the sheet (KF-CZDFYS).** `companion` renders a separate card, such as a pending permission request above a conversation, at the sheet's width and 8px above it, inside the dialog's modal scope. While it is present the sheet gives up the card's measured height, so neither covers the other, and the card slides with the sheet. Apps no longer position such a card with their own CSS or override the sheet's height.
 
-### Deprecated
+### Removed
 
-- **`@kerfjs/ui`: `FramedList` and `FramedListRow` (KF-CQYM8J).** Use `List presentation="grouped"` with `ListItem` and `ListActionRow` rows. A static `ListItem` with `draggable` and `itemId` replaces `FramedListRow draggable`, and `highlighted` replaces `FramedListRow highlighted`.
+- **`@kerfjs/ui`: `FramedList` and `FramedListRow` (KF-CQYM8J, KF-0XSN2K).** Both exports and the `@kerfjs/ui/framed-list` and `@kerfjs/ui/framed-list.css` subpaths are gone; they shipped only in 5.0 betas. Use `List presentation="grouped"` with `ListItem` and `ListActionRow` rows: a static `ListItem` with `label`, `description`, and `trailing` replaces a row of copy and controls, `draggable` with `itemId` replaces `FramedListRow draggable`, `highlighted` replaces `FramedListRow highlighted`, and `rootAttributes={{ 'data-list-id': … }}` replaces `FramedList id` in the reorder callback. See `ui/docs/grouped-list.md`.
 
 ### Fixed
 

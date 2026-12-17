@@ -18,7 +18,7 @@ Key/value rows with optional icons and aligned separators.
 
 **Alternatives:**
 
-- [FramedList](./framed-list.md) (nearest) — Use FramedList for rows of arbitrary content (copy and controls) in the same frame.
+- [List](./list.md) (nearest) — Use a grouped List (presentation="grouped") for rows of arbitrary content (copy and controls) in the same frame.
 
 ## Imports
 
@@ -75,6 +75,6 @@ Everything else is internal: `kerf-ui-analyze` reports private or unknown `.kui-
 
 ## Related
 
-- Components: [LucideIcon](./lucide-icon.md), [FramedList](./framed-list.md).
+- Components: [LucideIcon](./lucide-icon.md), [List](./list.md).
 - Docs: [`docs/component-selection.md`](../../docs/component-selection.md), [`docs/component-selection.md#problem-to-component-matrix`](../../docs/component-selection.md#problem-to-component-matrix).
 - UX catalog route: `?component=value-table`.
