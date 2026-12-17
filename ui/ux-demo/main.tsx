@@ -9,6 +9,12 @@ import '@kerfjs/ui/select/register';
 import '@kerfjs/ui/layout.css';
 import '@kerfjs/ui/catalog.css';
 import '@kerfjs/ui/webawesome.css';
+// The catalog defines wa-button at startup: its Web Awesome integration
+// specimens and browser specs (control radius, cursors, dimmed toolbar
+// controls, selected part paint) place wa-button outside the lazy Web
+// Awesome demos. The removed FramedList demo used to register it as a side
+// effect of its own import (KF-0XSN2K).
+import '@awesome.me/webawesome/dist/components/button/button.js';
 import './style.css';
 
 import {

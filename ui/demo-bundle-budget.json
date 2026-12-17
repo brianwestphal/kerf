@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "largestJavaScriptGzip": 198500,
-  "totalJavaScriptGzip": 492000,
-  "measuredLargestJavaScriptGzip": 198408,
-  "measuredTotalJavaScriptGzip": 491999,
+  "largestJavaScriptGzip": 164600,
+  "totalJavaScriptGzip": 491600,
+  "measuredLargestJavaScriptGzip": 164543,
+  "measuredTotalJavaScriptGzip": 491565,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8913,7 +8913,7 @@
       "next": {
         "measuredLargestJavaScriptGzip": 198408,
         "measuredTotalJavaScriptGzip": 491333,
-        "largestJavaScriptGzip": 198500,
+        "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491400
       }
     },
@@ -8923,13 +8923,13 @@
       "old": {
         "measuredLargestJavaScriptGzip": 198408,
         "measuredTotalJavaScriptGzip": 491333,
-        "largestJavaScriptGzip": 198500,
+        "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491400
       },
       "next": {
         "measuredLargestJavaScriptGzip": 198406,
         "measuredTotalJavaScriptGzip": 491452,
-        "largestJavaScriptGzip": 198500,
+        "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491500
       }
     },
@@ -8939,14 +8939,30 @@
       "old": {
         "measuredLargestJavaScriptGzip": 198406,
         "measuredTotalJavaScriptGzip": 491452,
-        "largestJavaScriptGzip": 198500,
+        "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491500
       },
       "next": {
         "measuredLargestJavaScriptGzip": 198408,
         "measuredTotalJavaScriptGzip": 491999,
-        "largestJavaScriptGzip": 198500,
+        "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 492000
+      }
+    },
+    {
+      "at": "2026-12-17T10:23:21.780Z",
+      "reason": "KF-0XSN2K: the catalog registers wa-button at startup again, as it did through the removed FramedList demo; its startup-dependent specs need it",
+      "old": {
+        "measuredLargestJavaScriptGzip": 198408,
+        "measuredTotalJavaScriptGzip": 491999,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 491565,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491600
       }
     }
   ]
