@@ -35,6 +35,24 @@ async function settled(page: Page, strip: Locator): Promise<number> {
   return previous;
 }
 
+/**
+ * Turn the wheel over the strip. Playwright's synthesized Firefox wheel
+ * scrolls without the `scrollend` that ends a real wheel scroll (Firefox
+ * fires one after a programmatic scroll), so this sends the missing end
+ * once the wheel's scroll has landed.
+ */
+async function wheel(page: Page, strip: Locator, delta: number) {
+  const before = await strip.evaluate((element) => element.scrollLeft);
+  await page.mouse.wheel(delta, 0);
+  if (page.context().browser()?.browserType().name() !== 'firefox') return;
+  await expect
+    .poll(() => strip.evaluate((element) => element.scrollLeft))
+    .not.toBe(before);
+  await strip.evaluate((element) =>
+    element.dispatchEvent(new Event('scrollend')),
+  );
+}
+
 const nearestStart = (starts: number[], position: number) =>
   starts.reduce((best, start) =>
     Math.abs(start - position) < Math.abs(best - position) ? start : best,
@@ -61,17 +79,17 @@ test('a partial wheel scroll settles on the next tab in its direction', async ({
 
   // A third of a tab forward goes on to the next tab.
   const resting = await settled(page, strip);
-  await page.mouse.wheel(Math.round(pitch / 3), 0);
+  await wheel(page, strip, Math.round(pitch / 3));
   const forward = await settled(page, strip);
   expect(forward).toBeGreaterThan(resting + pitch / 2);
   expect(Math.abs(forward - nearestStart(starts, forward))).toBeLessThan(2);
 
   // Two more tabs forward, then a third of a tab back goes to the
   // previous tab instead of returning.
-  await page.mouse.wheel(Math.round(pitch * 2), 0);
+  await wheel(page, strip, Math.round(pitch * 2));
   const ahead = await settled(page, strip);
   expect(ahead).toBeGreaterThan(forward + pitch);
-  await page.mouse.wheel(-Math.round(pitch / 3), 0);
+  await wheel(page, strip, -Math.round(pitch / 3));
   const back = await settled(page, strip);
   expect(back).toBeLessThan(ahead - pitch / 2);
   expect(Math.abs(back - nearestStart(starts, back))).toBeLessThan(2);
