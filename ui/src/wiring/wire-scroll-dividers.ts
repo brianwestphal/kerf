@@ -678,6 +678,10 @@ function syncRootListeners(
         'data-active',
         'data-page',
         'data-paged-view-page',
+        // A direction change flips which physical edge a horizontal
+        // scroller's hidden content lies beyond, but neither scrolls nor
+        // resizes it (KF-CKRP1A: a stale edge stayed until the next scroll).
+        'dir',
       ],
     });
 }

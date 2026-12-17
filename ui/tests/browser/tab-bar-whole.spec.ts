@@ -41,12 +41,6 @@ test('whole-tab mode hides clipped tabs and still reveals keyboard focus', async
         (element, dir) => element.setAttribute('dir', dir),
         direction,
       );
-      // A direction change neither scrolls nor resizes the strip, so nothing
-      // re-measures its overflow edges (KF-CKRP1A: wireScrollDividers keeps
-      // the stale edge). Native snapping used to re-snap and scroll here.
-      await strip.evaluate((element) =>
-        element.dispatchEvent(new Event('scroll')),
-      );
       await bar.scrollIntoViewIfNeeded();
       const leadingOverflow = direction === 'ltr' ? 'r' : 'l';
       const trailingOverflow = direction === 'ltr' ? 'l' : 'r';

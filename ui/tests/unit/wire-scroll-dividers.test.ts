@@ -618,6 +618,25 @@ describe('wireScrollDividers — horizontal edges', () => {
     expect(overflow(tabs)).toBe('r');
     dispose();
   });
+
+  // KF-CKRP1A: a direction change neither scrolls nor resizes the strip.
+  it('re-measures a strip after an ancestor dir change, without a scroll', async () => {
+    const { root, tabs } = strip();
+    geometry(tabs, { scrollWidth: 300, clientWidth: 100 });
+    const dispose = wireScrollDividers(root);
+    expect(overflow(tabs)).toBe('r');
+    // happy-dom does not inherit direction, so the strip carries it inline;
+    // only the dir attribute is observed.
+    tabs.style.direction = 'rtl';
+    root.setAttribute('dir', 'rtl');
+    await laidOut();
+    expect(overflow(tabs)).toBe('l');
+    tabs.style.direction = '';
+    root.setAttribute('dir', 'ltr');
+    await laidOut();
+    expect(overflow(tabs)).toBe('r');
+    dispose();
+  });
 });
 
 describe('wireScrollDividers — app-owned targets', () => {
