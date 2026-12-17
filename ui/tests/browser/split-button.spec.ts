@@ -159,6 +159,89 @@ test('a quiet icon toggle and its destination menu share one native split contro
   await expect(backlog).not.toHaveCSS('box-shadow', 'none');
 });
 
+// KF-VQ8CQ8 (an outlined secondary SplitButton drew no border on its primary
+// half): every emphasis × pressed state, read from both halves' computed
+// borders. Secondary outlines the whole group with one seam line, drawn by
+// the options half; plain keeps the unpressed primary borderless.
+test('SplitButton borders follow emphasis and pressed state on both halves', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('/?component=split-button');
+  // Web Awesome's native button styles transition border color; read the
+  // settled values, not a mid-transition blend.
+  await page.addStyleTag({
+    content: '.kui-split-button > button { transition: none !important; }',
+  });
+  const group = page
+    .getByRole('region', { name: 'Ticket Destination', exact: true })
+    .getByRole('group');
+  const transparent = 'rgba(0, 0, 0, 0)';
+  const read = () =>
+    group.evaluate((element) => {
+      const sides = ['top', 'right', 'bottom', 'left'] as const;
+      const halves = [
+        '.kui-split-button__primary',
+        '.kui-split-button__options',
+      ].map((selector) => {
+        const style = window.getComputedStyle(element.querySelector(selector)!);
+        return Object.fromEntries(
+          sides.map((side) => [
+            side,
+            {
+              width: style.getPropertyValue(`border-${side}-width`),
+              color: style.getPropertyValue(`border-${side}-color`),
+            },
+          ]),
+        );
+      });
+      return { primary: halves[0]!, options: halves[1]! };
+    });
+  for (const pressed of ['false', 'true']) {
+    await group.evaluate((element, value) => {
+      element.setAttribute('data-emphasis', 'secondary');
+      element
+        .querySelector('.kui-split-button__primary')!
+        .setAttribute('aria-pressed', value);
+    }, pressed);
+    const secondary = await read();
+    const outline = secondary.options.top.color;
+    expect(outline, `secondary pressed=${pressed}`).not.toBe(transparent);
+    for (const side of ['top', 'right', 'bottom', 'left'] as const)
+      expect(secondary.options[side], `options ${side}`).toEqual({
+        width: '1px',
+        color: outline,
+      });
+    // A pressed neutral toggle takes the brand accent, as on Button, so its
+    // edge is outlined in the accent rather than the options half's color.
+    for (const side of ['top', 'bottom', 'left'] as const) {
+      expect(secondary.primary[side].width, `primary ${side}`).toBe('1px');
+      if (pressed === 'true')
+        expect(secondary.primary[side].color).not.toBe(transparent);
+      else expect(secondary.primary[side].color).toBe(outline);
+    }
+    expect(secondary.primary.right, 'seam').toEqual({
+      width: '1px',
+      color: transparent,
+    });
+
+    await group.evaluate((element) =>
+      element.setAttribute('data-emphasis', 'plain'),
+    );
+    const plain = await read();
+    expect(plain.options.top.width).toBe('0px');
+    expect(plain.options.left.width).toBe('1px');
+    expect(plain.options.left.color).not.toBe(transparent);
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(plain.primary[side].width).toBe('1px');
+      if (pressed === 'true')
+        expect(plain.primary[side].color).not.toBe(transparent);
+      else expect(plain.primary[side].color).toBe(transparent);
+    }
+  }
+});
+
 // shape="pill" fully rounds the group's outer ends, as on Button; each half
 // rounds only its outer corners, so the divider seam stays square and the
 // hover fill and focus ring follow the pill end.

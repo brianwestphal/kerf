@@ -120,7 +120,11 @@
   background: var(--_kui-split-button-quiet);
 }
 
-.kui-split-button[data-emphasis="secondary"] > button {
+/* Named halves, so the outline outranks the transparent border every emphasis
+   gives the primary half above; matching only the element type left the
+   primary borderless. */
+.kui-split-button[data-emphasis="secondary"] > .kui-split-button__primary,
+.kui-split-button[data-emphasis="secondary"] > .kui-split-button__options {
   border: 1px solid var(--_kui-split-button-outline);
 }
 
@@ -152,6 +156,12 @@
   border-color: var(--_kui-split-button-outline);
   color: var(--_kui-split-button-on-quiet);
   background: var(--_kui-split-button-quiet);
+}
+
+/* The joined seam stays one line when pressed: the options half draws it. */
+.kui-split-button[data-emphasis="secondary"]
+  > .kui-split-button__primary[aria-pressed="true"] {
+  border-inline-end-color: transparent;
 }
 
 @media (hover: hover) {
