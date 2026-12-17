@@ -4,7 +4,7 @@
 
 `@kerfjs/ui:select` · Kerf UI · component · Controls
 
-Controlled Kerf select with typed single or multiple values, disabled choices, optional bulk actions, and form, toolbar, navigation, compact, icon-only, truncating, hint, and grouped-choice presentations; a native trigger and a top-layer listbox wired by select/register.
+Controlled Kerf select with typed single or multiple values, disabled choices, optional bulk actions, application commands below a single selection's choices, and form, toolbar, navigation, compact, icon-only, truncating, hint, and grouped-choice presentations; a native trigger and a top-layer listbox wired by select/register.
 
 ## When to use
 
@@ -14,10 +14,11 @@ Choose one or more controlled values, keep unavailable choices visible, and opti
 - Color an optional choice icon with a CssForegroundColor: uiColor() with a foreground token such as success-on-quiet, foregroundColorVar() for an app-owned property, or foregroundColor() for a direct custom CSS color. Fill tokens such as success are backgrounds that leave the icon nearly invisible, so they, lengths, raw color strings, and unqualified colorVar() values are rejected.
 - Use the default content-sized menu for long option labels. Native popup shifting keeps it within 10px viewport gutters. fitMenu matches trigger width, and labels without visible badges can wrap.
 - Use choice badge for a trailing count, short status, or dot beside the optional leading choice icon. The badge is hidden from assistive technology, so convey the meaning in the choice label.
+- Put an application command tied to the choices, such as "New milestone…" that creates a value, in a single Select's commands. Activating one closes the popup, focuses the trigger, and dispatches kui-select-command (detail.command) from the Select root without changing the value or sending input/change; the app opens its own dialog and sets the controlled value only after a save.
 
 **Not when:**
 
-- Do not use for commands or a small choice set that should stay visible.
+- Do not use for a menu of commands or a small choice set that should stay visible; a single Select's commands are only for an action tied to its choices, such as creating one.
 
 **Alternatives:**
 
@@ -63,6 +64,7 @@ Exact prop names and types: [`@kerfjs/ui/select`](../public-api-signatures-v1.md
 - multiple icon-only filter trigger with a fixed triggerIcon
 - maxTriggerWidth / minTriggerWidth bounds on the closed trigger under any presentation, ellipsizing custom selected content
 - popupNote: quiet text at the bottom of the open popup
+- commands: application command rows below a single selection's choices
 
 **CSS-value props** (typed builders from `@kerfjs/ui/css-values`; raw CSS strings are rejected):
 
@@ -101,6 +103,7 @@ Margin: none · border: self · padding: self (layout role: controls). `self` me
 - Choice badges are aria-hidden. The choice label still supplies the full accessible name and can ellipsize before the badge on screen. Nonpositive counts and empty strings show no badge, counts above badgeMax show the cap with a plus, and true shows a dot.
 - A multiple icon-only trigger shows its fixed triggerIcon and, while any choice is chosen, an aria-hidden count Badge; the trigger's accessible name ends with the chosen labels in choice order, and its value text stays empty.
 - Once registered, an icon-only trigger (single or multiple) shows an aria-hidden help tag repeating its accessible name (a single Select adds its current choice) after a 500ms hover and at once on keyboard focus; it hides while the listbox is open, on a press, and on Escape, and never joins aria-labelledby. Do not add a title or another tooltip.
+- A single Select's commands are native buttons in a named group after the listbox, never options: they are not values, never submitted, and never chosen. The arrows rove through the choices and then the commands (wrapping; Home reaches the first choice and End the last command), and typeahead matches choices only. Enter, Space, or a press runs a command: the popup closes, focus moves to the trigger, and kui-select-command is dispatched with no input or change, so a dialog the app opens takes focus and returns it to the trigger.
 
 The component renders controls inside it, so it cannot sit in the zones of a component whose root is a control or link. (`KUI-V014`)
 
@@ -108,9 +111,9 @@ The component renders controls inside it, so it cannot sit in the zones of a com
 
 The component owns its own styles. Configure it through its props and variants; do not override its internals.
 
-Public class hooks (select for layout placement only, never to change the component's look): `kui-select`, `kui-select--custom-selected`, `kui-select--fit-menu`, `kui-select__custom-selected`, `kui-select__custom-selected-content`, `kui-select__group`, `kui-select__group--separated`, `kui-select__group-title`, `kui-select__icon`, `kui-select__listbox`, `kui-select__option`, `kui-select__option-badge`, `kui-select__popup`, `kui-select__trigger`, `kui-select__value`.
+Public class hooks (select for layout placement only, never to change the component's look): `kui-select`, `kui-select--custom-selected`, `kui-select--fit-menu`, `kui-select__command`, `kui-select__commands`, `kui-select__custom-selected`, `kui-select__custom-selected-content`, `kui-select__group`, `kui-select__group--separated`, `kui-select__group-title`, `kui-select__icon`, `kui-select__listbox`, `kui-select__option`, `kui-select__option-badge`, `kui-select__popup`, `kui-select__trigger`, `kui-select__value`.
 
-Never put `kui-select`, `kui-select--custom-selected`, `kui-select--fit-menu`, `kui-select__custom-selected`, `kui-select__custom-selected-content`, `kui-select__group`, `kui-select__group--separated`, `kui-select__group-title`, `kui-select__icon`, `kui-select__listbox`, `kui-select__option`, `kui-select__option-badge`, `kui-select__popup`, `kui-select__trigger`, `kui-select__value` on an element you write; render `Select` instead (`KUI-L103`).
+Never put `kui-select`, `kui-select--custom-selected`, `kui-select--fit-menu`, `kui-select__command`, `kui-select__commands`, `kui-select__custom-selected`, `kui-select__custom-selected-content`, `kui-select__group`, `kui-select__group--separated`, `kui-select__group-title`, `kui-select__icon`, `kui-select__listbox`, `kui-select__option`, `kui-select__option-badge`, `kui-select__popup`, `kui-select__trigger`, `kui-select__value` on an element you write; render `Select` instead (`KUI-L103`).
 
 Public tokens it reads: `--kui-color-neutral-border-quiet`, `--kui-color-neutral-on-quiet`, `--kui-disclosure-icon-scale`, `--kui-font-2xs`, `--kui-select-selected-color`, `--kui-select-selected-font-size`, `--kui-select-selected-font-weight`, `--kui-select-trigger-max-width`. Set a token only where its public contract allows; prefer a prop.
 

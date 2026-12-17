@@ -36,7 +36,7 @@ vi.mock('@floating-ui/dom', () => ({
 }));
 
 import { morph } from 'kerfjs';
-import { Bell, ListFilter } from 'lucide';
+import { Bell, ListFilter, Plus } from 'lucide';
 
 import {
   installSelects,
@@ -880,6 +880,104 @@ describe('Select register: choosing', () => {
     key(plain, 'Enter');
     for (const type of ['click', 'keydown', 'pointerdown'])
       text.dispatchEvent(new Event(type, { bubbles: true }));
+  });
+});
+
+describe('Select register: application commands', () => {
+  const COMMANDS = [
+    { command: 'new-speed', label: 'New speed…', icon: Plus },
+    { command: 'manage', label: 'Manage speeds' },
+  ];
+
+  const withCommands = () => {
+    const parts = setup({ commands: COMMANDS } as Partial<SelectProps>);
+    const commands: string[] = [];
+    parts.root.addEventListener('kui-select-command', (event) => {
+      const detail = (event as CustomEvent<{ command: string }>).detail;
+      // The popup is already closed and focus is on the trigger.
+      commands.push(
+        `${detail.command}:${String(isShown(parts.popup))}:${String(
+          document.activeElement === parts.trigger,
+        )}`,
+      );
+    });
+    const command = (name: string) =>
+      parts.popup.querySelector<HTMLButtonElement>(
+        `[data-select-command="${name}"]`,
+      )!;
+    return { ...parts, commands, command };
+  };
+
+  it('renders commands as non-option buttons below the listbox only when given', () => {
+    const { popup, command } = withCommands();
+    const group = popup.querySelector('.kui-select__commands')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('Speed');
+    expect(popup.querySelector('[role="listbox"] .kui-select__command')).toBe(
+      null,
+    );
+    expect(command('new-speed').type).toBe('button');
+    expect(command('new-speed').tabIndex).toBe(-1);
+    expect(command('new-speed').querySelector('svg')).not.toBe(null);
+    expect(command('manage').querySelector('.kui-select__icon')).toBe(null);
+    expect(command('manage').textContent).toBe('Manage speeds');
+    const plain = setup().popup;
+    expect(plain.querySelector('.kui-select__commands')).toBe(null);
+    const empty = setup({ commands: [] } as Partial<SelectProps>).popup;
+    expect(empty.querySelector('.kui-select__commands')).toBe(null);
+  });
+
+  it('runs a clicked command without changing the value', () => {
+    const { root, trigger, popup, command, commands, events, option } =
+      withCommands();
+    click(trigger);
+    click(command('new-speed'));
+    expect(commands).toEqual(['new-speed:false:true']);
+    expect(root.value).toBe('balanced');
+    expect(events).toEqual([]);
+    expect(isShown(popup)).toBe(false);
+    // An ordinary choice still works afterwards.
+    click(trigger);
+    click(option('Fast'));
+    expect(root.value).toBe('fast');
+    expect(events).toEqual(['input:fast', 'change:fast']);
+    expect(commands).toHaveLength(1);
+  });
+
+  it('reaches commands with the arrows after the choices, and wraps', () => {
+    const { trigger, command, option } = withCommands();
+    click(trigger);
+    const at = () => document.activeElement!;
+    key(at(), 'End');
+    expect(at()).toBe(command('manage'));
+    key(at(), 'ArrowUp');
+    expect(at()).toBe(command('new-speed'));
+    key(at(), 'ArrowUp');
+    expect(at()).toBe(option('Thorough'));
+    key(at(), 'ArrowDown');
+    key(at(), 'ArrowDown');
+    key(at(), 'ArrowDown');
+    expect(at()).toBe(option('Fast'));
+    key(at(), 'ArrowUp');
+    expect(at()).toBe(command('manage'));
+    key(at(), 'Home');
+    expect(at()).toBe(option('Fast'));
+  });
+
+  it('leaves Enter, Space, and typing on a command to the native button', () => {
+    const { root, trigger, command, popup } = withCommands();
+    click(trigger);
+    const target = command('new-speed');
+    target.focus();
+    expect(key(target, 'Enter').defaultPrevented).toBe(false);
+    expect(key(target, ' ').defaultPrevented).toBe(false);
+    expect(key(target, 'f').defaultPrevented).toBe(false);
+    expect(root.value).toBe('balanced');
+    expect(isShown(popup)).toBe(true);
+    // Escape still closes the popup from a command.
+    key(target, 'Escape');
+    expect(isShown(popup)).toBe(false);
+    expect(document.activeElement).toBe(trigger);
   });
 });
 

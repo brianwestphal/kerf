@@ -317,6 +317,8 @@ export {
 export {
   Select,
   type SelectChoice,
+  type SelectCommand,
+  type SelectCommandDetail,
   type SelectFocusRingOwner,
   type SelectPresentation,
   type SelectProps,

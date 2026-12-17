@@ -35,9 +35,10 @@ describe('Select toolbar composition CSS', () => {
     const root = postcss.parse(await readFile(file, 'utf8'), { from: file });
 
     expect(
-      declarations(root, '.kui-select__option > .kui-select__icon').get(
-        'margin-inline-end',
-      ),
+      declarations(
+        root,
+        '.kui-select__option > .kui-select__icon,\n.kui-select__command > .kui-select__icon',
+      ).get('margin-inline-end'),
     ).toBe('var(--_kui-popup-row-icon-gap)');
     expect(
       declarations(root, '.kui-select__trigger > .kui-select__icon').get(

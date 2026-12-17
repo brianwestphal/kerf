@@ -1499,7 +1499,13 @@ buttons; the Select controller applies select-all or clear and publishes a
 `change` event for changed values. Select and PopupMenu (`popup-menu.tsx`)
 take a `popupNote` (KF-59BF6C), the popup's last child and the listbox's or
 menu's `aria-description`, styled by each from the shared
-`--_kui-popup-note-*` tokens in `foundation.css`.
+`--_kui-popup-note-*` tokens in `foundation.css`. A single Select's `commands`
+(KF-M7XSVT, `ui/docs/select-commands.md`) render as `.kui-select__command`
+buttons after the listbox; the controller roves the arrows through them after
+the options and dispatches `kui-select-command` (`SelectCommandDetail`) after
+closing the popup and focusing the trigger. Browser guard:
+`ui/tests/browser/select-command.spec.ts` (fixture
+`ui/tests/browser/fixtures/select-command.tsx`).
 Safe areas: `ui/src/foundation.css` defines the `--kui-safe-area-*` device insets
 (default `env(safe-area-inset-*)`); the pane and layout stylesheets route the
 inherited `--kui-edge-inset-*` edge context so surfaces paint through unsafe areas

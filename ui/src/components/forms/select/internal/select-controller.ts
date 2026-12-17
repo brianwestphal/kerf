@@ -36,6 +36,15 @@ const triggerOf = (root: Element): HTMLButtonElement =>
 const popupOf = (root: Element): HTMLElement =>
   root.querySelector<HTMLElement>(`:scope > ${POPUP}`)!;
 
+const COMMAND = '.kui-select__command';
+
+/** A single Select's application command rows, below its choices. */
+const commandsOf = (root: Element): HTMLElement[] => [
+  ...root.querySelectorAll<HTMLElement>(
+    `:scope > ${POPUP} > .kui-select__commands > ${COMMAND}`,
+  ),
+];
+
 /** Scroll the popup by the least amount that shows `option` whole. */
 function reveal(option: HTMLElement, popup: HTMLElement): void {
   if (popup.scrollHeight <= popup.clientHeight) return;
@@ -54,7 +63,9 @@ const installed = new WeakSet<Document>();
  * top-layer placement below the trigger (flipping above when short), roving
  * focus through the options with typeahead, choosing (a single Select closes
  * and returns focus; a multiple one toggles and stays open), the opt-in
- * select-all and clear actions, `input` and `change` from the root, and
+ * select-all and clear actions, a single Select's application commands
+ * (`kui-select-command`, never a value change), `input` and `change` from the
+ * root, and
  * dismissal by Escape, Tab, or a press outside. Idempotent per document.
  */
 export function installSelects(doc: Document = document): void {
@@ -200,6 +211,20 @@ export function installSelects(doc: Document = document): void {
     if (setChosen(root, next)) announce(root);
   };
 
+  // A command is not a value: close, hand focus to the trigger (so a dialog
+  // the application opens returns there), then report it.
+  const runCommand = (root: HTMLElement, command: HTMLElement) => {
+    close(root, false);
+    triggerOf(root).focus({ preventScroll: true });
+    root.dispatchEvent(
+      new CustomEvent('kui-select-command', {
+        bubbles: true,
+        composed: true,
+        detail: { command: command.dataset.selectCommand! },
+      }),
+    );
+  };
+
   const runTypeahead = (root: HTMLElement, key: string): boolean => {
     const match = typeahead.type(root, key, optionsOf(root), optionLabel);
     if (!match) return false;
@@ -244,6 +269,11 @@ export function installSelects(doc: Document = document): void {
       // The visible label focuses the trigger, as a native label would.
       if (target.closest('.kui-select__label')?.closest(ROOT) === root) {
         triggerOf(root).focus();
+        return;
+      }
+      const command = target.closest<HTMLElement>(COMMAND);
+      if (command) {
+        runCommand(root, command);
         return;
       }
       const action = target.closest<HTMLElement>('[data-select-action]');
@@ -296,10 +326,15 @@ export function installSelects(doc: Document = document): void {
       }
       if (!popup.contains(target) || !isOpen(popup)) return;
       // Footer actions are native buttons: Enter and Space press them.
-      const onAction = target.closest('[data-select-action]') !== null;
+      const onAction =
+        target.closest('[data-select-action], .kui-select__command') !== null;
+      // The arrows rove through the choices, then any command rows.
       const options = optionsOf(root);
+      const rows = [...options, ...commandsOf(root)];
       const current = target.closest<HTMLElement>('.kui-select__option');
-      const index = current ? options.indexOf(current) : -1;
+      const index = rows.indexOf(
+        target.closest<HTMLElement>(`.kui-select__option, ${COMMAND}`)!,
+      );
       const move = (next: HTMLElement | undefined) => {
         event.preventDefault();
         event.stopPropagation();
@@ -307,18 +342,16 @@ export function installSelects(doc: Document = document): void {
       };
       switch (event.key) {
         case 'ArrowDown':
-          move(
-            options[index >= 0 && index < options.length - 1 ? index + 1 : 0],
-          );
+          move(rows[index >= 0 && index < rows.length - 1 ? index + 1 : 0]);
           return;
         case 'ArrowUp':
-          move(options[index > 0 ? index - 1 : options.length - 1]);
+          move(rows[index > 0 ? index - 1 : rows.length - 1]);
           return;
         case 'Home':
-          move(options[0]);
+          move(rows[0]);
           return;
         case 'End':
-          move(options[options.length - 1]);
+          move(rows[rows.length - 1]);
           return;
         case 'Escape':
           event.preventDefault();

@@ -243,7 +243,11 @@ visible hint. The template renders each option's `role`, `aria-selected`, and
 `aria-disabled` and each separator's `role="separator"`, so an application
 rerender keeps them (browser guards: `ui/tests/browser/select-option-semantics.spec.ts`,
 `ui/tests/browser/select-accessibility.spec.ts`). Choosing announces `input`
-then `change` from the root (bulk actions announce `change`); a re-render that
+then `change` from the root (bulk actions announce `change`); a single
+Select's `commands` (KF-M7XSVT, application actions such as "New milestone…"
+below the choices, see `ui/docs/select-commands.md`) are never options and
+dispatch `kui-select-command` after closing the popup and focusing the
+trigger, without `input` or `change`; a re-render that
 changes which options are chosen is the new controlled value and form value.
 
 ## 21.3 Initial component set
@@ -299,7 +303,7 @@ follows its rendered columns with Left/Right/Up/Down and Home/End.
 The main entry also exports these components and wiring helpers:
 
 - **Selection and files:** `Combobox` / `wireComboboxes` provide an editable suggestion picker; `FilePickerTrigger`, `FileDropZone`, `wireFilePickers`, and `fileMatchesAccept` support file selection and drops. `ChoiceChips` uses `wireChoiceChips` and `readChoiceChips`; `selectionGesture` and `applySelection` implement selection behavior.
-- **Lists and commands:** `List presentation="grouped"` makes an inset-grouped card of `ListItem` / `ListActionRow` rows with auto, inset, full, or no separators (KF-CQYM8J grouped list, see `ui/docs/grouped-list.md`; it replaced `FramedList` / `FramedListRow`, removed during the 5.0 beta by KF-0XSN2K; a static `ListItem` with `draggable` and `itemId` reorders as a whole while its trailing controls keep their keys, and `highlighted` tints it, KF-JN5PSE). `SummaryRow` / `wireSummaryRows` a compact summary, and `SplitButton` a primary command with a menu. `wireListReorder`, `reorderListItems`, and `wireListFocusScroll` handle list reordering and keyboard focus visibility. The summary wiring is also available from `@kerfjs/ui/wire-summary-rows`.
+- **Lists and commands:** `List presentation="grouped"` makes an inset-grouped card of `ListItem` / `ListActionRow` rows with auto, inset, full, or no separators (KF-CQYM8J grouped list, see `ui/docs/grouped-list.md`; it replaced `FramedList` / `FramedListRow`, removed during the 5.0 beta by KF-0XSN2K; a static `ListItem` with `draggable` and `itemId` reorders as a whole while its trailing controls keep their keys, and `highlighted` tints it, KF-JN5PSE). `SummaryRow` / `wireSummaryRows` provide a compact summary, and `SplitButton` a primary command with a menu. `wireListReorder`, `reorderListItems`, and `wireListFocusScroll` handle list reordering and keyboard focus visibility. The summary wiring is also available from `@kerfjs/ui/wire-summary-rows`.
 - **Content and status:** `ValuePreview` formats a read-only value, `ContentSwap` transitions between content states, `EdgeActivityIndicator` marks activity at a region edge, and `EditorFrame` frames an editor surface.
 - **Overlay and layout utilities:** `wireOverlaySheets` wires sheet behavior. `openPopupMenu`, `openPopupMenuAt`, and `closePopupMenu` control menus; `wireContextMenuTrigger` opens a context menu once per right-click, Shift+F10, or context-menu key press, including in WebKit, which sends no keyboard `contextmenu`; `isPopupMenuOpen` reads a root's state and `closedPopupMenuRoot` identifies root dismissal from a captured native toggle event. `pinPopover` and `isPopoverPinned` control pinned popovers. `clampRegionSize` and `resizeRegionFromPointer` help resize regions. `ensureSunkenTexture` applies the sunken-panel texture, and `isApplePlatform` detects platform-specific presentation. `createSearchFieldModel` creates the SearchField state model.
 

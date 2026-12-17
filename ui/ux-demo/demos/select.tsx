@@ -9,7 +9,9 @@ import { LucideIcon } from '@kerfjs/ui/lucide-icon';
 import { PopupMenu } from '@kerfjs/ui/popup-menu';
 import { Row } from '@kerfjs/ui/row';
 import { Select, type SelectChoice } from '@kerfjs/ui/select';
+import { DialogSurface } from '@kerfjs/ui/surface-scaffold';
 import { Text } from '@kerfjs/ui/text';
+import { TextField } from '@kerfjs/ui/text-field';
 import { Toolbar } from '@kerfjs/ui/toolbar';
 import {
   ToolbarButton,
@@ -23,6 +25,7 @@ import {
   Folder,
   Funnel,
   Pin,
+  Plus,
   SlidersHorizontal,
   Wrench,
 } from 'lucide';
@@ -98,12 +101,39 @@ const notificationProjects = [
 ] satisfies readonly SelectChoice[];
 const notificationProject = signal('release');
 
+/** KF-M7XSVT: the Application Command example's milestones and value. */
+const INITIAL_MILESTONES: readonly SelectChoice[] = [
+  { value: 'beta', label: 'Beta' },
+  { value: 'launch', label: 'Launch' },
+];
+const milestones = signal<readonly SelectChoice[]>(INITIAL_MILESTONES);
+const milestone = signal('beta');
+/** The dialog the Application Command example's command opens. */
+export const SELECT_MILESTONE_DIALOG_ID = 'select-milestone-dialog';
+/** The command the Application Command example's Select lists. */
+export const NEW_MILESTONE_COMMAND = 'new-milestone';
+
+/**
+ * Add a milestone named `name` and select it, as the application does once
+ * its creation dialog saves; false for a blank name.
+ */
+export function createSelectMilestone(name: string): boolean {
+  const label = name.trim();
+  if (!label) return false;
+  const value = `milestone-${String(milestones.value.length + 1)}`;
+  milestones.value = [...milestones.value, { value, label }];
+  milestone.value = value;
+  return true;
+}
+
 /** Return the Popup Note example to its documented state. */
 export function resetSelectDemo(): void {
   selectPopupNote.value = POPUP_NOTE_INITIAL;
   popupNoteDevice.value = POPUP_DEVICE_INITIAL;
   validationProject.value = '';
   notificationProject.value = 'release';
+  milestones.value = INITIAL_MILESTONES;
+  milestone.value = 'beta';
 }
 
 /**
@@ -128,6 +158,12 @@ export function applySelectSetting(
   if (name === 'validation-project') {
     if (!projectChoices.some((choice) => choice.value === value)) return false;
     validationProject.value = value;
+    return true;
+  }
+  if (name === 'select-milestone') {
+    if (!milestones.value.some((choice) => choice.value === value))
+      return false;
+    milestone.value = value;
     return true;
   }
   if (name === 'notification-project') {
@@ -566,6 +602,48 @@ export function SelectDemo() {
             </ToolbarControlGroup>
           }
         />
+      </CatalogExample>
+      <CatalogExample
+        label="Application Command"
+        note="A command below the choices is not a value: New milestone… closes the popup and opens the application's dialog without changing the selection. Only Create adds the milestone and selects it; Cancel keeps the previous value."
+        align="inline-control"
+      >
+        <Select<string>
+          name="select-milestone"
+          label="Milestone"
+          value={milestone.value}
+          choices={milestones.value}
+          commands={[
+            {
+              command: NEW_MILESTONE_COMMAND,
+              label: 'New milestone…',
+              icon: Plus,
+            },
+          ]}
+        />
+        <DialogSurface
+          id={SELECT_MILESTONE_DIALOG_ID}
+          label="New Milestone"
+          size="small"
+          footer={
+            <>
+              <Button rootAttributes={{ 'data-dialog-close': '' }}>
+                Cancel
+              </Button>
+              <Button tone="brand" action="create-select-milestone">
+                Create
+              </Button>
+            </>
+          }
+        >
+          <TextField
+            name="select-milestone-name"
+            label="Name"
+            placeholder="Release candidate"
+            autocomplete="off"
+            autofocus
+          />
+        </DialogSurface>
       </CatalogExample>
       <CatalogExample label="Project Notifications" align="inline-control">
         <Toolbar

@@ -578,6 +578,11 @@ in its own layout or a ToolbarControlGroup. A wrapping footer toolbar can
 place it in the trailing zone with `placement="top-end"`, preserving the
 ordinary keyboard and focus-return behavior. See
 [`ui/docs/popup-menu-primary-trigger.md`](../../ui/docs/popup-menu-primary-trigger.md).
+A single Select's `commands` (shipped, KF-M7XSVT) list application actions
+such as "New milestone…" below the choices; they are never values and report
+`kui-select-command` after closing the popup and focusing the trigger, so the
+app's dialog takes focus and the app sets the value after a save. See
+[`ui/docs/select-commands.md`](../../ui/docs/select-commands.md).
 AnchoredSurface is shipped for app-owned interactive help or arbitrary popup
 content near an element or pointer. It provides Kerf UI surface tokens and
 delegates viewport placement, top-layer/modal hosting, focus, and dismissal to

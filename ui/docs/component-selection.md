@@ -576,6 +576,11 @@ For an unavailable entry, set `SelectChoice.disabled` and optionally
 A `popupNote` on `Select` or `PopupMenu` puts quiet text at the bottom of the
 open popup (what the choices leave out); a toolbar Select uses it where a
 form Select would use `hint`.
+A single `Select`'s `commands` add an action tied to the choices below them,
+such as "New milestone…" that opens the app's creation dialog. A command is
+not a value: it reports `kui-select-command` and the app sets the value after
+a save ([select-commands.md](./select-commands.md)). A menu of unrelated
+commands is a `PopupMenu`.
 Select all includes only enabled choices, Clear removes the selection, and
 both report changes through the normal `input` and `change` events. The app
 still owns the controlled `value` and localized action labels.

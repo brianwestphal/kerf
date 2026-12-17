@@ -430,7 +430,8 @@
   flex: none;
 }
 
-.kui-select__option {
+.kui-select__option,
+.kui-select__command {
   display: flex;
   position: relative;
   box-sizing: border-box;
@@ -445,13 +446,15 @@
   transition: background-color var(--_kui-select-motion) ease;
 }
 @media (hover: hover) {
-  .kui-select__option:not([aria-disabled="true"], :focus):hover {
+  .kui-select__option:not([aria-disabled="true"], :focus):hover,
+  .kui-select__command:not(:focus):hover {
     color: var(--kui-color-neutral-on-normal);
     background-color: var(--kui-color-neutral-fill-normal);
   }
 }
 /* The focused option is the listbox's current row. */
-.kui-select__option:focus {
+.kui-select__option:focus,
+.kui-select__command:focus {
   color: var(--_kui-popup-row-current-color);
   background-color: var(--_kui-popup-row-current-background);
 }
@@ -479,7 +482,8 @@
 .kui-select__option[aria-selected="true"] .kui-select__check {
   visibility: visible;
 }
-.kui-select__option > .kui-select__icon {
+.kui-select__option > .kui-select__icon,
+.kui-select__command > .kui-select__icon {
   margin-inline-end: var(--_kui-popup-row-icon-gap);
 }
 /* An icon-only Select's listbox keeps its compact icon rows. */
@@ -541,6 +545,28 @@
   font-size: var(--_kui-popup-note-font-size);
   line-height: var(--_kui-popup-note-line-height);
   contain: inline-size;
+}
+
+/* Application commands sit below the choices, past a divider, as popup rows
+   that are not values (a native button reset to the row). */
+.kui-select__commands {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_kui-popup-row-gap);
+  margin-block-start: 0.5em;
+  padding-block-start: 0.5em;
+  border-block-start: 1px solid var(--kui-color-neutral-border-normal);
+}
+.kui-select__command {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}
+.kui-select__command:focus-visible {
+  outline: none;
 }
 
 .kui-select__actions {

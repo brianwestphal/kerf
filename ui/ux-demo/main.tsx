@@ -36,6 +36,7 @@ import {
   wireContextMenuTrigger,
 } from '@kerfjs/ui/popup-menu';
 import { readSearchField } from '@kerfjs/ui/search-field';
+import type { SelectCommandDetail } from '@kerfjs/ui/select';
 import { applySelection, selectionGesture } from '@kerfjs/ui/selection';
 import { closeDialog, openDialog } from '@kerfjs/ui/surface-scaffold';
 import { Text } from '@kerfjs/ui/text';
@@ -191,7 +192,13 @@ import {
   SearchFieldHelp,
   TOKEN_SEARCH_HELP_SURFACE_ID,
 } from './demos/search-field.js';
-import { applySelectSetting, resetSelectDemo } from './demos/select.js';
+import {
+  applySelectSetting,
+  createSelectMilestone,
+  NEW_MILESTONE_COMMAND,
+  resetSelectDemo,
+  SELECT_MILESTONE_DIALOG_ID,
+} from './demos/select.js';
 import {
   resetSliderDemo,
   SET_SLIDER_DEMO_ACTION,
@@ -896,6 +903,19 @@ const stopActions = delegateActions(app, 'click', {
   'restore-pinnable-popover': () => restoreLibraryPopoverDemo(),
   'reorder-dialog-stack': () => reorderDialogStackDemo(),
   'pop-dialog-stack': () => popDialogStackDemo(),
+  'create-select-milestone': () => {
+    const dialog = document.getElementById(SELECT_MILESTONE_DIALOG_ID);
+    const field = dialog?.querySelector<HTMLInputElement>(
+      'input[name="select-milestone-name"]',
+    );
+    if (!(dialog instanceof HTMLDialogElement) || !field) return;
+    if (!createSelectMilestone(field.value)) {
+      field.focus();
+      return;
+    }
+    actionLog.value = `Milestone created: ${field.value.trim()}`;
+    closeDialog(dialog);
+  },
   'save-choice-chips-dialog': () => {
     const form = document.querySelector<HTMLFormElement>(
       '#choice-chips-dialog-form',
@@ -2382,6 +2402,21 @@ const onTextFieldCommit = (event: Event) => {
     ).detail.value;
 };
 app.addEventListener('kui-commit', onTextFieldCommit);
+// KF-M7XSVT: a Select application command opens the app's own dialog; the
+// Select already closed its popup and left its value alone.
+const onSelectCommand = (event: Event) => {
+  const { command } = (event as CustomEvent<SelectCommandDetail>).detail;
+  actionLog.value = `Select command: ${command}`;
+  if (command !== NEW_MILESTONE_COMMAND) return;
+  const dialog = document.getElementById(SELECT_MILESTONE_DIALOG_ID);
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  const field = dialog.querySelector<HTMLInputElement>(
+    'input[name="select-milestone-name"]',
+  );
+  if (field) field.value = '';
+  openDialog(dialog);
+};
+app.addEventListener('kui-select-command', onSelectCommand);
 const stopCheckboxes = wireCheckboxes(app);
 const stopSliders = wireSliders(app);
 const stopColorFields = wireColorFields(app, {
@@ -2928,6 +2963,7 @@ window.addEventListener(
     stopFilePickers();
     stopTextFields();
     app.removeEventListener('kui-commit', onTextFieldCommit);
+    app.removeEventListener('kui-select-command', onSelectCommand);
     stopCheckboxes();
     stopSliders();
     stopColorFields();

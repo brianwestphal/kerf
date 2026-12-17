@@ -4470,6 +4470,25 @@ interface SelectChoice<Value extends string = string> {
      */
     separatorBefore?: boolean;
 }
+/**
+ * An application command in a single Select's popup, such as "New
+ * milestone…": a row below the choices that is not a value. Activating it
+ * closes the popup, moves focus to the trigger, and dispatches
+ * `kui-select-command` from the Select root with `detail.command`; the
+ * controlled value, the form value, and `input` / `change` are untouched.
+ */
+interface SelectCommand {
+    /** Application command id, reported as `kui-select-command`'s `detail.command`. */
+    command: string;
+    /** Visible, localized command name, such as "New milestone…". */
+    label: string;
+    /** Optional leading glyph, such as a plus. */
+    icon?: LucideNode;
+}
+/** The `detail` of the `kui-select-command` event a Select command dispatches. */
+interface SelectCommandDetail {
+    command: string;
+}
 type SelectAccessibleName = {
     label: string;
     ariaLabel?: string;
@@ -4542,6 +4561,11 @@ interface SelectSingleValueProps<Value extends string = string> {
     triggerIcon?: never;
     selectAllLabel?: never;
     clearLabel?: never;
+    /**
+     * Application commands listed below the choices, such as "New milestone…".
+     * They are not values: see {@link SelectCommand}.
+     */
+    commands?: readonly SelectCommand[];
 }
 /**
  * Any number of chosen values. The popup stays open while the person toggles
@@ -4558,6 +4582,7 @@ interface SelectMultipleLabelProps<Value extends string = string> {
     selectAllLabel?: string;
     /** Opt in to a footer action that clears the current selection. */
     clearLabel?: string;
+    commands?: never;
 }
 /**
  * A multiple Select drawn as an icon-only toolbar trigger, such as a
@@ -4580,12 +4605,13 @@ interface SelectMultipleIconProps<Value extends string = string> {
     selectAllLabel?: string;
     /** Opt in to a footer action that clears the current selection. */
     clearLabel?: string;
+    commands?: never;
 }
 type SelectMultipleValueProps<Value extends string = string> = SelectMultipleLabelProps<Value> | SelectMultipleIconProps<Value>;
 type SelectProps<Value extends string = string> = SelectBaseProps<Value> & SelectAccessibleName & (SelectSingleValueProps<Value> | SelectMultipleValueProps<Value>);
 declare function Select<Value extends string>(props: SelectProps<Value>): SafeHtml;
 
-export { Select, type SelectChoice, type SelectFocusRingOwner, type SelectMultipleIconProps, type SelectMultipleLabelProps, type SelectMultipleValueProps, type SelectPresentation, type SelectProps, type SelectSelectedPresentation, type SelectSingleValueProps, type SelectSize, type SelectTriggerWidth };
+export { Select, type SelectChoice, type SelectCommand, type SelectCommandDetail, type SelectFocusRingOwner, type SelectMultipleIconProps, type SelectMultipleLabelProps, type SelectMultipleValueProps, type SelectPresentation, type SelectProps, type SelectSelectedPresentation, type SelectSingleValueProps, type SelectSize, type SelectTriggerWidth };
 ```
 
 ## `@kerfjs/ui/state-banner`

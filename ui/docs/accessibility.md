@@ -105,6 +105,15 @@ at the bottom of the open popup. It is the listbox's or menu's
 visible line is `aria-hidden`: it is never an option or menu item and takes no
 focus.
 
+A single Select's `commands` (see [select-commands.md](./select-commands.md))
+are native buttons in a group named like the Select, after the listbox. They
+are never options, so assistive technology does not announce them as choices
+and they are never submitted. ArrowDown and ArrowUp reach them after the
+choices (End jumps to the last command), and typeahead matches choices only.
+Enter, Space, or a press closes the popup, moves focus to the trigger, and
+dispatches `kui-select-command` without `input` or `change`; a dialog the
+application opens then takes focus and returns it to the trigger.
+
 A toolbar filter menu (a "Filter by label" funnel) is a multiple Select with
 `selectedPresentation="icon-only"` and a fixed `triggerIcon`; the types accept
 `triggerIcon` only there, and require it there, because no single chosen

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`@kerfjs/ui`: a single Select can list application commands below its choices (KF-M7XSVT).** Pass `commands={[{ command, label, icon? }]}` for an action tied to the choices, such as "New milestone…". A command is never an option or value. ArrowDown and ArrowUp reach it after the choices. Activating it closes the popup, moves focus to the trigger, and dispatches `kui-select-command` (`SelectCommandDetail`) from the Select root without `input` or `change`, so a dialog the application opens takes focus and returns it to the trigger. The application sets the value only after its dialog saves. See `ui/docs/select-commands.md`.
+
 - **SegmentedControl choices accept a paired badge palette (KF-WP2BJJ).** Supply a typed fill and foreground together with `badgePalette` to give a corner count or text badge app-defined colors. A solid text `Badge` accepts the same pair through `palette`.
 
 - **A PopupMenu can use its toolbar group's focus ring (KF-MV6ZJN).** Set `focusRingOwner="group"` in a `ToolbarControlGroup` with `focusRing="outline"` to draw one outer outline on the closed trigger. Focus moves into the menu when opened and returns to the trigger on dismissal.

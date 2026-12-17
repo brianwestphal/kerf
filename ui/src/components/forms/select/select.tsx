@@ -82,6 +82,27 @@ export interface SelectChoice<Value extends string = string> {
   separatorBefore?: boolean;
 }
 
+/**
+ * An application command in a single Select's popup, such as "New
+ * milestone…": a row below the choices that is not a value. Activating it
+ * closes the popup, moves focus to the trigger, and dispatches
+ * `kui-select-command` from the Select root with `detail.command`; the
+ * controlled value, the form value, and `input` / `change` are untouched.
+ */
+export interface SelectCommand {
+  /** Application command id, reported as `kui-select-command`'s `detail.command`. */
+  command: string;
+  /** Visible, localized command name, such as "New milestone…". */
+  label: string;
+  /** Optional leading glyph, such as a plus. */
+  icon?: LucideNode;
+}
+
+/** The `detail` of the `kui-select-command` event a Select command dispatches. */
+export interface SelectCommandDetail {
+  command: string;
+}
+
 type SelectAccessibleName =
   { label: string; ariaLabel?: string } | { label?: never; ariaLabel: string };
 
@@ -153,6 +174,11 @@ export interface SelectSingleValueProps<Value extends string = string> {
   triggerIcon?: never;
   selectAllLabel?: never;
   clearLabel?: never;
+  /**
+   * Application commands listed below the choices, such as "New milestone…".
+   * They are not values: see {@link SelectCommand}.
+   */
+  commands?: readonly SelectCommand[];
 }
 
 /**
@@ -170,6 +196,7 @@ export interface SelectMultipleLabelProps<Value extends string = string> {
   selectAllLabel?: string;
   /** Opt in to a footer action that clears the current selection. */
   clearLabel?: string;
+  commands?: never;
 }
 
 /**
@@ -193,6 +220,7 @@ export interface SelectMultipleIconProps<Value extends string = string> {
   selectAllLabel?: string;
   /** Opt in to a footer action that clears the current selection. */
   clearLabel?: string;
+  commands?: never;
 }
 
 export type SelectMultipleValueProps<Value extends string = string> =
@@ -276,6 +304,7 @@ const SELECT_PROTECTED = new Set([
   'data-placeholder-text',
   'data-presentation',
   'data-select-action',
+  'data-select-command',
   'data-selected-presentation',
   'data-size',
   'data-trigger-max',
@@ -546,6 +575,30 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
             </div>
           ))}
         </div>
+        {!props.multiple && props.commands?.length ? (
+          <div
+            class="kui-select__commands"
+            role="group"
+            aria-label={accessibleName}
+          >
+            {props.commands.map((entry) => (
+              <button
+                class="kui-select__command"
+                type="button"
+                tabindex={-1}
+                data-select-command={entry.command}
+              >
+                <span class="kui-select__check" aria-hidden="true" />
+                {entry.icon ? (
+                  <span class="kui-select__icon" aria-hidden="true">
+                    <LucideIcon icon={entry.icon} name="select-command" />
+                  </span>
+                ) : null}
+                <span class="kui-select__option-label">{entry.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         {props.multiple && (props.selectAllLabel || props.clearLabel) ? (
           <div
             class="kui-select__actions"
