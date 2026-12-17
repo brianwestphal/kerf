@@ -991,6 +991,16 @@ describe('TabBar wiring', () => {
   });
 
   describe('revealing an application-driven selection', () => {
+    // These cases read each settled position synchronously; reduced motion
+    // settles instantly instead of gliding (see "settling a snap strip").
+    beforeEach(() => {
+      vi.stubGlobal(
+        'matchMedia',
+        (query: string) =>
+          ({ matches: query.includes('reduce') }) as MediaQueryList,
+      );
+    });
+
     it.each(['ltr', 'rtl'])(
       'keeps an oversized tab scrollable within its snap range in %s',
       async (direction) => {
@@ -1037,14 +1047,19 @@ describe('TabBar wiring', () => {
         expect(strip.scrollLeft).toBe(sign * 70);
         expect(selected!.hasAttribute('data-tab-clipped')).toBe(false);
 
+        // Settling follows the direction of travel (KF-AR6BVR): back from
+        // the selected tab's start to the first tab, a stop inside the
+        // oversized tab's range stays, forward past its end to the last tab,
+        // and back from there to the end of the oversized tab's range.
         for (const [position, expected] of [
-          [40, 70],
+          [40, 0],
           [120, 120],
+          [235, 290],
           [235, 190],
         ]) {
           strip.scrollLeft = sign * position!;
           strip.dispatchEvent(new Event('scrollend'));
-          expect(strip.scrollLeft).toBe(sign * expected!);
+          expect(Math.abs(strip.scrollLeft)).toBe(expected);
           expect(selected!.hasAttribute('data-tab-clipped')).toBe(false);
         }
         strip.scrollLeft = sign * 300;
@@ -1793,6 +1808,139 @@ describe('TabBar wiring', () => {
         stop();
       },
     );
+  });
+
+  // KF-AR6BVR: native mandatory snapping returned a partial scroll to the
+  // tab start behind it. The wiring now settles after the scroll ends, in
+  // the direction of travel, with a smooth glide unless motion is reduced.
+  describe('settling a snap strip after a scroll', () => {
+    /** A 100px strip of three 80px tabs, items laid out side by side. */
+    function strip(root: HTMLElement) {
+      const element = root.querySelector<HTMLElement>('[data-kui-tab-list]')!;
+      Object.defineProperty(element, 'scrollWidth', { value: 260 });
+      Object.defineProperty(element, 'clientWidth', { value: 100 });
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, 0, 100, 40),
+      );
+      element
+        .querySelectorAll<HTMLElement>('.kui-tab-bar-item')
+        .forEach((item, index) =>
+          vi
+            .spyOn(item, 'getBoundingClientRect')
+            .mockImplementation(
+              () => new DOMRect(index * 80 - element.scrollLeft, 0, 80, 40),
+            ),
+        );
+      return element;
+    }
+    const scrollTo = (element: HTMLElement, position: number) => {
+      element.scrollLeft = position;
+      element.dispatchEvent(new Event('scroll'));
+      element.dispatchEvent(new Event('scrollend'));
+    };
+    const motion = (reduce: boolean) =>
+      vi.stubGlobal(
+        'matchMedia',
+        (query: string) =>
+          ({
+            matches: reduce && query.includes('reduce'),
+          }) as MediaQueryList,
+      );
+
+    it('settles a partial scroll on the next tab in its direction', () => {
+      motion(true);
+      const root = bar('directional', true);
+      const element = strip(root);
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      expect(element.scrollLeft).toBe(0);
+
+      // A third of the way forward goes on to the next tab, not back.
+      scrollTo(element, 30);
+      expect(element.scrollLeft).toBe(80);
+      // A quarter of the way back goes on to the previous tab.
+      scrollTo(element, 60);
+      expect(element.scrollLeft).toBe(0);
+      // Past several tabs, the next start ahead wins over the one behind.
+      scrollTo(element, 130);
+      expect(element.scrollLeft).toBe(160);
+      // A scroll that ends near a tab start settles on it either way.
+      scrollTo(element, 82);
+      expect(element.scrollLeft).toBe(80);
+      // A nudge within the slop returns to where the strip rested.
+      scrollTo(element, 83);
+      expect(element.scrollLeft).toBe(80);
+      scrollTo(element, 77);
+      expect(element.scrollLeft).toBe(80);
+      // Past the last tab start there is none ahead: the nearest one wins.
+      scrollTo(element, 160);
+      scrollTo(element, 175);
+      expect(element.scrollLeft).toBe(160);
+      stop();
+    });
+
+    it('leaves a plain strip alone and settles one that just opted in', () => {
+      motion(true);
+      const root = bar('plain', false);
+      const element = strip(root);
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      scrollTo(element, 30);
+      expect(element.scrollLeft).toBe(30);
+      // Snapping turned on before the wiring has measured the strip: the
+      // scroll has no recorded origin, so it settles on the nearest start.
+      element.dataset.snapTabs = 'true';
+      scrollTo(element, 50);
+      expect(element.scrollLeft).toBe(80);
+      stop();
+    });
+
+    it('glides to the settled tab unless motion is reduced', () => {
+      motion(false);
+      const root = bar('smooth', true);
+      const element = strip(root);
+      const stop = wireTabBars(root, { onReorder: vi.fn() });
+      const scrollBy = vi.spyOn(element, 'scrollBy');
+      scrollTo(element, 30);
+      expect(scrollBy).toHaveBeenLastCalledWith({
+        left: 50,
+        behavior: 'smooth',
+      });
+      stop();
+    });
+
+    it('settles after a quiet period where scrollend is unsupported', () => {
+      vi.useFakeTimers();
+      motion(true);
+      let owner: object | null = window;
+      while (owner && !Object.hasOwn(owner, 'onscrollend'))
+        owner = Object.getPrototypeOf(owner) as object | null;
+      const descriptor = Object.getOwnPropertyDescriptor(
+        owner!,
+        'onscrollend',
+      )!;
+      Reflect.deleteProperty(owner!, 'onscrollend');
+      try {
+        const root = bar('quiet', true);
+        const element = strip(root);
+        const stop = wireTabBars(root, { onReorder: vi.fn() });
+        element.scrollLeft = 20;
+        element.dispatchEvent(new Event('scroll'));
+        element.scrollLeft = 30;
+        element.dispatchEvent(new Event('scroll'));
+        vi.advanceTimersByTime(149);
+        expect(element.scrollLeft).toBe(30);
+        vi.advanceTimersByTime(1);
+        expect(element.scrollLeft).toBe(80);
+        // Disposal cancels a pending settle.
+        element.scrollLeft = 100;
+        element.dispatchEvent(new Event('scroll'));
+        stop();
+        vi.advanceTimersByTime(200);
+        expect(element.scrollLeft).toBe(100);
+      } finally {
+        Object.defineProperty(owner!, 'onscrollend', descriptor);
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('scoping mutation work to the tab bars it touches', () => {

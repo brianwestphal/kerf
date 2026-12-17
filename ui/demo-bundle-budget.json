@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 492300,
-  "measuredLargestJavaScriptGzip": 164547,
-  "measuredTotalJavaScriptGzip": 492201,
+  "totalJavaScriptGzip": 492500,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 492494,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8883,6 +8883,22 @@
         "measuredTotalJavaScriptGzip": 492201,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 492300
+      }
+    },
+    {
+      "at": "2026-12-17T08:40:34.010Z",
+      "reason": "KF-AR6BVR: wireTabBars settles snap strips in the direction of travel with a smooth glide and a no-scrollend fallback, replacing native mandatory snapping",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164547,
+        "measuredTotalJavaScriptGzip": 492201,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492300
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 492494,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492500
       }
     }
   ]

@@ -976,7 +976,12 @@ but must not restyle TabBar descendants to recreate that allocation.
 Fixed controls belong in those outer zones, outside the scrolling tablist.
 With `snapTabs`, `wireTabBars` settles tabs at whole-tab starts after scroll and
 selection changes, reserving end room so the last tab can align with the strip's
-inline-start edge in LTR and RTL. That room is scrollable content after the last tab,
+inline-start edge in LTR and RTL. The strip scrolls freely during a gesture (no
+native `scroll-snap-type`); when the scroll ends, the wiring glides to the next
+whole-tab start in the direction of travel, so a partial scroll never returns to
+the tab behind it. A scroll that barely moved, or that already ends within a few
+pixels of a tab start, settles on the nearest start. Reduced motion settles
+instantly; engines without `scrollend` settle after a short quiet period. That room is scrollable content after the last tab,
 inside the strip, so it lengthens the scroll range without widening the strip:
 the strip still shrinks to its allocation, and `trailing` and `end` stay inside
 the bar. The room is still in-flow content, so it counts toward the strip's

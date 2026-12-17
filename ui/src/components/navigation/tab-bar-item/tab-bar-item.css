@@ -32,9 +32,6 @@
      scrolls only once every tab is at its floor. */
   flex: 0 1 auto;
 }
-.kui-tab-bar__tabs[data-snap-tabs="true"] > .kui-tab-bar-item {
-  scroll-snap-align: start;
-}
 .kui-tab-bar-item[data-size="compact"] {
   height: remify(32px);
 }
@@ -92,10 +89,6 @@
     0px,
     calc(100% - var(--kui-tab-bar-strip-scroll-padding-inline, 0px))
   );
-}
-.kui-tab-bar__tabs[data-prioritize-selected-tab]
-  > .kui-tab-bar-item[data-selected="true"]:last-child {
-  scroll-snap-align: end;
 }
 .kui-tab-bar__tabs[data-prioritize-selected-tab]
   > .kui-tab-bar-item[data-selected="true"]:not(

@@ -353,6 +353,10 @@ function touchedBars(records: readonly MutationRecord[]) {
 }
 
 const SNAP_END_EXTRA = '--kui-tab-bar-snap-end-extra';
+/** Scroll travel and snap distances within this many pixels count as none. */
+const SETTLE_SLOP_PX = 4;
+/** Quiet period that ends a scroll in an engine without `scrollend`. */
+const SETTLE_QUIET_MS = 150;
 
 /** Wire reordering and keyboard navigation while leaving controlled state in the application. */
 export function wireTabBars(
@@ -385,11 +389,26 @@ export function wireTabBars(
         strip.scrollLeft = scroll;
     }
   });
+  // KF-AR6BVR: where each snap strip last came to rest, so a settle follows
+  // the direction the person scrolled instead of returning to the nearest
+  // tab start behind them.
+  const restingScroll = new WeakMap<HTMLElement, number>();
+  const quietTimers = new Map<HTMLElement, number>();
+  const settlesOnScrollEnd = Reflect.has(view, 'onscrollend');
   const onStripScroll = (event: Event) => {
     const strip = event.target as HTMLElement;
     if (!snapStrips.has(strip)) return;
     snapScroll.set(strip, strip.scrollLeft);
     if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
+    if (settlesOnScrollEnd) return;
+    view.clearTimeout(quietTimers.get(strip));
+    quietTimers.set(
+      strip,
+      view.setTimeout(() => {
+        quietTimers.delete(strip);
+        settleStrip(strip);
+      }, SETTLE_QUIET_MS),
+    );
   };
   let snapFrame: number | undefined;
   const scheduleSnapSync = () => {
@@ -455,6 +474,7 @@ export function wireTabBars(
     }
     if (!snapStrips.has(strip)) {
       snapStrips.add(strip);
+      if (!restingScroll.has(strip)) restingScroll.set(strip, strip.scrollLeft);
       styleObserver.observe(strip, {
         attributes: true,
         attributeFilter: ['style'],
@@ -526,17 +546,17 @@ export function wireTabBars(
     releaseDetached();
     root.querySelectorAll<HTMLElement>(TAB_LIST).forEach(syncSnap);
   };
-  // CSS snap settles direct gestures in most engines. WebKit can leave a
-  // programmatic smooth scroll between snap points, so normalize its final
-  // position to the nearest whole tab at the strip edge.
-  const onStripScrollEnd = (event: Event) => {
-    const strip = event.target;
-    if (
-      !(strip instanceof HTMLElement) ||
-      !strip.matches('[data-kui-tab-list][data-snap-tabs="true"]') ||
-      Math.abs(strip.scrollLeft) < 0.5
-    )
-      return;
+  // KF-AR6BVR: the wiring, not CSS scroll snapping, settles a snap strip once
+  // a scroll ends. Native mandatory snapping re-targets the nearest snap
+  // point when a gesture ends, so a partial trackpad scroll toward the next
+  // tab returned to the previous one, and WebKit's momentum fought the snap.
+  // The strip now scrolls freely and then glides to a whole-tab start in the
+  // direction of travel; a scroll that barely moved, or that already ends
+  // near a tab start, settles on the nearest one.
+  const settleStrip = (strip: HTMLElement) => {
+    const origin = restingScroll.get(strip) ?? strip.scrollLeft;
+    restingScroll.set(strip, strip.scrollLeft);
+    if (Math.abs(strip.scrollLeft) < 0.5) return;
     const peers = [...strip.querySelectorAll<HTMLElement>(TAB_ITEMS)];
     if (!peers.length) return;
     const bounds = strip.getBoundingClientRect();
@@ -564,10 +584,35 @@ export function wireTabBars(
       const min = Math.min(start, end);
       return min > 0 ? min : Math.min(0, Math.max(start, end));
     });
-    const closest = distances.reduce((best, distance) =>
-      Math.abs(distance) < Math.abs(best) ? distance : best,
-    );
-    if (Math.abs(closest) > 0.5) strip.scrollLeft += closest;
+    const nearer = (best: number, distance: number) =>
+      Math.abs(distance) < Math.abs(best) ? distance : best;
+    const closest = distances.reduce(nearer);
+    if (Math.abs(closest) <= 0.5) return;
+    const travel = strip.scrollLeft - origin;
+    let target = closest;
+    if (
+      Math.abs(travel) > SETTLE_SLOP_PX &&
+      Math.abs(closest) > SETTLE_SLOP_PX
+    ) {
+      const ahead = distances.filter((distance) => distance * travel > 0);
+      if (ahead.length) target = ahead.reduce(nearer);
+    }
+    restingScroll.set(strip, strip.scrollLeft + target);
+    const reduceMotion = view.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    strip.scrollBy({
+      left: target,
+      behavior: reduceMotion ? 'instant' : 'smooth',
+    });
+  };
+  const onStripScrollEnd = (event: Event) => {
+    const strip = event.target;
+    if (
+      strip instanceof HTMLElement &&
+      strip.matches('[data-kui-tab-list][data-snap-tabs="true"]')
+    )
+      settleStrip(strip);
   };
   let autoScroll:
     | {
@@ -1023,5 +1068,7 @@ export function wireTabBars(
     root.removeEventListener('focusin', onFocusIn);
     root.removeEventListener('scrollend', onStripScrollEnd, true);
     root.removeEventListener('scroll', onStripScroll, true);
+    for (const timer of quietTimers.values()) view.clearTimeout(timer);
+    quietTimers.clear();
   };
 }

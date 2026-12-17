@@ -543,7 +543,9 @@ highlight independently of selection, and `nameOverflow="visible"` to display
 the full name during inline loading instead of the default ellipsis.
 Fixed controls use `TabBar.leading`, `trailing`, or `end`, outside the scrolling
 tablist. `snapTabs` aligns scrolling tabs with the strip edge in LTR and RTL;
-individual tabs have no pinned positioning mode.
+the wiring settles a finished scroll on the next tab start in its direction
+of travel instead of native mandatory snapping (KF-AR6BVR); individual tabs have
+no pinned positioning mode.
 Each TabBar `trailing` and `end` action zone accepts one ToolbarControlGroup,
 Kerf Button, or Web Awesome button while the tabs alone shrink and scroll.
 

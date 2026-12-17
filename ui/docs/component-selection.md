@@ -505,7 +505,8 @@ application flex overrides.
 Put controls that must stay visible outside the scrolling tabs in `leading`,
 `trailing`, or `end`. Use a `ToolbarControlGroup` with a button or a standalone
 `Button` for a fixed action, rather than a sticky TabBarItem inside the tablist.
-Set `snapTabs` when scrolling tabs should settle at whole-tab starts.
+Set `snapTabs` when scrolling tabs should settle at whole-tab starts. A scroll
+settles on the next tab in the direction the person scrolled.
 `wireTabBars` aligns the selected tab with the strip's inline-start edge in LTR
 and RTL and reserves enough end scroll room for the final tab to align there.
 A partial tab can still appear at the trailing edge as an overflow cue.

@@ -47,6 +47,7 @@ Exact prop names and types: [`@kerfjs/ui/tab-bar`](../public-api-signatures-v1.m
 - far-edge end action
 - standalone Kerf Button or Web Awesome action in trailing or end
 - overflow dividers on each side with tabs scrolled out of view (wired by wireScrollDividers)
+- snapTabs: when a scroll ends, wireTabBars glides to the next whole-tab start in the direction of travel (no native scroll snapping), so a partial scroll never returns to the previous tab.
 - snapTabs="whole": ordinary partially visible tabs do not paint or receive pointer input. Oversized content-width tabs keep their visible portion interactive.
 - prioritizeSelectedTab: the selected intrinsic tab keeps its name up to its cap and yields text and spacing before its chrome
 - adaptive end action: wireTabBars onFitChange reports overflow and zone widths so the app swaps zone content

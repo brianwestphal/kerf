@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **`TabBar snapTabs` settles in the direction you scroll (KF-AR6BVR).** The strip no longer uses native mandatory scroll snapping, which in WebKit fought trackpad momentum and returned a partial scroll to the tab behind it. `wireTabBars` now lets the strip scroll freely, then glides to the next whole-tab start in the direction of travel; a scroll that barely moved, or that ends near a tab start, settles on the nearest one. Reduced motion settles instantly, and an engine without `scrollend` settles after a short quiet period.
+
 - **A content-width `TabBar` without `snapTabs` reveals a tab inside its strip's padding (KF-6YXHHD).** Selecting or focusing a clipped tab now measures the strip's padded scrollport instead of its border box, so a revealed tab no longer stops under the strip's border, and returning to the first or last tab scrolls to the start or end of the strip.
 
 - **An outlined `SplitButton` draws its whole outline (KF-VQ8CQ8).** With `emphasis="secondary"`, the primary half now shows its border instead of a transparent one, so both halves share one continuous outline and a single seam line, pressed or not.

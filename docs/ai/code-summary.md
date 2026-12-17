@@ -1238,6 +1238,12 @@ Its root `MutationObserver` re-measures only the bars a batch touched (a change
 inside a bar, an inserted bar, a `dir` change above one), and one
 `ResizeObserver` serves snap strips, so unrelated content
 mutations do no style or layout reads (KF-8H2MH2).
+Snap strips carry no native `scroll-snap-type`: on `scrollend` (or a 150ms quiet
+fallback) the wiring glides to the next whole-tab start in the direction of
+travel from where the strip last rested, instantly under reduced motion
+(KF-AR6BVR: mandatory snapping returned partial WebKit trackpad scrolls to the
+previous tab). `ui/tests/browser/tab-bar-snap-settle.spec.ts` drives partial
+wheel scrolls both ways in real engines.
 `ui/src/components/navigation/tab-bar/wiring/tab-bar-fit.ts` (internal,
 `trackTabBarFit`) backs `wireTabBars`' optional `onFitChange`. It observes each
 bar, its strip, tabs, and trailing and end zones only when the option is passed,
