@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A content-width `TabBar` without `snapTabs` reveals a tab inside its strip's padding (KF-6YXHHD).** Selecting or focusing a clipped tab now measures the strip's padded scrollport instead of its border box, so a revealed tab no longer stops under the strip's border, and returning to the first or last tab scrolls to the start or end of the strip.
+
 - **An outlined `SplitButton` draws its whole outline (KF-VQ8CQ8).** With `emphasis="secondary"`, the primary half now shows its border instead of a transparent one, so both halves share one continuous outline and a single seam line, pressed or not.
 
 - **Buffered `MessageComposer` commits wait for IME composition (KF-SHHT0E).** Starting a composition cancels a pending typing timer. The committed value still follows the usual pause or immediate empty-state transition.

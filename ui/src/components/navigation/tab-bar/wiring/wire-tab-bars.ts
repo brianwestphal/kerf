@@ -260,17 +260,22 @@ function revealInStrip(tab: HTMLElement): void {
     if (strip.hasAttribute('data-whole-tabs')) paintWholeTabs(strip);
     return;
   }
-  if (style.direction === 'rtl') {
-    const right = bounds.right;
+  // Measure against the padded scrollport, not the border box (KF-6YXHHD: a
+  // revealed tab stopped under the strip's border with its padding scrolled
+  // away). The padding scrolls with the content, so the first and last tabs
+  // land at the scroll range's ends.
+  const port = scrollportBounds(strip);
+  const left = port.left + (Number.parseFloat(style.paddingLeft) || 0);
+  const right = port.right - (Number.parseFloat(style.paddingRight) || 0);
+  if (rtl) {
     if (box.right > right) strip.scrollLeft += box.right - right;
-    else if (box.left < bounds.left)
-      strip.scrollLeft -= Math.min(bounds.left - box.left, right - box.right);
+    else if (box.left < left)
+      strip.scrollLeft -= Math.min(left - box.left, right - box.right);
     return;
   }
-  const left = bounds.left;
   if (box.left < left) strip.scrollLeft -= left - box.left;
-  else if (box.right > bounds.right)
-    strip.scrollLeft += Math.min(box.right - bounds.right, box.left - left);
+  else if (box.right > right)
+    strip.scrollLeft += Math.min(box.right - right, box.left - left);
 }
 
 const TAB_BAR = '[data-component="tab-bar"]';

@@ -1249,6 +1249,11 @@ end-action example through narrow and wide viewports;
 `ui/tests/browser/tab-bar-adjacent-fit.spec.ts` (fixture
 `fixtures/tab-bar-adjacent-fit.tsx`) checks `barWidth` and `endFree` against real
 adjacent-placement layout and a bar-only resize (KF-3A0DBM).
+`ui/tests/browser/tab-bar-padded-reveal.spec.ts` (fixture
+`fixtures/tab-bar-padded-reveal.tsx`) selects the end tabs of a bordered,
+padded, non-snap content strip in both directions and checks they land at the
+scroll range's ends inside the padding (KF-6YXHHD: the non-snap reveal measured
+the border box).
 KF-XJPZJ3's transition tests cover a dragged tab replaced during a render,
 `data-tab-bar-id` rename and re-entry, open Select and PopupMenu item removal;
 the invalid-inspector-draft case is tracked separately in KF-0Y88XZ.
