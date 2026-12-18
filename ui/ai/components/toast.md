@@ -62,7 +62,7 @@ Margin: self · border: self · padding: self (layout role: feedback). `self` me
 
 - The region insets 16px from the viewport edge plus the safe area and caps its width at 480px; toasts stack with an 8px gap.
 - Set --kui-overlay-toast-offset-block-end to a fixed bottom strip's height while it shows so toasts rise above it; never style .kerf-toasts in app CSS.
-- While a modal dialog is open, the region toast() created moves into that dialog's overlay host slot and the top layer (a manual popover), so toasts paint above the backdrop and stay interactive; it returns to the page when the dialog closes.
+- While a modal dialog is open, the region toast() created moves into that dialog's overlay host slot and the top layer (a manual popover), so toasts paint above the backdrop and stay interactive; it returns to the page (or the next open modal) when the dialog closes or is unmounted while open, keeping the showing toasts.
 
 ## Accessibility
 

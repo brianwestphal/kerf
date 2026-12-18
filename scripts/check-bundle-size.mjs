@@ -261,7 +261,9 @@ const BUDGETS = [
     // renderRow helper, and mount() a shorter nested-mount walk.
     // KF-9NQ3Q6 (+0.37 KB): toast()'s region follows the topmost modal
     // <dialog> into its host slot and the top layer.
-    budgetKb: 24.74,
+    // KF-MXX7J5 (+0.07 KB): it also follows a hosting modal that is removed
+    // from the document while open.
+    budgetKb: 24.82,
     description:
       'the overlay/modal subpath (overlay + confirm + prompt + form + choice + popover + tooltip + positioning + toast) — includes shared core',
     entry: `

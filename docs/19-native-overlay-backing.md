@@ -734,7 +734,11 @@ modal gets the slot in its host's light DOM) and becomes a shown
   `position: fixed`.
 
 A `MutationObserver` on `open` (the document and its open shadow roots) moves
-toasts already on screen when a modal opens or closes later. The browser does
+toasts already on screen when a modal opens or closes later. It also watches
+`childList`, so a hosting modal removed from the document while open (a
+responsive layout swapping it for an inline view) counts as a close: the
+region it carried away moves back to the next topmost open modal or
+`document.body`, same toast elements, timers untouched (KF-MXX7J5). The browser does
 not expose top-layer order, so the most recently opened modal wins, then the
 dialogs kerf stacked, then document order. The region returns to
 `document.body` and drops `popover` when no modal is open or its last toast

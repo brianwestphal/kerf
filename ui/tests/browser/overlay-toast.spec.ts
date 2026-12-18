@@ -252,3 +252,39 @@ test('toasts paint above an open modal dialog and their buttons stay usable', as
     await expect(toasts).toHaveCount(0);
   }
 });
+
+// KF-MXX7J5: a responsive layout can unmount an open modal (never closing it).
+// The region it hosted comes back to the page with the same toast showing.
+test('a toast survives its hosting modal being unmounted while open', async ({
+  page,
+}) => {
+  await page.goto('/?component=toast');
+  const demo = page.locator('[data-demo="toast"]');
+  await demo.getByRole('button', { name: 'Open Dialog' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Archive Ticket' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Archive' }).click();
+
+  const region = page.locator('.kerf-toasts');
+  const toast = region.locator('.kerf-toast');
+  await expect(toast).toHaveCount(1);
+  const before = await toast.evaluate((node) => {
+    (window as { shownToast?: Element }).shownToast = node;
+    return node.closest('dialog')?.id ?? null;
+  });
+  expect(before).toBe('catalog-toast-dialog');
+
+  await page.evaluate(() =>
+    document.getElementById('catalog-toast-dialog')?.remove(),
+  );
+  await expect(region).not.toHaveAttribute('popover');
+  expect(
+    await toast.evaluate((node) => ({
+      same: node === (window as { shownToast?: Element }).shownToast,
+      inBody: node.parentElement?.parentElement === document.body,
+    })),
+  ).toEqual({ same: true, inBody: true });
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect(toast).toHaveCount(0);
+});

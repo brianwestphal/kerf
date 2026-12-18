@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 493300,
-  "measuredLargestJavaScriptGzip": 164546,
-  "measuredTotalJavaScriptGzip": 493253,
+  "totalJavaScriptGzip": 493400,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 493364,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -9027,6 +9027,22 @@
         "measuredTotalJavaScriptGzip": 493253,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 493300
+      }
+    },
+    {
+      "at": "2026-12-18T07:40:55.828Z",
+      "reason": "KF-MXX7J5: toast region follows a hosting modal that is unmounted while open",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164546,
+        "measuredTotalJavaScriptGzip": 493253,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 493300
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 493364,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 493400
       }
     }
   ]

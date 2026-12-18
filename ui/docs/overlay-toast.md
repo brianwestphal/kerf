@@ -71,8 +71,9 @@ rule as `popover()` and `tooltip()`; a `wa-dialog` goes through its host).
 There it enters the top layer as a manual popover, so it paints above the
 dialog and its backdrop, escapes the dialog's own transform, and its buttons
 take clicks and focus. Toasts already on screen follow a dialog that opens
-later. When the dialog closes, or the last toast goes, the region returns to
-the page. A region you placed yourself, or a `container`, stays where you put
+later. When the dialog closes or is unmounted (removed from the page while
+still open), or the last toast goes, the region returns to the page, or to the
+next open dialog, with the showing toasts and their timers intact. A region you placed yourself, or a `container`, stays where you put
 it; place it inside the dialog if it must work there.
 
 The region is `aria-live="polite"` and each toast is `role="status"`, so a

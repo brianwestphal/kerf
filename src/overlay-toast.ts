@@ -110,7 +110,7 @@ function toastRegion(container?: Element): Element {
 // (either would otherwise capture its `position: fixed`). A watch on `open`
 // moves it when a modal opens or closes later, toasts already shown included,
 // and it returns to `document.body` when no modal is open or its last toast
-// goes. An app-placed region or `container` stays where the app put it.
+// goes. A hosting modal removed while open counts as a close (KF-MXX7J5). An app-placed region or `container` stays where the app put it.
 function placeRegion(region: ToastCarrier, dialog: Element | undefined): void {
   const target =
     dialog === undefined ? region.ownerDocument.body : modalDialogHost(dialog);
@@ -146,25 +146,34 @@ function followModals(region: ToastCarrier, active: Set<Dismisser>): void {
   if (follow === undefined) {
     const opened: Element[] = [];
     const observer = new MutationObserver((records) => {
-      // Something else took the region out of the document: stop following.
       if (!region.isConnected) {
-        observer.disconnect();
-        delete region[MODAL_FOLLOW];
-        return;
-      }
-      for (const { target } of records) {
+        // KF-MXX7J5: the hosting modal left the document while open (unmounted,
+        // never closed) and carried the region away in its host slot. Follow on,
+        // as for a close, so the showing toasts survive. A region with no parent
+        // was taken out by the app itself: stop following.
+        if (region.parentElement === null || !region.hasAttribute('popover')) {
+          observer.disconnect();
+          delete region[MODAL_FOLLOW];
+          return;
+        }
+      } else if (records.every(({ type }) => type === 'childList')) return;
+      for (const { type, target } of records) {
+        if (type !== 'attributes') continue;
         const at = opened.indexOf(target as Element);
         if (at >= 0) opened.splice(at, 1);
         if ((target as HTMLDialogElement).open) opened.push(target as Element);
       }
+      for (let i = opened.length - 1; i >= 0; i--)
+        if (!opened[i].isConnected) opened.splice(i, 1);
       placeRegion(region, topmostModal(follow!, doc));
     });
     // The open shadow roots too: Web Awesome's `wa-dialog` keeps its modal
-    // `<dialog>` in one.
+    // `<dialog>` in one. `childList` notices a hosting modal removed while open.
     for (const root of [doc, ...openShadowRoots(doc)])
       observer.observe(root, {
         attributes: true,
         attributeFilter: ['open'],
+        childList: true,
         subtree: true,
       });
     follow = region[MODAL_FOLLOW] = { observer, opened };

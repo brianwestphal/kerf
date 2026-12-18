@@ -2,7 +2,8 @@
  * KF-9NQ3Q6: the region kerf creates for `toast()` follows the topmost open
  * modal `<dialog>` into its host slot (a modal inerts everything outside it),
  * enters the top layer as a manual popover there, and returns to
- * `document.body` when no modal is open or its last toast goes. An app-placed
+ * `document.body` when no modal is open or its last toast goes. KF-MXX7J5: a
+ * hosting modal removed from the document while open counts as a close. An app-placed
  * region or a `container` stays put. Real top-layer painting, clicks, and
  * focus are pinned in `ui/tests/browser/overlay-toast.spec.ts`.
  */
@@ -40,10 +41,17 @@ beforeEach(() => {
       : realMatches.call(this, selector);
   });
 });
-afterEach(() => {
+afterEach(async () => {
   cleanups.splice(0).forEach((fn) => fn());
-  matches.mockRestore();
   vi.useRealTimers();
+  // A region still showing toasts in a modal follows that modal out of the
+  // document (KF-MXX7J5) and comes back to the page; the second wipe takes it
+  // out with no parent, which ends its watch.
+  document.body.innerHTML = '';
+  await settle();
+  document.body.innerHTML = '';
+  await settle();
+  matches.mockRestore();
 });
 
 /** Let the region's `open` watch (a MutationObserver) run. */
@@ -138,6 +146,76 @@ describe('toast() over a modal <dialog>', () => {
     await settle();
     expect(region().parentElement).toBe(document.body);
     expect(next.querySelector(HOST)).toBeNull();
+  });
+
+  it('returns to the page when its hosting modal is unmounted while open', async () => {
+    const dialog = openAppDialog('d');
+    const handle = toast('Saved', { duration: 0 });
+    expect(region().closest('dialog')).toBe(dialog);
+    const carried = region();
+    modals.delete(dialog);
+    dialog.remove();
+    await settle();
+    expect(handle.el.isConnected).toBe(true);
+    expect(region()).toBe(carried);
+    expect(region().parentElement).toBe(document.body);
+    expect(region().hasAttribute('popover')).toBe(false);
+    expect(handle.el.parentElement).toBe(region());
+    handle.dismiss({ instant: true });
+    expect(handle.el.isConnected).toBe(false);
+    // Still following: a modal opened afterwards hosts the next toast.
+    const next = openAppDialog('next');
+    toast('Again', { duration: 0 });
+    expect(region().closest('dialog')).toBe(next);
+  });
+
+  it('moves into the remaining open modal when the top one is unmounted', async () => {
+    const handle = toast('x', { duration: 0 });
+    // Opened after the watch started, so both are in its opening order.
+    const first = openAppDialog('first');
+    await settle();
+    const second = openAppDialog('second');
+    await settle();
+    expect(region().closest('dialog')).toBe(second);
+    modals.delete(second);
+    second.remove();
+    await settle();
+    expect(handle.el.isConnected).toBe(true);
+    expect(region().closest('dialog')).toBe(first);
+    expect(region().getAttribute('popover')).toBe('manual');
+  });
+
+  it('follows a modal removed with its ancestor, and ignores DOM churn elsewhere', async () => {
+    const dialog = openAppDialog('d');
+    const handle = toast('x', { duration: 0 });
+    const other = document.createElement('p');
+    document.body.appendChild(other);
+    other.remove();
+    await settle();
+    expect(region().closest('dialog')).toBe(dialog);
+    const wrapper = document.createElement('section');
+    document.body.appendChild(wrapper);
+    wrapper.appendChild(dialog);
+    await settle();
+    expect(region().closest('dialog')).toBe(dialog);
+    modals.delete(dialog);
+    wrapper.remove();
+    await settle();
+    expect(handle.el.isConnected).toBe(true);
+    expect(region().parentElement).toBe(document.body);
+  });
+
+  it('keeps a finite toast’s remaining time across the move', async () => {
+    const dialog = openAppDialog('d');
+    const handle = toast('x', { duration: 400 });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    modals.delete(dialog);
+    dialog.remove();
+    await settle();
+    expect(handle.el.isConnected).toBe(true);
+    // Not restarted: gone by the original 400 ms, well short of 250 + 400.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(handle.el.isConnected).toBe(false);
   });
 
   it('stops following when the app removes the region', async () => {
