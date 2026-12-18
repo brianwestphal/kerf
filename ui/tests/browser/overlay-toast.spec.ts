@@ -106,52 +106,79 @@ test('toasts only fade under reduced motion', async ({ page }) => {
   await expect(page.locator('.kerf-toast')).toHaveCSS('translate', 'none');
 });
 
-// KF-9NQ3Q6: --kui-overlay-toast-offset-block-end lifts the region above a
-// fixed bottom strip while it shows; clearing it restores the default.
-test('the block-end offset token lifts toasts above a fixed bottom strip', async ({
+// KF-9NQ3Q6 / KF-QX5X38: the Clear a Bottom Strip switch keeps the offset
+// token at the height the page's bottom toolbar covers, so toasts rise above
+// it; switching off, or leaving the demo, clears it.
+test('the block-end offset token lifts toasts above the bottom toolbar', async ({
   page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/?component=toast');
-  await page.evaluate(() => {
-    const strip = document.createElement('div');
-    strip.id = 'kf-strip';
-    strip.style.cssText =
-      'position:fixed;inset-inline:0;bottom:0;height:120px;background:#0003';
-    document.body.append(strip);
-    document.documentElement.style.setProperty(
-      '--kui-overlay-toast-offset-block-end',
-      '120px',
+}, testInfo) => {
+  const token = () =>
+    page.evaluate(() =>
+      document.documentElement.style.getPropertyValue(
+        '--kui-overlay-toast-offset-block-end',
+      ),
     );
-  });
-  const demo = page.locator('[data-demo="toast"]');
-  await demo.getByRole('button', { name: 'Show Undo Toast' }).click();
-  const toastBox = page.locator('.kerf-toast').last();
-  await expect(toastBox).toBeVisible();
-  const above = () =>
+  const clearance = () =>
     page.evaluate(() => {
-      const strip = document.getElementById('kf-strip')!;
+      const footer = document
+        .querySelector('.kui-catalog__canvas')!
+        .closest('[data-component="pane"]')!
+        .querySelector(':scope > [data-pane-footer]')!;
       const toast = [...document.querySelectorAll('.kerf-toast')].at(-1)!;
       return Math.round(
-        strip.getBoundingClientRect().top -
+        footer.getBoundingClientRect().top -
           toast.getBoundingClientRect().bottom,
       );
     });
-  await expect.poll(above).toBeGreaterThanOrEqual(0);
-  await page.evaluate(() => {
-    document.getElementById('kf-strip')!.remove();
-    document.documentElement.style.removeProperty(
-      '--kui-overlay-toast-offset-block-end',
-    );
-  });
-  // Restored: the 16px inset above the viewport edge again.
-  await expect
-    .poll(() =>
-      toastBox.evaluate(
-        (node) => window.innerHeight - node.getBoundingClientRect().bottom,
-      ),
-    )
-    .toBeLessThan(40);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/?component=toast');
+    const demo = page.locator('[data-demo="toast"]');
+    const show = demo.getByRole('button', { name: 'Show Undo Toast' });
+    const toggle = demo.getByRole('switch', {
+      name: 'Keep Toasts Above the Toolbar',
+    });
+    // Default: no token, and the toast covers the toolbar.
+    await show.click();
+    await expect(page.locator('.kerf-toast')).toHaveCount(1);
+    await expect.poll(clearance).toBeLessThan(0);
+    expect(await token()).toBe('');
+
+    // On: a toast already shown rises above the toolbar.
+    await toggle.check();
+    await expect.poll(token).toMatch(/^\d+px$/);
+    await expect.poll(clearance).toBeGreaterThanOrEqual(0);
+    if (testInfo.project.name !== 'firefox')
+      await page.screenshot({
+        path: testInfo.outputPath(`KF-QX5X38-above-toolbar-${width}.png`),
+        animations: 'disabled',
+      });
+
+    // It follows the toolbar's height across a resize (it wraps when narrow).
+    const before = await token();
+    await page.setViewportSize({
+      width: width === 1280 ? 390 : 1280,
+      height: 800,
+    });
+    await expect.poll(token).not.toBe(before);
+    await expect.poll(clearance).toBeGreaterThanOrEqual(0);
+    await page.setViewportSize({ width, height: 800 });
+
+    // Off: the token clears and the toast returns to the bottom edge.
+    await toggle.uncheck();
+    await expect.poll(token).toBe('');
+    await expect.poll(clearance).toBeLessThan(0);
+
+    // Leaving the demo clears it too (through the sidebar, shown when wide).
+    if (width !== 1280) continue;
+    await toggle.check();
+    await expect.poll(token).not.toBe('');
+    await page
+      .getByRole('button', { name: 'Badge', exact: true })
+      .first()
+      .click();
+    await expect.poll(token).toBe('');
+  }
 });
 
 // KF-9NQ3Q6: a modal dialog inerts the page, so the region moves into the

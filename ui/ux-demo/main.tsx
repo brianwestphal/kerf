@@ -359,7 +359,14 @@ import {
   BUFFERED_TEXT_FIELD_DEMO_NAME,
   REVEAL_TEXT_FIELD_DEMO_ACTION,
 } from './demos/text-field.js';
-import { SHOW_TOAST_DEMO_ACTION, showToastDemo } from './demos/toast.js';
+import {
+  resetToastDemo,
+  setToastClearFooter,
+  SHOW_TOAST_DEMO_ACTION,
+  showToastDemo,
+  TOAST_CLEAR_FOOTER_ACTION,
+  wireToastDemo,
+} from './demos/toast.js';
 import { wireTooltipDemo } from './demos/tooltip.js';
 import { resetTreeListDemo, wireTreeListDemo } from './demos/tree-list.js';
 import { changeViewTransitionList } from './demos/view-transition-list-state.js';
@@ -2048,6 +2055,11 @@ const routeWires: Partial<Record<string, RouteWire>> = {
     wire: () => () => {},
   },
   gauge: { reset: resetGaugeDemo, target: 'canvas', wire: () => () => {} },
+  toast: {
+    reset: resetToastDemo,
+    target: 'canvas',
+    wire: (canvas) => wireToastDemo(canvas),
+  },
   'tab-bar': {
     reset: resetTabBarDemo,
     target: 'canvas',
@@ -2726,6 +2738,11 @@ const updateAnimationSetting = (element: Element): void => {
   demo.output.textContent = 'Settings updated';
 };
 const stopChoiceChipsDemo = delegateActions(app, 'change', {
+  [TOAST_CLEAR_FOOTER_ACTION]: (_event, element) => {
+    const on = (element as HTMLInputElement).checked;
+    setToastClearFooter(on);
+    actionLog.value = `Toasts above the toolbar: ${on ? 'on' : 'off'}`;
+  },
   'checkbox-demo': (_event, element) => {
     const input = element as HTMLInputElement;
     if (input.name === 'tasks-all')

@@ -40,6 +40,8 @@ No props: this entry has no JavaScript API.
 - StateBanner as the toast's only content, taking the banner's tone and chrome
 - replace mode collapsing a rapid sequence to the latest
 - bottom-edge region by default, or top-edge stacking on an app-owned container with data-placement="top"
+- raised above a fixed bottom strip through --kui-overlay-toast-offset-block-end, measured from the strip while it shows
+- over an open modal dialog, hosted in the dialog and the top layer
 
 ## Composition
 

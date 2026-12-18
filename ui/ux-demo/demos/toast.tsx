@@ -5,11 +5,65 @@ import { ListInsetText } from '@kerfjs/ui/list-inset-text';
 import { Row } from '@kerfjs/ui/row';
 import { StateBanner } from '@kerfjs/ui/state-banner';
 import { DialogSurface } from '@kerfjs/ui/surface-scaffold';
+import { Switch } from '@kerfjs/ui/switch';
 import { Text } from '@kerfjs/ui/text';
+import { effect, signal } from 'kerfjs';
 import { toast, type ToastOptions } from 'kerfjs/overlay';
 
 /** The delegated action every Show button in this demo uses. */
 export const SHOW_TOAST_DEMO_ACTION = 'show-toast-demo';
+
+/** The delegated `change` action of the Clear the Footer switch. */
+export const TOAST_CLEAR_FOOTER_ACTION = 'toast-clear-footer';
+
+/** The public token that lifts the toast region above a bottom strip. */
+const OFFSET_TOKEN = '--kui-overlay-toast-offset-block-end';
+
+/** Whether toasts rise above the catalog's bottom toolbar. */
+const clearFooter = signal(false);
+
+/** Return the Clear the Footer example to its documented default. */
+export function resetToastDemo(): void {
+  clearFooter.value = false;
+}
+
+/** Record the Clear the Footer switch's state. */
+export function setToastClearFooter(on: boolean): void {
+  clearFooter.value = on;
+}
+
+/**
+ * While the switch is on, keep the offset token at the height the main pane's
+ * footer covers at the bottom of the viewport, as an app does for a gallery's
+ * zoom controls, and clear it when the switch goes off or the viewer leaves.
+ */
+export function wireToastDemo(canvas: HTMLElement): () => void {
+  const root = document.documentElement;
+  const footer = canvas
+    .closest('[data-component="pane"]')
+    ?.querySelector<HTMLElement>(':scope > [data-pane-footer]');
+  const sync = () => {
+    if (!clearFooter.value || !footer) {
+      root.style.removeProperty(OFFSET_TOKEN);
+      return;
+    }
+    const covered = window.innerHeight - footer.getBoundingClientRect().top;
+    root.style.setProperty(
+      OFFSET_TOKEN,
+      `${Math.max(0, Math.ceil(covered))}px`,
+    );
+  };
+  const resize = new ResizeObserver(sync);
+  if (footer) resize.observe(footer);
+  window.addEventListener('resize', sync);
+  const stop = effect(sync);
+  return () => {
+    stop();
+    resize.disconnect();
+    window.removeEventListener('resize', sync);
+    root.style.removeProperty(OFFSET_TOKEN);
+  };
+}
 
 /** The exit every demo toast takes, as `@kerfjs/ui/overlay-toast.css` names it. */
 const EXIT: ToastOptions = {
@@ -110,6 +164,17 @@ export function ToastDemo() {
         align="inline-control"
       >
         {showButton('replace', 'Copy Link')}
+      </CatalogExample>
+      <CatalogExample
+        label="Clear a Bottom Strip"
+        note="This page's bottom toolbar is a strip toasts would cover. Turned on, the switch sets --kui-overlay-toast-offset-block-end to the height the toolbar covers and keeps it current as the toolbar resizes, so new and shown toasts rise above it; turned off, or when you leave this demo, it clears the token."
+        align="inline-control"
+      >
+        <Switch
+          label="Keep Toasts Above the Toolbar"
+          checked={clearFooter.value}
+          action={TOAST_CLEAR_FOOTER_ACTION}
+        />
       </CatalogExample>
       <CatalogExample
         label="Over a Modal Dialog"
