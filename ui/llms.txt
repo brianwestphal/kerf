@@ -822,7 +822,8 @@ headingLevel`, `SearchField clearIcon`, `ContentItem frame="framed"` for a
   per item as a list `row` or board `card`, with a state `rail`, a clamped
   `title`, `trailingMeta`, a `metadata` line, `selected`, `dimmed`, and
   `listEdge` rounding (a title past `titleLines` ends in an ellipsis; never
-  add a clamp in app CSS); put the rows in a `List selectionMode="single"` with
+  add a clamp in app CSS; `titleLines={{ default: 2, narrow: 3 }}` uses
+  `narrow` lines while the row is 260px wide or narrower); put the rows in a `List selectionMode="single"` with
   `ariaLabel` (a `role="listbox"`) and wire `wireSummaryRows` once for one
   Tab stop, Up/Down/Home/End focus, and Enter/Space selection; name each
   option's action with `action` (its `data-action`); the app owns

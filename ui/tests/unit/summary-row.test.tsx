@@ -72,10 +72,37 @@ describe('SummaryRow', () => {
   });
 
   it('rejects a title line budget that is not a positive integer', () => {
-    for (const titleLines of [0, 1.5, -1])
+    for (const titleLines of [
+      0,
+      1.5,
+      -1,
+      { default: 0, narrow: 3 },
+      { default: 2, narrow: 2.5 },
+    ])
       expect(() => SummaryRow({ title: <span />, titleLines })).toThrow(
         RangeError,
       );
+  });
+
+  // KF-WC3YC4: a { default, narrow } budget opts just this row into the
+  // container query that picks the narrow count at 260px or narrower.
+  it('renders a container-responsive title line budget', () => {
+    const html = String(
+      SummaryRow({
+        title: <span />,
+        titleLines: { default: 2, narrow: 3 },
+        rootAttributes: {
+          'data-title-lines': 'fixed',
+        } as unknown as Record<`data-${string}`, string>,
+      }),
+    );
+    expect(html).toContain(
+      'aria-selected="false" data-title-lines="responsive" style="--_kui-summary-row-title-lines:2;--_kui-summary-row-title-lines-narrow:3"',
+    );
+    expect(html).not.toContain('fixed');
+    expect(
+      String(SummaryRow({ title: <span />, titleLines: 2 })),
+    ).not.toContain('data-title-lines');
   });
 
   it('lets the group carry selection while keeping the option selected', () => {

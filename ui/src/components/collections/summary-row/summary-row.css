@@ -178,6 +178,19 @@
   -webkit-line-clamp: var(--_kui-summary-row-title-lines);
 }
 
+/* A default-and-narrow title budget (KF-WC3YC4) makes just that row an
+   inline-size container, so the clamp follows the list it sits in (a rail, a
+   split pane) as it resizes. Other rows stay plain blocks. */
+.kui-summary-row[data-title-lines="responsive"] {
+  container: kui-summary-row / inline-size;
+}
+
+@container kui-summary-row (max-width: remify(260px)) {
+  .kui-summary-row[data-title-lines="responsive"] .kui-summary-row__title {
+    --_kui-summary-row-title-lines: var(--_kui-summary-row-title-lines-narrow);
+  }
+}
+
 .kui-summary-row__title-text {
   display: block;
   min-width: 0;

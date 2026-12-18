@@ -965,6 +965,7 @@ The same contract holds for `ContentItem selectionMode="single"` options
 (through `wireContentItems`) and the multi-select ContentItem grid.
 A title longer than `titleLines` ends its last visible line with an ellipsis;
 do not add a clamp or `text-overflow` in app CSS.
+Pass `titleLines={{ default: 2, narrow: 3 }}` for a row in a resizable list (a rail, a split pane): it uses `narrow` lines while the row is 260px wide or narrower and follows the container as it resizes; never pick the count from the viewport or set it in app CSS.
 Set `draggable` on an option to make the same row or card root a native drag
 source; it preserves role, selection, focus, and delegated `data-*` identity
 through rerenders. Handle `dragstart` and drop policy in the application.

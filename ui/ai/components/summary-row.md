@@ -44,7 +44,7 @@ Exact prop names and types: [`@kerfjs/ui/summary-row`](../public-api-signatures-
 - dimmed
 - state rail
 - list edge start, end, or only
-- title line budget
+- title line budget, fixed or container-responsive (titleLines={ default, narrow }, narrow at 260px row width or less)
 - deferred rendering
 - static labeled group with a nested action (semanticRole=group)
 - native draggable option root for list rows and board cards
@@ -71,6 +71,7 @@ Margin: none · border: self · padding: self (layout role: structure). `self` m
 
 - Rows sit flush in a list section and round only the corners at its edges; cards are borderless rounded cards.
 - A title longer than `titleLines` ends its last visible line with an ellipsis; do not add a clamp or `text-overflow` in app CSS.
+- A `titleLines={ default, narrow }` row is its own inline-size container and uses `narrow` lines while it is 260px wide or narrower, following its list as it resizes; other rows are not query containers.
 
 ## Accessibility
 

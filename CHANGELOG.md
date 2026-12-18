@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`@kerfjs/ui`: SummaryRow title lines that follow the list's width (KF-WC3YC4).** Pass `titleLines={{ default: 2, narrow: 3 }}` to give a row `narrow` title lines while it is 260px wide or narrower. The row becomes its own inline-size container, so a rail or split pane that resizes switches the clamp without a re-render. The ellipsis and full accessible title are unchanged, and rows with a fixed or default budget are still not query containers. The new `SummaryRowTitleLines` type describes the budget.
+
 - **`@kerfjs/ui`: a single Select can list application commands below its choices (KF-M7XSVT).** Pass `commands={[{ command, label, icon? }]}` for an action tied to the choices, such as "New milestone…". A command is never an option or value. ArrowDown and ArrowUp reach it after the choices. Activating it closes the popup, moves focus to the trigger, and dispatches `kui-select-command` (`SelectCommandDetail`) from the Select root without `input` or `change`, so a dialog the application opens takes focus and returns it to the trigger. The application sets the value only after its dialog saves. See `ui/docs/select-commands.md`.
 
 - **SegmentedControl choices accept a paired badge palette (KF-WP2BJJ).** Supply a typed fill and foreground together with `badgePalette` to give a corner count or text badge app-defined colors. A solid text `Badge` accepts the same pair through `palette`.

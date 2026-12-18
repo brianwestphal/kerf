@@ -454,6 +454,8 @@ labeled static diagnostic with a nested recovery action, while preserving
 the same visual row states without option selection semantics.
 Selectable SummaryRow options can also opt into native drag on their row or
 card root without splitting the selection and drag targets.
+A `titleLines={{ default, narrow }}` budget (shipped) makes that row its own
+inline-size container and uses `narrow` title lines at 260px or narrower.
 `wireSummaryRows` (shipped) gives a SummaryRow listbox the Kerf-owned
 listbox keyboard (one roving Tab stop, Up/Down/Home/End, Enter/Space), and
 `wireContentItems` does the same for single-select ContentItem options; apps

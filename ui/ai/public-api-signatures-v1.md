@@ -6568,7 +6568,15 @@ type SummaryRowRootAttributes = Readonly<Record<`data-${string}`, string | undef
     'data-selected'?: never;
     'data-selection-presentation'?: never;
     'data-dimmed'?: never;
+    'data-title-lines'?: never;
 }>;
+/** A container-responsive title line budget for `SummaryRow`. */
+interface SummaryRowTitleLines {
+    /** Lines while the row is wider than 260px. */
+    default: number;
+    /** Lines while the row is 260px wide or narrower. */
+    narrow: number;
+}
 interface SummaryRowBaseProps {
     /** The identity line: an identifier, inline status glyphs, and the title. */
     title: KerfUiContent;
@@ -6580,8 +6588,12 @@ interface SummaryRowBaseProps {
     metadata?: KerfUiContent;
     /** `row` (default) or `card`. */
     presentation?: SummaryRowPresentation;
-    /** Title lines before clipping; default 2 for a row and 4 for a card. */
-    titleLines?: number;
+    /**
+     * Title lines before clipping; default 2 for a row and 4 for a card. Pass
+     * `{ default, narrow }` to use `narrow` lines while the row is 260px wide or
+     * narrower, following its container as it resizes, with no re-render.
+     */
+    titleLines?: number | SummaryRowTitleLines;
     /** A leading state rail in a semantic tone (Up Next, blocked, …). */
     rail?: SemanticTone;
     /** Selected state, exposed as `aria-selected` for an option. */
@@ -6627,7 +6639,7 @@ type SummaryRowProps = SummaryRowBaseProps & ({
  */
 declare function SummaryRow({ title, leading, trailingMeta, metadata, presentation, titleLines, rail, selected, selectionPresentation, dimmed, listEdge, deferRendering, semanticRole, draggable, action, ariaLabel, id, className, rootAttributes, }: SummaryRowProps): SafeHtml;
 
-export { SummaryRow, type SummaryRowListEdge, type SummaryRowPresentation, type SummaryRowProps, type SummaryRowSelectionPresentation };
+export { SummaryRow, type SummaryRowListEdge, type SummaryRowPresentation, type SummaryRowProps, type SummaryRowSelectionPresentation, type SummaryRowTitleLines };
 ```
 
 ## `@kerfjs/ui/row`

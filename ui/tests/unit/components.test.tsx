@@ -2674,7 +2674,15 @@ describe('production UI primitives', () => {
       /\.kui-summary-row__body \{[^}]*padding: var\(--kui-space-xs\) var\(--kui-space-s\);/,
     );
     expect(row).toContain('100% - remify(384px)');
-    expect(row).not.toMatch(/container(?:-type)?:\s/);
+    // Only a row that opts into a { default, narrow } title budget is a
+    // query container (KF-WC3YC4); every other row stays a plain block.
+    expect(
+      [
+        ...row
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .matchAll(/([^{}]*)\{[^}]*\bcontainer(?:-type)?:\s/g),
+      ].map((match) => match[1]!.trim()),
+    ).toEqual(['.kui-summary-row[data-title-lines="responsive"]']);
     // …is the header's, at the same width.
     expect(header).toContain(
       '--_kui-list-header-leading-edge: var(--kui-space-s);',

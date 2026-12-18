@@ -504,3 +504,61 @@ test('a nested action in a SummaryRow title shows its whole focus ring', async (
       });
   }
 });
+
+// KF-WC3YC4: titleLines={{ default, narrow }} follows the row's own inline
+// size (a container query owned by Kerf), not the viewport.
+test('SummaryRow uses its narrow title budget at 260px and follows a resize', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1100, height: 1100 });
+  await page.goto('/?component=summary-row');
+  const measure = (row: Element) => {
+    const title = row.querySelector('.kui-summary-row__title')!;
+    const style = window.getComputedStyle(title);
+    const text =
+      title.getBoundingClientRect().height -
+      parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom);
+    const inner = title.querySelector('.kui-summary-row__title-text')!;
+    return {
+      width: row.getBoundingClientRect().width,
+      lines: Math.round(text / parseFloat(style.lineHeight)),
+      clipped: inner.scrollHeight > text + 1,
+    };
+  };
+  const example = (width: string) =>
+    page.locator(`[data-demo-summary-row-lines="${width}"]`);
+  const narrow = example('sidebar').getByRole('option');
+  const wide = example('compact').getByRole('option');
+
+  const narrowGeometry = await narrow.evaluate(measure);
+  expect(narrowGeometry.width).toBeLessThanOrEqual(260);
+  expect(narrowGeometry).toMatchObject({ lines: 3, clipped: true });
+  const wideGeometry = await wide.evaluate(measure);
+  expect(wideGeometry.width).toBeGreaterThan(260);
+  expect(wideGeometry).toMatchObject({ lines: 2, clipped: true });
+  for (const width of ['sidebar', 'compact'])
+    await example(width).screenshot({
+      path: testInfo.outputPath(`KF-WC3YC4-${width}.png`),
+      animations: 'disabled',
+    });
+
+  // Narrow the wider list's frame in place: the same row switches budgets.
+  await wide.evaluate((row) => {
+    (row as HTMLElement & { kfIdentity?: boolean }).kfIdentity = true;
+  });
+  const frame = example('compact').locator('.kui-catalog-example__viewport');
+  await frame.evaluate((node) => {
+    (node as HTMLElement).style.width = '240px';
+  });
+  await expect.poll(() => wide.evaluate(measure)).toMatchObject({ lines: 3 });
+  await frame.evaluate((node) => {
+    (node as HTMLElement).style.width = '';
+  });
+  await expect.poll(() => wide.evaluate(measure)).toMatchObject({ lines: 2 });
+  expect(
+    await wide.evaluate(
+      (row) => (row as HTMLElement & { kfIdentity?: boolean }).kfIdentity,
+    ),
+  ).toBe(true);
+});

@@ -3225,7 +3225,8 @@
           "padding": "self",
           "notes": [
             "Rows sit flush in a list section and round only the corners at its edges; cards are borderless rounded cards.",
-            "A title longer than `titleLines` ends its last visible line with an ellipsis; do not add a clamp or `text-overflow` in app CSS."
+            "A title longer than `titleLines` ends its last visible line with an ellipsis; do not add a clamp or `text-overflow` in app CSS.",
+            "A `titleLines={ default, narrow }` row is its own inline-size container and uses `narrow` lines while it is 260px wide or narrower, following its list as it resizes; other rows are not query containers."
           ]
         }
       },

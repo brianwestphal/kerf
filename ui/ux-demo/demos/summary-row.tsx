@@ -203,6 +203,52 @@ export function SummaryRowDemo() {
           {rows('card')}
         </List>
       </CatalogExample>
+      {(['sidebar', 'compact'] as const).map((width) => (
+        <CatalogExample
+          label={
+            width === 'sidebar'
+              ? 'Narrow Title Lines in a Sidebar'
+              : 'Default Title Lines at a Wider Width'
+          }
+          note={
+            width === 'sidebar'
+              ? 'titleLines={{ default: 2, narrow: 3 }} gives a row three title lines while it is 260px wide or narrower, as in this rail.'
+              : 'The same row keeps two lines once its list is wider than 260px; resizing the list switches the clamp with no re-render.'
+          }
+          viewport={{ width, surface: 'lowered', frame: 'solid' }}
+          rootAttributes={{ 'data-demo-summary-row-lines': width }}
+        >
+          <List
+            controlInsets="trbl"
+            selectionMode="single"
+            ariaLabel={width === 'sidebar' ? 'Sidebar Queue' : 'Wider Queue'}
+          >
+            <SummaryRow
+              listEdge="only"
+              titleLines={{ default: 2, narrow: 3 }}
+              leading={<LucideIcon icon={Bug} name="bug" />}
+              trailingMeta="5m"
+              title={
+                <>
+                  <Text variant="span" weight="strong">
+                    KF-15
+                  </Text>
+                  <Text variant="span">
+                    {
+                      ' Keep the selected ticket visible while the sidebar list is filtered, sorted, and resized between the rail and the split pane'
+                    }
+                  </Text>
+                </>
+              }
+              metadata={
+                <Badge tone="info" size="compact">
+                  Started
+                </Badge>
+              }
+            />
+          </List>
+        </CatalogExample>
+      ))}
       <CatalogExample
         label="Diagnostic Group"
         note="A labeled static row keeps the danger rail and selection fill while its nested Open button owns keyboard focus and activation."

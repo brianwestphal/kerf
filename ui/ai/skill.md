@@ -193,6 +193,7 @@ row with a nested recovery action, use `semanticRole="group"` and a required
 the row/card surface, rail, and selected visual fill remain available.
 A title longer than `titleLines` ends its last visible line with an
 ellipsis; do not add a clamp or `text-overflow` in app CSS.
+Pass `titleLines={{ default: 2, narrow: 3 }}` for a row in a resizable list (a rail, a split pane): it uses `narrow` lines while the row is 260px wide or narrower and follows the container as it resizes; never pick the count from the viewport or set it in app CSS.
 An option SummaryRow accepts `draggable` on its root in either row or card
 presentation; the application owns dragstart/drop behavior, while the same
 option keeps its keyboard selection target and delegated `data-*` identity.

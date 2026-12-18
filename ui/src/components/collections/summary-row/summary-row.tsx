@@ -20,6 +20,7 @@ const summaryRowProtected = new Set([
   'data-selected',
   'data-selection-presentation',
   'data-dimmed',
+  'data-title-lines',
 ]);
 
 type SummaryRowRootAttributes = Readonly<
@@ -31,8 +32,17 @@ type SummaryRowRootAttributes = Readonly<
     'data-selected'?: never;
     'data-selection-presentation'?: never;
     'data-dimmed'?: never;
+    'data-title-lines'?: never;
   }
 >;
+
+/** A container-responsive title line budget for `SummaryRow`. */
+export interface SummaryRowTitleLines {
+  /** Lines while the row is wider than 260px. */
+  default: number;
+  /** Lines while the row is 260px wide or narrower. */
+  narrow: number;
+}
 
 interface SummaryRowBaseProps {
   /** The identity line: an identifier, inline status glyphs, and the title. */
@@ -45,8 +55,12 @@ interface SummaryRowBaseProps {
   metadata?: KerfUiContent;
   /** `row` (default) or `card`. */
   presentation?: SummaryRowPresentation;
-  /** Title lines before clipping; default 2 for a row and 4 for a card. */
-  titleLines?: number;
+  /**
+   * Title lines before clipping; default 2 for a row and 4 for a card. Pass
+   * `{ default, narrow }` to use `narrow` lines while the row is 260px wide or
+   * narrower, following its container as it resizes, with no re-render.
+   */
+  titleLines?: number | SummaryRowTitleLines;
   /** A leading state rail in a semantic tone (Up Next, blocked, …). */
   rail?: SemanticTone;
   /** Selected state, exposed as `aria-selected` for an option. */
@@ -117,11 +131,23 @@ export function SummaryRow({
   className = '',
   rootAttributes = {},
 }: SummaryRowProps) {
-  if (
-    titleLines !== undefined &&
-    (!Number.isInteger(titleLines) || titleLines < 1)
-  )
-    throw new RangeError('SummaryRow titleLines must be a positive integer');
+  const lines: Partial<SummaryRowTitleLines> =
+    typeof titleLines === 'object' ? titleLines : { default: titleLines };
+  for (const count of [lines.default, lines.narrow])
+    if (count !== undefined && (!Number.isInteger(count) || count < 1))
+      throw new RangeError(
+        'SummaryRow titleLines must be a positive integer or { default, narrow } of positive integers',
+      );
+  const titleStyle = [
+    lines.default === undefined
+      ? ''
+      : `--_kui-summary-row-title-lines:${lines.default}`,
+    lines.narrow === undefined
+      ? ''
+      : `--_kui-summary-row-title-lines-narrow:${lines.narrow}`,
+  ]
+    .filter(Boolean)
+    .join(';');
   return (
     <div
       {...filterDataAttributes(rootAttributes, summaryRowProtected)}
@@ -145,11 +171,8 @@ export function SummaryRow({
         semanticRole === 'option' ? (selected ? 'true' : 'false') : undefined
       }
       aria-label={ariaLabel}
-      style={
-        titleLines === undefined
-          ? undefined
-          : `--_kui-summary-row-title-lines:${titleLines}`
-      }
+      data-title-lines={lines.narrow === undefined ? undefined : 'responsive'}
+      style={titleStyle || undefined}
     >
       {rail && <span class="kui-summary-row__rail" aria-hidden="true" />}
       <div class="kui-summary-row__body">

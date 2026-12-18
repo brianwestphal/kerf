@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 491700,
+  "totalJavaScriptGzip": 492000,
   "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 491651,
+  "measuredTotalJavaScriptGzip": 491982,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8979,6 +8979,22 @@
         "measuredTotalJavaScriptGzip": 491651,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491700
+      }
+    },
+    {
+      "at": "2026-12-18T00:50:22.741Z",
+      "reason": "KF-WC3YC4: SummaryRow catalog adds narrow and wider responsive title-line examples",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491651,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491700
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491982,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492000
       }
     }
   ]
