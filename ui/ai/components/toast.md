@@ -59,6 +59,8 @@ No wiring helper.
 Margin: self · border: self · padding: self (layout role: feedback). `self` means the component already owns it — do not add wrapper padding, margin, or borders around it.
 
 - The region insets 16px from the viewport edge plus the safe area and caps its width at 480px; toasts stack with an 8px gap.
+- Set --kui-overlay-toast-offset-block-end to a fixed bottom strip's height while it shows so toasts rise above it; never style .kerf-toasts in app CSS.
+- While a modal dialog is open, the region toast() created moves into that dialog's overlay host slot and the top layer (a manual popover), so toasts paint above the backdrop and stay interactive; it returns to the page when the dialog closes.
 
 ## Accessibility
 
@@ -74,7 +76,7 @@ Public class hooks (select for layout placement only, never to change the compon
 
 Classes an application may place on its own elements: `kerf-toasts`, `kerf-toast`, `kui-toast-exit`.
 
-Public tokens it reads: `--kui-overlay-toast-z-index`. Set a token only where its public contract allows; prefer a prop.
+Public tokens it reads: `--kui-overlay-toast-z-index`, `--kui-overlay-toast-offset-block-end`. Set a token only where its public contract allows; prefer a prop.
 
 Everything else is internal: `kerf-ui-analyze` reports private or unknown `.kui-*` selectors (`KUI-L001`, `KUI-L010`), unknown or private tokens (`KUI-L002`, `KUI-L012`), and any application rule that restyles the component, forced dimensions included (`KUI-L019`).
 

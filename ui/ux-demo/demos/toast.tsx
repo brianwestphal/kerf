@@ -1,7 +1,11 @@
 import { Button } from '@kerfjs/ui/button';
 import { CatalogExample, CatalogExampleStack } from '@kerfjs/ui/catalog';
+import { List } from '@kerfjs/ui/list';
+import { ListInsetText } from '@kerfjs/ui/list-inset-text';
 import { Row } from '@kerfjs/ui/row';
 import { StateBanner } from '@kerfjs/ui/state-banner';
+import { DialogSurface } from '@kerfjs/ui/surface-scaffold';
+import { Text } from '@kerfjs/ui/text';
 import { toast, type ToastOptions } from 'kerfjs/overlay';
 
 /** The delegated action every Show button in this demo uses. */
@@ -37,6 +41,25 @@ export function showToastDemo(kind: string): void {
         { ...EXIT, duration: 6000 },
       );
       return;
+    case 'undo': {
+      // A sticky toast with its own action: over an open modal it moves into
+      // the dialog and the top layer, so Undo stays usable.
+      const handle = toast(
+        () => (
+          <Row gap="s">
+            <Text>Ticket archived.</Text>
+            <Button size="compact" emphasis="secondary">
+              Undo
+            </Button>
+          </Row>
+        ),
+        { ...EXIT, duration: 0 },
+      );
+      handle.el
+        .querySelector('button')
+        ?.addEventListener('click', () => handle.dismiss(), { once: true });
+      return;
+    }
     case 'replace':
       toast(`Copied at ${new Date().toLocaleTimeString()}.`, {
         ...EXIT,
@@ -87,6 +110,45 @@ export function ToastDemo() {
         align="inline-control"
       >
         {showButton('replace', 'Copy Link')}
+      </CatalogExample>
+      <CatalogExample
+        label="Over a Modal Dialog"
+        note="A modal dialog makes the page inert, so while one is open the toast region moves into it and the top layer: toasts paint above the backdrop and their buttons take clicks and focus. Toasts already showing follow a dialog that opens later, and return when it closes."
+        align="inline-control"
+      >
+        <Row gap="xs" wrap>
+          {showButton('undo', 'Show Undo Toast')}
+          <Button
+            action="show-dialog"
+            rootAttributes={{ 'data-dialog-id': 'catalog-toast-dialog' }}
+          >
+            Open Dialog
+          </Button>
+        </Row>
+        <DialogSurface
+          id="catalog-toast-dialog"
+          label="Archive Ticket"
+          size="medium"
+          presentation="modal"
+          footer={
+            <>
+              <Button rootAttributes={{ 'data-dialog-close': '' }}>Done</Button>
+              <Button
+                tone="brand"
+                action={SHOW_TOAST_DEMO_ACTION}
+                rootAttributes={{ 'data-toast': 'undo' }}
+              >
+                Archive
+              </Button>
+            </>
+          }
+        >
+          <List>
+            <ListInsetText>
+              Archive shows a toast with an Undo button above this dialog.
+            </ListInsetText>
+          </List>
+        </DialogSurface>
       </CatalogExample>
     </CatalogExampleStack>
   );

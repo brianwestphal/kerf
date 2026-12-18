@@ -715,3 +715,30 @@ These are layout differences after syntax support succeeds, including in an
 ordinary body host at a phone viewport. The current JS strategy remains active
 for every option and host. A later CSS recipe needs to pass the full geometry,
 host, lifecycle, and first-frame matrix above before changing that choice.
+
+## Toasts over a modal dialog (KF-9NQ3Q6, shipped)
+
+`toast()` is outside the `native` option, but it meets the same modal problem:
+a modal `<dialog>` inerts everything outside it, so a body-level toast would
+paint under the dialog with buttons nobody can press. While the region
+`toast()` created (`data-kerf-toast-region`) holds toasts and a modal is open,
+it moves into the topmost open modal's `[data-kerf-overlay-host]` slot (the
+`popover()` / `tooltip()` host-slot rule, created on demand; a shadow-hosted
+modal gets the slot in its host's light DOM) and becomes a shown
+`popover="manual"`:
+
+- As a descendant of the modal it is not inert, so its buttons take clicks
+  and focus.
+- In the top layer it paints above the dialog and its backdrop, and escapes a
+  dialog `transform` or `backdrop-filter` that would otherwise capture its
+  `position: fixed`.
+
+A `MutationObserver` on `open` (the document and its open shadow roots) moves
+toasts already on screen when a modal opens or closes later. The browser does
+not expose top-layer order, so the most recently opened modal wins, then the
+dialogs kerf stacked, then document order. The region returns to
+`document.body` and drops `popover` when no modal is open or its last toast
+goes, and stops watching. An app-placed `.kerf-toasts` and a `container` are
+never moved. `@kerfjs/ui/overlay-toast.css` resets the UA popover chrome on
+`.kerf-toasts[popover]` and adds `--kui-overlay-toast-offset-block-end` for
+clearance above a fixed bottom strip.

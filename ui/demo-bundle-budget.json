@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 492000,
+  "totalJavaScriptGzip": 492800,
   "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 491982,
+  "measuredTotalJavaScriptGzip": 492782,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8995,6 +8995,22 @@
         "measuredTotalJavaScriptGzip": 491982,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 492000
+      }
+    },
+    {
+      "at": "2026-12-18T01:10:08.197Z",
+      "reason": "KF-9NQ3Q6: toast() follows the topmost modal dialog (core region placement) and the toast catalog gains an Over a Modal Dialog specimen",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491982,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492000
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 492782,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 492800
       }
     }
   ]

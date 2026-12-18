@@ -939,7 +939,9 @@ created, input }`. Never use a hand-styled `<input list>` + `<datalist>`.
   once and call `toast()` from `kerfjs/overlay` with `exitClass:
 'kui-toast-exit'` and `exitDuration: 200`: a bottom-edge, safe-area-aware
   stack on the raised surface, `variant` tones, a `StateBanner` as the only
-  content, and reduced-motion-aware motion. Never use `wa-toast`.
+  content, and reduced-motion-aware motion. Set `--kui-overlay-toast-offset-block-end` to clear a fixed bottom strip; over
+  an open modal `<dialog>` the region moves into the dialog and the top layer
+  on its own. Never use `wa-toast`.
 - **Style hover tooltips with `@kerfjs/ui/overlay-tooltip.css`.** Import it
   once and call `tooltip(anchor, content)` from `kerfjs/overlay` with
   `exitClass: 'kui-tooltip-exit'` and `exitDuration: 100`: the help tag's look,

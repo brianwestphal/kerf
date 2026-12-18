@@ -6,7 +6,15 @@
    fades each one in as it arrives, and fades it out on the core's
    `exitClass: 'kui-toast-exit'` with an `exitDuration` of 200. A toast whose only child is a `StateBanner` takes
    the banner's tone and chrome instead of its own. Put `data-placement="top"`
-   on an app-owned region (passed as `container`) to stack from the top. */
+   on an app-owned region (passed as `container`) to stack from the top.
+
+   Set `--kui-overlay-toast-offset-block-end` (default 0px) while a fixed
+   bottom strip, such as a gallery's zoom controls, is on screen, so new and
+   shown toasts rise above it; clear it to restore the default (KF-9NQ3Q6).
+   While a modal `<dialog>` is open, the core moves the region it created into
+   that dialog and the top layer as a manual popover, so toasts paint above
+   the backdrop and their buttons stay usable; the `[popover]` rule below
+   drops the browser's popover chrome there. */
 .kerf-toasts {
   position: fixed;
   z-index: var(--kui-overlay-toast-z-index, 1100);
@@ -19,7 +27,7 @@
   align-items: stretch;
   gap: var(--kui-space-xs);
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block: auto var(--kui-overlay-toast-offset-block-end, 0px);
   padding-block-end: calc(
     var(--kui-space-m) +
       var(--kui-safe-area-block-end, env(safe-area-inset-bottom, 0px))
@@ -27,6 +35,16 @@
   /* The region spans the edge but never blocks the page; each toast takes
      its own presses. */
   pointer-events: none;
+}
+
+/* Hosted over a modal, the region is a manual popover (top layer). */
+.kerf-toasts[popover] {
+  height: auto;
+  max-height: none;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
 }
 
 .kerf-toasts:empty {

@@ -7,6 +7,11 @@
  */
 import { type SafeHtml } from './jsx-runtime.js';
 import { mount, type MountResult } from './mount.js';
+import {
+  modalDialogHost,
+  openModalDialogs,
+  openShadowRoots,
+} from './overlay-core.js';
 import { escapeHtml } from './utils/escapeHtml.js';
 
 /** Content for a {@link toast}: an escaped text string, trusted `SafeHtml`, or a render function. */
@@ -68,9 +73,21 @@ export interface ToastHandle {
 
 /** The region's active toasts live on the region element (in the DOM), not in module state. */
 const TOAST_SET = Symbol('kerf.toasts');
+/** The modal watch of a region kerf created, also kept on the region element. */
+const MODAL_FOLLOW = Symbol('kerf.toastModalFollow');
+/** Marks the region kerf created, the only one that follows modal dialogs. */
+const OWNED_REGION = 'data-kerf-toast-region';
 /** A dismiss function with an `.removeNow()` for instant (no-exit) teardown. */
 type Dismisser = (() => void) & { removeNow: () => void };
-type ToastCarrier = Element & { [TOAST_SET]?: Set<Dismisser> };
+interface ModalFollow {
+  observer: MutationObserver;
+  /** Dialogs in the order they were seen opening, so the last open one is topmost. */
+  opened: Element[];
+}
+type ToastCarrier = HTMLElement & {
+  [TOAST_SET]?: Set<Dismisser>;
+  [MODAL_FOLLOW]?: ModalFollow;
+};
 
 /** The singleton toast region lives in the DOM (queried, not held in a module variable). */
 function toastRegion(container?: Element): Element {
@@ -80,8 +97,79 @@ function toastRegion(container?: Element): Element {
   const region = document.createElement('div');
   region.className = 'kerf-toasts';
   region.setAttribute('aria-live', 'polite');
+  region.setAttribute(OWNED_REGION, '');
   document.body.appendChild(region);
   return region;
+}
+
+// KF-9NQ3Q6: a modal `<dialog>` inerts everything outside it, so a body-level
+// toast would sit under the dialog with buttons nobody can press. While the
+// region kerf created holds toasts, it lives in the topmost open modal's host
+// slot (the `popover()` / `tooltip()` rule) and enters the top layer as a
+// manual popover, which escapes a dialog's `transform` or `backdrop-filter`
+// (either would otherwise capture its `position: fixed`). A watch on `open`
+// moves it when a modal opens or closes later, toasts already shown included,
+// and it returns to `document.body` when no modal is open or its last toast
+// goes. An app-placed region or `container` stays where the app put it.
+function placeRegion(region: ToastCarrier, dialog: Element | undefined): void {
+  const target =
+    dialog === undefined ? region.ownerDocument.body : modalDialogHost(dialog);
+  // A move takes a popover out of the top layer; it is shown again below.
+  if (region.parentElement !== target) target.appendChild(region);
+  if (dialog === undefined) {
+    region.removeAttribute('popover');
+    return;
+  }
+  region.setAttribute('popover', 'manual');
+  if (
+    typeof region.showPopover === 'function' &&
+    !region.matches(':popover-open')
+  )
+    region.showPopover();
+}
+
+function topmostModal(follow: ModalFollow, doc: Document): Element | undefined {
+  const open = openModalDialogs(doc);
+  return follow.opened.filter((d) => open.includes(d)).at(-1) ?? open.at(-1);
+}
+
+function followModals(region: ToastCarrier, active: Set<Dismisser>): void {
+  if (!region.hasAttribute(OWNED_REGION)) return;
+  let follow = region[MODAL_FOLLOW];
+  if (active.size === 0) {
+    follow?.observer.disconnect();
+    delete region[MODAL_FOLLOW];
+    placeRegion(region, undefined);
+    return;
+  }
+  const doc = region.ownerDocument;
+  if (follow === undefined) {
+    const opened: Element[] = [];
+    const observer = new MutationObserver((records) => {
+      // Something else took the region out of the document: stop following.
+      if (!region.isConnected) {
+        observer.disconnect();
+        delete region[MODAL_FOLLOW];
+        return;
+      }
+      for (const { target } of records) {
+        const at = opened.indexOf(target as Element);
+        if (at >= 0) opened.splice(at, 1);
+        if ((target as HTMLDialogElement).open) opened.push(target as Element);
+      }
+      placeRegion(region, topmostModal(follow!, doc));
+    });
+    // The open shadow roots too: Web Awesome's `wa-dialog` keeps its modal
+    // `<dialog>` in one.
+    for (const root of [doc, ...openShadowRoots(doc)])
+      observer.observe(root, {
+        attributes: true,
+        attributeFilter: ['open'],
+        subtree: true,
+      });
+    follow = region[MODAL_FOLLOW] = { observer, opened };
+  }
+  placeRegion(region, topmostModal(follow, doc));
 }
 
 /**
@@ -156,6 +244,7 @@ export function toast(
     disposeMount();
     el.remove();
     active.delete(dismiss as Dismisser);
+    if (active.size === 0) followModals(region, active);
   };
 
   // Force synchronous teardown NOW, with no exit transition — even if a fade is
@@ -189,6 +278,7 @@ export function toast(
   (dismiss as Dismisser).removeNow = removeNow;
 
   active.add(dismiss as Dismisser);
+  followModals(region, active);
   if (duration > 0) state.timer = setTimeout(fadeOut, duration);
   return { el, dismiss };
 }

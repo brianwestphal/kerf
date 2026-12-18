@@ -302,7 +302,7 @@ function overlayArbitration(doc: Document): OverlayArbitration {
 // neither `querySelectorAll` nor a document `toggle` listener can see it). A
 // closed shadow root is invisible by design. One element walk per `overlay()`
 // open — a user-paced event — so the cost stays off every render path.
-function openShadowRoots(
+export function openShadowRoots(
   root: Document | ShadowRoot,
   found: ShadowRoot[] = [],
 ): ShadowRoot[] {
@@ -440,14 +440,26 @@ function modalContext(
 export function overlayHost(anchor: Element): Element | undefined {
   const arbitration = overlayArbitration(document);
   const context = modalContext(anchor, arbitration);
-  if (context === undefined) return undefined;
-  const { dialog, root } = context;
+  return context === undefined
+    ? undefined
+    : contextHost(context, arbitration, false);
+}
+
+// The host slot of one modal context: found, or (when `create`, or for a
+// context whose author cannot mark one) appended on demand.
+function contextHost(
+  { dialog, root }: ModalContext,
+  arbitration: OverlayArbitration,
+  create: boolean,
+): Element | undefined {
   let host = Array.from(root.querySelectorAll(OVERLAY_HOST_SELECTOR)).find(
     (el) => modalContext(el, arbitration)?.root === root,
   );
   if (
     host === undefined &&
-    (root !== dialog || arbitration.stack.some(({ el }) => el === dialog))
+    (create ||
+      root !== dialog ||
+      arbitration.stack.some(({ el }) => el === dialog))
   ) {
     root.insertAdjacentHTML(
       'beforeend',
@@ -456,6 +468,38 @@ export function overlayHost(anchor: Element): Element | undefined {
     host = root.lastElementChild as Element;
   }
   return host;
+}
+
+/**
+ * Every open modal `<dialog>` in `doc`, its open shadow roots included, best
+ * known stacking order last: the engine does not expose top-layer order, so
+ * the dialogs kerf opened follow the others in the order kerf stacked them,
+ * and the rest keep document order. Used by `toast()` to follow the topmost
+ * modal (KF-9NQ3Q6). Internal.
+ */
+export function openModalDialogs(doc: Document): Element[] {
+  const arbitration = overlayArbitration(doc);
+  const rank = (dialog: Element) =>
+    arbitration.stack.findIndex(({ el }) => el === dialog);
+  return [doc, ...openShadowRoots(doc)]
+    .flatMap((root) => Array.from(root.querySelectorAll('dialog[open]')))
+    .filter((dialog) => isOpenModal(dialog, arbitration))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * The host slot for content shown over the open modal `dialog`, created when
+ * missing: in the dialog, or for a dialog in a shadow root, in its host's
+ * light DOM (slotted into the dialog). Used by `toast()` (KF-9NQ3Q6), whose
+ * region belongs to no anchor. Internal.
+ */
+export function modalDialogHost(dialog: Element): Element {
+  const root = dialog.getRootNode();
+  return contextHost(
+    { dialog, root: root instanceof ShadowRoot ? root.host : dialog },
+    overlayArbitration(dialog.ownerDocument),
+    true,
+  ) as Element;
 }
 
 // `self` is on the stack and handles `kind` (its callers are exactly the

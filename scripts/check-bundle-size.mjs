@@ -259,7 +259,9 @@ const BUDGETS = [
     // delegate snapshot records its path (+0.03), and both list reconcilers
     // share one bulk row parse and offender diagnosis (parseRows), each() one
     // renderRow helper, and mount() a shorter nested-mount walk.
-    budgetKb: 24.36,
+    // KF-9NQ3Q6 (+0.37 KB): toast()'s region follows the topmost modal
+    // <dialog> into its host slot and the top layer.
+    budgetKb: 24.74,
     description:
       'the overlay/modal subpath (overlay + confirm + prompt + form + choice + popover + tooltip + positioning + toast) — includes shared core',
     entry: `

@@ -105,3 +105,123 @@ test('toasts only fade under reduced motion', async ({ page }) => {
     .click();
   await expect(page.locator('.kerf-toast')).toHaveCSS('translate', 'none');
 });
+
+// KF-9NQ3Q6: --kui-overlay-toast-offset-block-end lifts the region above a
+// fixed bottom strip while it shows; clearing it restores the default.
+test('the block-end offset token lifts toasts above a fixed bottom strip', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?component=toast');
+  await page.evaluate(() => {
+    const strip = document.createElement('div');
+    strip.id = 'kf-strip';
+    strip.style.cssText =
+      'position:fixed;inset-inline:0;bottom:0;height:120px;background:#0003';
+    document.body.append(strip);
+    document.documentElement.style.setProperty(
+      '--kui-overlay-toast-offset-block-end',
+      '120px',
+    );
+  });
+  const demo = page.locator('[data-demo="toast"]');
+  await demo.getByRole('button', { name: 'Show Undo Toast' }).click();
+  const toastBox = page.locator('.kerf-toast').last();
+  await expect(toastBox).toBeVisible();
+  const above = () =>
+    page.evaluate(() => {
+      const strip = document.getElementById('kf-strip')!;
+      const toast = [...document.querySelectorAll('.kerf-toast')].at(-1)!;
+      return Math.round(
+        strip.getBoundingClientRect().top -
+          toast.getBoundingClientRect().bottom,
+      );
+    });
+  await expect.poll(above).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() => {
+    document.getElementById('kf-strip')!.remove();
+    document.documentElement.style.removeProperty(
+      '--kui-overlay-toast-offset-block-end',
+    );
+  });
+  // Restored: the 16px inset above the viewport edge again.
+  await expect
+    .poll(() =>
+      toastBox.evaluate(
+        (node) => window.innerHeight - node.getBoundingClientRect().bottom,
+      ),
+    )
+    .toBeLessThan(40);
+});
+
+// KF-9NQ3Q6: a modal dialog inerts the page, so the region moves into the
+// dialog and the top layer while it is open, toasts already shown included.
+test('toasts paint above an open modal dialog and their buttons stay usable', async ({
+  page,
+}, testInfo) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/?component=toast');
+    const demo = page.locator('[data-demo="toast"]');
+    // Shown before the dialog opens: it must follow the dialog.
+    await demo.getByRole('button', { name: 'Show Undo Toast' }).click();
+    await demo.getByRole('button', { name: 'Open Dialog' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Archive Ticket' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Archive' }).click();
+
+    const region = page.locator('.kerf-toasts');
+    const toasts = region.locator('.kerf-toast');
+    await expect(toasts).toHaveCount(2);
+    await expect(region).toHaveAttribute('popover', 'manual');
+    expect(
+      await region.evaluate((node) => ({
+        inDialog: node.closest('dialog')?.id ?? null,
+        open: node.matches(':popover-open'),
+      })),
+    ).toEqual({ inDialog: 'catalog-toast-dialog', open: true });
+
+    // Painted on top: the element at each toast's center is that toast.
+    for (const index of [0, 1])
+      expect(
+        await toasts.nth(index).evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          );
+          return node.contains(hit);
+        }),
+      ).toBe(true);
+    if (testInfo.project.name !== 'firefox')
+      await page.screenshot({
+        path: testInfo.outputPath(`KF-9NQ3Q6-over-dialog-${width}.png`),
+        animations: 'disabled',
+      });
+
+    // Keyboard focus and a pointer press both reach a toast's button.
+    const undo = toasts.nth(1).getByRole('button', { name: 'Undo' });
+    await undo.focus();
+    await expect(undo).toBeFocused();
+    await undo.click();
+    await expect(toasts).toHaveCount(1);
+    await toasts.first().getByRole('button', { name: 'Undo' }).click();
+    await expect(toasts).toHaveCount(0);
+    // The last toast gone, the region leaves the dialog and the top layer.
+    await expect(region).not.toHaveAttribute('popover');
+    expect(await region.evaluate((node) => node.closest('dialog'))).toBeNull();
+
+    // Shown in the dialog, then the dialog closes: back to the page.
+    await dialog.getByRole('button', { name: 'Archive' }).click();
+    await expect(toasts).toHaveCount(1);
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(region).not.toHaveAttribute('popover');
+    expect(
+      await region.evaluate((node) => node.parentElement === document.body),
+    ).toBe(true);
+    const back = toasts.first().getByRole('button', { name: 'Undo' });
+    await back.click();
+    await expect(toasts).toHaveCount(0);
+  }
+});
