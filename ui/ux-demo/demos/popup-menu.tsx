@@ -16,6 +16,7 @@ import { ToolbarText } from '@kerfjs/ui/toolbar-text';
 import {
   Archive,
   ArrowDownAZ,
+  ArrowDownWideNarrow,
   Copy,
   Ellipsis,
   Gavel,
@@ -72,10 +73,19 @@ export function PopupMenuDemo() {
               <PopupMenu
                 label={
                   owner === 'group'
-                    ? 'Group Outline Sort'
+                    ? `Group Outline Sort: ${popupSortChoice.value === 'priority' ? 'Priority' : 'Recently Updated'}`
                     : 'Trigger Outline Sort'
                 }
-                icon={<LucideIcon icon={ArrowDownAZ} name="arrow-down-a-z" />}
+                icon={
+                  owner === 'group' && popupSortChoice.value === 'priority' ? (
+                    <LucideIcon
+                      icon={ArrowDownWideNarrow}
+                      name="arrow-down-wide-narrow"
+                    />
+                  ) : (
+                    <LucideIcon icon={ArrowDownAZ} name="arrow-down-a-z" />
+                  )
+                }
                 caret={false}
                 focusRingOwner={owner === 'group' ? owner : undefined}
                 items={[

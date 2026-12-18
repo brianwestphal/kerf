@@ -1,4 +1,4 @@
-import { morph } from 'kerfjs';
+import { morph, raw } from 'kerfjs';
 import {
   afterEach,
   beforeAll,
@@ -154,10 +154,56 @@ describe('closed PopupMenu trigger focus', () => {
     expect(document.activeElement).toBe(outside);
   });
 
-  it('leaves focus alone when a different menu replaces the slot', async () => {
+  it('restores a trigger whose name and icon reflect the choice (KF-FNRNAF)', async () => {
+    const sort = (direction: 'ascending' | 'descending') =>
+      PopupMenu({
+        label: `Sort Tickets: Priority, ${direction}`,
+        icon: raw(`<svg data-direction="${direction}"></svg>`),
+        caret: false,
+        rootAttributes: { 'data-sort-menu': '' },
+        items: [
+          {
+            kind: 'radio',
+            label: 'Priority',
+            value: 'priority',
+            checked: true,
+          },
+        ],
+      });
+    const host = document.createElement('div');
+    host.innerHTML = String(sort('ascending'));
+    document.body.append(host);
+    const root = host.firstElementChild!;
+    root.querySelector('button')!.focus();
+    morph(host, sort('descending'));
+    await flush();
+    const replacement = host.firstElementChild!;
+    expect(replacement).not.toBe(root);
+    expect(document.activeElement).toBe(replacement.querySelector('button'));
+    expect(
+      document.activeElement?.querySelector('svg')?.dataset.direction,
+    ).toBe('descending');
+  });
+
+  it('leaves focus alone when a menu with other root attributes replaces the slot', async () => {
+    const { host, trigger } = setup({ rootAttributes: { 'data-menu': 'a' } });
+    trigger.focus();
+    morph(
+      host,
+      PopupMenu({
+        text: 'Different Actions',
+        items: [],
+        rootAttributes: { 'data-menu': 'b' },
+      }),
+    );
+    await flush();
+    expect(document.activeElement).not.toBe(host.querySelector('button'));
+  });
+
+  it('leaves focus alone when a context menu replaces a button trigger', async () => {
     const { host, trigger } = setup();
     trigger.focus();
-    morph(host, PopupMenu({ text: 'Different Actions', items: [] }));
+    morph(host, PopupMenu({ label: 'Actions', items: [], context: true }));
     await flush();
     expect(document.activeElement).not.toBe(host.querySelector('button'));
   });

@@ -13,7 +13,15 @@ function sameRootAttributes(oldRoot: Element, nextRoot: Element): boolean {
   );
 }
 
-/** Recover focus from an items-only rebuild while a closed trigger has focus. */
+/**
+ * Recover focus when a closed menu's focused trigger is replaced: the content
+ * key changes with the items and with the trigger's own name and icon, so a
+ * choice the trigger reflects (a sort trigger naming the current order)
+ * rebuilds the root just as an items-only update does. The replacement must
+ * take the old root's slot and carry the same root attributes (its
+ * `rootAttributes` identity, placement, and trigger kind); `data-key` alone
+ * may differ (KF-DR65MG items-only updates, KF-FNRNAF trigger content).
+ */
 export function installClosedTriggerFocus(doc: Document): void {
   const win = doc.defaultView!;
   let stopWatching: (() => void) | undefined;
@@ -68,10 +76,7 @@ export function installClosedTriggerFocus(doc: Document): void {
         .map((node) =>
           node.querySelector<HTMLButtonElement>(`:scope > ${TRIGGER}`),
         )
-        .filter(
-          (node): node is HTMLButtonElement =>
-            node !== null && trigger.isEqualNode(node),
-        );
+        .filter((node): node is HTMLButtonElement => node !== null);
       if (triggers.length === 1) triggers[0]!.focus({ preventScroll: true });
     };
     const observer = new win.MutationObserver(recover);

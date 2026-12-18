@@ -176,6 +176,42 @@ for (const width of [390, 760, 1280]) {
       path: testInfo.outputPath(`KF-MV6ZJN-selected-${width}.png`),
       animations: 'disabled',
     });
+
+    // KF-FNRNAF: the trigger names and draws the current sort, so a new
+    // choice re-keys and replaces the closed menu; its trigger keeps focus.
+    const before = await group
+      .locator('.kui-popup-menu')
+      .getAttribute('data-key');
+    await page.keyboard.press('Enter');
+    await expect(current).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeHidden();
+    await expect(group.locator('.kui-popup-menu')).not.toHaveAttribute(
+      'data-key',
+      before!,
+    );
+    await expect(
+      toolbar.getByRole('button', { name: 'Group Outline Sort: Priority' }),
+    ).toBeFocused();
+    await expect(
+      trigger.locator('[data-lucide="arrow-down-wide-narrow"]'),
+    ).toHaveCount(1);
+    await expectOuterRing();
+    await toolbar.screenshot({
+      path: testInfo.outputPath(`KF-FNRNAF-replaced-${width}.png`),
+      animations: 'disabled',
+    });
+
+    // A pointer choice keeps it too.
+    await trigger.click();
+    await menu.getByRole('menuitemradio', { name: 'Recently Updated' }).click();
+    await expect(menu).toBeHidden();
+    await expect(
+      toolbar.getByRole('button', {
+        name: 'Group Outline Sort: Recently Updated',
+      }),
+    ).toBeFocused();
   });
 }
 

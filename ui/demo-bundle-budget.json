@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 491600,
-  "measuredLargestJavaScriptGzip": 164543,
-  "measuredTotalJavaScriptGzip": 491565,
+  "totalJavaScriptGzip": 491700,
+  "measuredLargestJavaScriptGzip": 164548,
+  "measuredTotalJavaScriptGzip": 491651,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -8963,6 +8963,22 @@
         "measuredTotalJavaScriptGzip": 491565,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 491600
+      }
+    },
+    {
+      "at": "2026-12-18T00:33:42.555Z",
+      "reason": "KF-FNRNAF: the PopupMenu focus-ring specimen's sort trigger draws the current order with a second Lucide icon",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164543,
+        "measuredTotalJavaScriptGzip": 491565,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491600
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 491651,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 491700
       }
     }
   ]

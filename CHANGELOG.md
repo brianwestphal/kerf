@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **`@kerfjs/ui`: a PopupMenu trigger that reflects the choice keeps focus (KF-FNRNAF).** When a choice changes a closed menu's trigger name or icon (a sort trigger naming the current order), the rebuilt trigger in the same slot takes focus back instead of leaving it on the page. A replacement with different `rootAttributes` still does not take focus.
+
 - **`TabBar snapTabs` settles in the direction you scroll (KF-AR6BVR).** The strip no longer uses native mandatory scroll snapping, which in WebKit fought trackpad momentum and returned a partial scroll to the tab behind it. `wireTabBars` now lets the strip scroll freely, then glides to the next whole-tab start in the direction of travel; a scroll that barely moved, or that ends near a tab start, settles on the nearest one. Reduced motion settles instantly, and an engine without `scrollend` settles after a short quiet period.
 
 - **`wireScrollDividers` follows a direction change (KF-CKRP1A).** When a `dir` attribute changes under the wired root, a horizontal scroller (a `TabBar` strip, a scrolling `ChoiceChips` group) re-measures its overflow edges after the next layout. Before, a stale edge stayed until the next scroll or resize.
