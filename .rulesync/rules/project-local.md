@@ -362,7 +362,7 @@ Keep **text search** (ripgrep / the editor's grep / the Explore agent) for what 
 
 **Push policy: `push-per-batch` on `main` (`git-commit-and-push`, KF-2JCGXZ).** The maintainer has authorized routine fast-forward pushes of verified ticket commits to `main`; do not ask again. The shared **Git Commit and Push** rule defines what `push-per-batch` means. On 2026-11-25, one full `npm run check` attempt logged 313 seconds of lint, 300 seconds of source tests, 107 seconds of full dist tests, and 166 seconds of UI package gates. This measured local cost justifies batching; each push also starts CI, which cancels superseded runs. The earlier 2026-09-23..25 timing audit recorded 47 pushes for 50 tickets (see `docs/25-ticket-timing.md`).
 
-Use `npm run push` (`scripts/push.mjs`: it requires a clean worktree, runs `npm run check`, then `git push`) so the check finishes before opening the SSH connection. With unrelated local edits in the checkout, push from a clean detached worktree at the verified commit instead (`docs/25-ticket-timing.md`). `.husky/pre-push` repeats the check only if the exact tree lacks a recorded local pass; a plain `git push` with a long hook can leave the connection idle and fail with SIGPIPE.
+Use `npm run push` (`scripts/push.mjs`: it requires a clean worktree, runs `npm run check`, then `git push`) so the check finishes before opening the SSH connection; a plain `git push` whose pre-push hook must run the full check can leave the connection idle and fail with SIGPIPE (the hook's exact-tree reuse is under **Git hooks** in the testing gates above). With unrelated local edits in the checkout, push from a clean detached worktree at the verified commit instead (`docs/25-ticket-timing.md`).
 
 ## Hot Sheet integration
 
