@@ -159,23 +159,33 @@
    every engine still clamps the nested lines. `max-height` is the fallback.
    The clip edge sits a focus ring's reach (a 3px ring at a 1px offset)
    outside the text, through a padding / negative-margin pair that leaves the
-   layout unchanged, so a nested action's ring is not cut off. */
+   layout unchanged, so a nested action's ring is not cut off. Engines still
+   paint the lines after the clamp, so the block-end edge clips flush with the
+   last visible line and moves out only while a nested control shows its ring
+   (KF-80F5MD: the top of the first hidden line showed under the ellipsis). */
 .kui-summary-row__title {
   --_kui-summary-row-ring-room: 4px;
+  --_kui-summary-row-ring-room-end: 0px;
   display: -webkit-box;
   min-width: 0;
   max-height: calc(
-    var(--_kui-summary-row-title-lines) * 1.3em + 2 *
-      var(--_kui-summary-row-ring-room)
+    var(--_kui-summary-row-title-lines) * 1.3em +
+      var(--_kui-summary-row-ring-room) + var(--_kui-summary-row-ring-room-end)
   );
   margin: calc(-1 * var(--_kui-summary-row-ring-room));
+  margin-block-end: calc(-1 * var(--_kui-summary-row-ring-room-end));
   padding: var(--_kui-summary-row-ring-room);
+  padding-block-end: var(--_kui-summary-row-ring-room-end);
   overflow: hidden;
   box-sizing: border-box;
   line-height: 1.3;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--_kui-summary-row-title-lines);
+}
+
+.kui-summary-row__title:has(:focus-visible) {
+  --_kui-summary-row-ring-room-end: var(--_kui-summary-row-ring-room);
 }
 
 /* A default-and-narrow title budget (KF-WC3YC4) makes just that row an

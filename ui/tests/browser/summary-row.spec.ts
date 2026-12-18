@@ -520,10 +520,23 @@ test('SummaryRow uses its narrow title budget at 260px and follows a resize', as
       parseFloat(style.paddingTop) -
       parseFloat(style.paddingBottom);
     const inner = title.querySelector('.kui-summary-row__title-text')!;
+    const lines = Math.round(text / parseFloat(style.lineHeight));
+    const box = title.getBoundingClientRect();
     return {
       width: row.getBoundingClientRect().width,
-      lines: Math.round(text / parseFloat(style.lineHeight)),
+      lines,
       clipped: inner.scrollHeight > text + 1,
+      // KF-80F5MD: overflow clips at the padding box; it must end on the
+      // last visible line, or the next line's top shows under the ellipsis.
+      // (+ 0 folds a -0 rounding into 0.)
+      clipBelowText:
+        0 +
+        Math.round(
+          box.bottom -
+            (box.top +
+              parseFloat(style.paddingTop) +
+              lines * parseFloat(style.lineHeight)),
+        ),
     };
   };
   const example = (width: string) =>
@@ -533,10 +546,18 @@ test('SummaryRow uses its narrow title budget at 260px and follows a resize', as
 
   const narrowGeometry = await narrow.evaluate(measure);
   expect(narrowGeometry.width).toBeLessThanOrEqual(260);
-  expect(narrowGeometry).toMatchObject({ lines: 3, clipped: true });
+  expect(narrowGeometry).toMatchObject({
+    lines: 3,
+    clipped: true,
+    clipBelowText: 0,
+  });
   const wideGeometry = await wide.evaluate(measure);
   expect(wideGeometry.width).toBeGreaterThan(260);
-  expect(wideGeometry).toMatchObject({ lines: 2, clipped: true });
+  expect(wideGeometry).toMatchObject({
+    lines: 2,
+    clipped: true,
+    clipBelowText: 0,
+  });
   for (const width of ['sidebar', 'compact'])
     await example(width).screenshot({
       path: testInfo.outputPath(`KF-WC3YC4-${width}.png`),
