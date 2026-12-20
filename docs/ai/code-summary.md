@@ -1788,6 +1788,15 @@ The Catalog stage's own stylesheet gives it a minimum height of the preview
 scroller, so short specimens and all background choices reach the pane bottom
 in first-party and downstream demos; taller specimens keep their natural height
 and scroll. Its browser subpath bundles that stylesheet for consumers.
+KF-8J8TAK: `viewportPresets` / `viewportPreset` add a Viewport `PopupMenu` to
+the entry toolbar's display group (`catalog-select-viewport`, reported by
+`wireCatalog`'s `onSelectViewport`, `undefined` for Fill Stage). With a usable
+preset, `catalog-stage.tsx` wraps the content in a `[data-catalog-viewport]`
+frame of exactly that width (inline style `--_kui-catalog-viewport-width`),
+carrying the canvas inset and `container-type: inline-size`; the stage marks
+`data-viewport-preset` (a protected attribute). Media queries are not emulated
+(`ui/tests/unit/catalog-component.test.tsx`,
+`ui/tests/browser/catalog-viewport.spec.ts`).
 `ui/scripts/lib/css-ownership.mjs` holds the package-stylesheet ownership rules
 `check:css-ownership` applies to every colocated component stylesheet under
 `ui/src/components/<family>/<component>/` (a same-basename `.css` and `.tsx`

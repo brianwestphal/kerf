@@ -55,7 +55,26 @@ description?, tags?, resources?, related? }] }`. Each entry becomes a sidebar
   update your own signals, apply contrast/motion preferences to your app, and
   persist them there if needed. `Catalog` does not change the document theme,
   classes, or storage. Register `@kerfjs/ui/popup-menu/register` when showing the
-  background chooser.
+  background chooser or the Viewport menu.
+- **Viewport presets** — `viewportPresets` (`{ value, label, width }[]`, width
+  in CSS px) shows a Viewport `PopupMenu` in the same display group: "Fill
+  Stage" plus each preset with its width, the current `viewportPreset` checked.
+  With a preset chosen, the stage frames the whole preview at exactly that
+  width: the frame carries the canvas's own inset, so specimens get the room
+  they would have in a window of that width, and it is an `inline-size`
+  container, so components that respond to their own containers (Toolbar,
+  Workbench, TabBar, ValueTable, SummaryRow) reflow as they would there. A frame
+  wider than the stage scrolls sideways in the work area. Presets with a
+  missing, zero, or non-finite width are ignored, and a `viewportPreset` that
+  names no offered preset fills the stage. `wireCatalog`'s `onSelectViewport`
+  reports the preset's `value`, or `undefined` for Fill Stage; the app owns the
+  signal and its persistence.
+
+  The frame is not a separate window: media-query-driven behavior
+  (`deviceClass()`, viewport `@media` rules, `matchMedia`) still follows the
+  browser window. Reviewing that at a preset width would need an `<iframe>`
+  frame, which the Catalog does not provide; resize the browser for it.
+
 - **`brand`** — `{ title, subtitle?, logoUrl? }` for the sidebar header. The
   optional logo paints through `ToolbarControlGroup.avatarImage`.
 - **`secondarySections`** — an optional secondary "ecosystem" group shown below the
@@ -538,6 +557,11 @@ const theme = signal<"light" | "dark">("light");
 const increasedContrast = signal(false);
 const reducedMotion = signal(false);
 const backgroundStyle = signal<CatalogBackgroundStyle>("checkerboard");
+const viewportPreset = signal<string | undefined>(undefined);
+const viewportPresets = [
+  { value: "desktop", label: "Desktop Web", width: 1280 },
+  { value: "phone", label: "Phone", width: 390 },
+];
 
 const app = document.getElementById("app")!;
 mount(app, () => (
@@ -552,6 +576,8 @@ mount(app, () => (
     reducedMotion={reducedMotion.value}
     backgroundControl
     backgroundStyle={backgroundStyle.value}
+    viewportPresets={viewportPresets}
+    viewportPreset={viewportPreset.value}
   />
 ));
 
@@ -576,6 +602,9 @@ wireCatalog(app, {
   },
   onSelectBackground: (style) => {
     backgroundStyle.value = style;
+  },
+  onSelectViewport: (preset) => {
+    viewportPreset.value = preset; // undefined: Fill Stage
   },
   urlParam: "c", // mirror the active id into ?c=<id>
   revealSelection: true, // reveal long desktop sidebars without moving focus
@@ -732,7 +761,8 @@ deployed catalog has no local project to capture into.
 
 The shell emits `data-action="catalog-select"` (sidebar items),
 `catalog-toggle-sidebar`, `catalog-toggle-theme`, `catalog-toggle-contrast`,
-`catalog-toggle-motion`, and `catalog-select-background`. Override them with
+`catalog-toggle-motion`, `catalog-select-background`, and
+`catalog-select-viewport`. Override them with
 the matching `*Action` props on `Catalog` and options on `wireCatalog` if they
 collide with your own action table.
 

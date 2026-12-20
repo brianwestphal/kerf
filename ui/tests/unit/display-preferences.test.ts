@@ -19,12 +19,14 @@ describe('UX demo display preferences', () => {
       backgroundStyle: 'layout-guide',
       reducedMotion: true,
       increasedContrast: false,
+      viewportPreset: 'phone',
     });
-    expect(readDemoDisplayPreferences(storage)).toEqual({
+    expect(readDemoDisplayPreferences(storage)).toStrictEqual({
       theme: 'light',
       backgroundStyle: 'layout-guide',
       reducedMotion: true,
       increasedContrast: false,
+      viewportPreset: 'phone',
     });
   });
 
@@ -36,13 +38,15 @@ describe('UX demo display preferences', () => {
           backgroundStyle: 'surface',
           reducedMotion: 'true',
           increasedContrast: true,
+          viewportPreset: 'watch',
         }),
     };
-    expect(readDemoDisplayPreferences(storage)).toEqual({
+    expect(readDemoDisplayPreferences(storage)).toStrictEqual({
       theme: undefined,
       backgroundStyle: 'surface',
       reducedMotion: undefined,
       increasedContrast: true,
+      viewportPreset: undefined,
     });
   });
 

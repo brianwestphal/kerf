@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "largestJavaScriptGzip": 164600,
-  "totalJavaScriptGzip": 493400,
-  "measuredLargestJavaScriptGzip": 164548,
-  "measuredTotalJavaScriptGzip": 493364,
+  "totalJavaScriptGzip": 493900,
+  "measuredLargestJavaScriptGzip": 164549,
+  "measuredTotalJavaScriptGzip": 493824,
   "history": [
     {
       "at": "2026-09-23T10:37:37.924Z",
@@ -9043,6 +9043,22 @@
         "measuredTotalJavaScriptGzip": 493364,
         "largestJavaScriptGzip": 164600,
         "totalJavaScriptGzip": 493400
+      }
+    },
+    {
+      "at": "2026-12-20T02:00:18.822Z",
+      "reason": "KF-8J8TAK: Catalog viewport presets (menu, stage frame, wiring) and the demo's preset list",
+      "old": {
+        "measuredLargestJavaScriptGzip": 164548,
+        "measuredTotalJavaScriptGzip": 493364,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 493400
+      },
+      "next": {
+        "measuredLargestJavaScriptGzip": 164549,
+        "measuredTotalJavaScriptGzip": 493824,
+        "largestJavaScriptGzip": 164600,
+        "totalJavaScriptGzip": 493900
       }
     }
   ]

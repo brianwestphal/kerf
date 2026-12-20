@@ -3682,10 +3682,10 @@ export { DEFAULT_BREAKPOINTS, type DeviceBreakpoints, type DeviceClass, type Dev
 ```ts
 import * as kerfjs from 'kerfjs';
 import { SafeHtml } from 'kerfjs';
-import { d as CatalogProps } from './types-PGGOsJug.js';
-export { c as CatalogBackgroundStyle, e as CatalogBrand, a as CatalogEntry, f as CatalogRelated, C as CatalogResource, b as CatalogSecondaryGroup, g as CatalogSection, h as CatalogSettingsConfig, i as CatalogStageRootAttributes, j as CatalogTagFilter, k as CatalogUxReview } from './types-PGGOsJug.js';
+import { d as CatalogProps } from './types-OchyAhSN.js';
+export { c as CatalogBackgroundStyle, e as CatalogBrand, a as CatalogEntry, f as CatalogRelated, C as CatalogResource, b as CatalogSecondaryGroup, g as CatalogSection, h as CatalogSettingsConfig, i as CatalogStageRootAttributes, j as CatalogTagFilter, k as CatalogUxReview, l as CatalogViewportPreset } from './types-OchyAhSN.js';
 import { K as KerfUiContent } from './semantic-content-BbzjvSu9.js';
-export { C as CatalogPackage, a as CatalogPackageEntry, b as CatalogPreview, c as CatalogReference, d as ComposedCatalog, e as catalogEntryId, f as composeCatalog } from './compose-Qkitwg3x.js';
+export { C as CatalogPackage, a as CatalogPackageEntry, b as CatalogPreview, c as CatalogReference, d as ComposedCatalog, e as catalogEntryId, f as composeCatalog } from './compose-BfAMH8_8.js';
 import './toolbar.js';
 import './extension-attributes-CnqvBmj3.js';
 import './sides-BPSWde0A.js';
@@ -3714,7 +3714,7 @@ import './resizable-region.js';
  * An entry's `settings` render in a right-rail settings pane beside the stage,
  * with the same toggle relocation and small-screen overlay.
  */
-declare function Catalog({ id, brand, sections, active, content, collapsed, theme, increasedContrast, reducedMotion, backgroundControl, headerActions, settings, settingsCollapsed, settingsPanel, uxReview, secondarySections, sidebarFooter, status, backgroundStyle, stageRootAttributes, selectAction, toggleSidebarAction, toggleThemeAction, toggleContrastAction, toggleMotionAction, selectBackgroundAction, toggleSecondaryAction, toggleSecondaryFilterAction, toggleSettingsAction, headerPlacement, footerPlacement, sidebar, mainToolbar, footerToolbar, className, slot, }: CatalogProps): kerfjs.SafeHtml;
+declare function Catalog({ id, brand, sections, active, content, collapsed, theme, increasedContrast, reducedMotion, backgroundControl, viewportPresets, viewportPreset, headerActions, settings, settingsCollapsed, settingsPanel, uxReview, secondarySections, sidebarFooter, status, backgroundStyle, stageRootAttributes, selectAction, toggleSidebarAction, toggleThemeAction, toggleContrastAction, toggleMotionAction, selectBackgroundAction, selectViewportAction, toggleSecondaryAction, toggleSecondaryFilterAction, toggleSettingsAction, headerPlacement, footerPlacement, sidebar, mainToolbar, footerToolbar, className, slot, }: CatalogProps): kerfjs.SafeHtml;
 
 /** How a specimen aligns its visible edge with its `ListHeader` label. */
 type CatalogExampleAlign = 'glyph' | 'inline-control' | 'text-trigger' | 'none';
@@ -3841,10 +3841,10 @@ export { Catalog, CatalogExample, type CatalogExampleAlign, type CatalogExampleP
 ## `@kerfjs/ui/catalog-library`
 
 ```ts
-import { C as CatalogPackage } from './compose-Qkitwg3x.js';
+import { C as CatalogPackage } from './compose-BfAMH8_8.js';
 import './semantic-content-BbzjvSu9.js';
 import 'kerfjs';
-import './types-PGGOsJug.js';
+import './types-OchyAhSN.js';
 import './toolbar.js';
 import './extension-attributes-CnqvBmj3.js';
 import './sides-BPSWde0A.js';
@@ -3873,7 +3873,7 @@ export { kerfCatalogPackage };
 ## `@kerfjs/ui/catalog-resources`
 
 ```ts
-import { C as CatalogResource } from './types-PGGOsJug.js';
+import { C as CatalogResource } from './types-OchyAhSN.js';
 import './toolbar.js';
 import 'kerfjs';
 import './semantic-content-BbzjvSu9.js';
@@ -3932,7 +3932,7 @@ export { type CatalogGuidanceKind, type CatalogResourceKind, type CatalogResourc
 
 ```ts
 import { Signal } from 'kerfjs';
-import { c as CatalogBackgroundStyle } from './types-PGGOsJug.js';
+import { c as CatalogBackgroundStyle } from './types-OchyAhSN.js';
 import './toolbar.js';
 import './semantic-content-BbzjvSu9.js';
 import './extension-attributes-CnqvBmj3.js';
@@ -3967,6 +3967,11 @@ interface WireCatalogOptions {
     /** Report a preview background choice; the app updates `backgroundStyle`. */
     onSelectBackground?: (style: CatalogBackgroundStyle) => void;
     /**
+     * Report a Viewport menu choice: the preset's `value`, or `undefined` for
+     * "Fill Stage". The app updates `viewportPreset`.
+     */
+    onSelectViewport?: (preset: string | undefined) => void;
+    /**
      * Invoked when the settings pane toggle is activated. With
      * `settingsCollapsed`, `wireCatalog` has already flipped the signal.
      */
@@ -3991,6 +3996,7 @@ interface WireCatalogOptions {
     toggleContrastAction?: string;
     toggleMotionAction?: string;
     selectBackgroundAction?: string;
+    selectViewportAction?: string;
     toggleSecondaryAction?: string;
     toggleSecondaryFilterAction?: string;
     toggleSettingsAction?: string;
@@ -4069,7 +4075,7 @@ declare function revealCatalogEntry(root: HTMLElement, id: string, { block, inli
  * catalog's panes and every example in it show their chrome dividers only
  * while scrolled. Returns a disposer.
  */
-declare function wireCatalog(root: HTMLElement, { onSelect, onToggleSidebar, onToggleTheme, onToggleContrast, onToggleMotion, onSelectBackground, onToggleSecondary, onToggleSecondaryFilter, onToggleSettings, urlParam, revealSelection, selectAction, toggleSidebarAction, toggleThemeAction, toggleContrastAction, toggleMotionAction, selectBackgroundAction, toggleSecondaryAction, toggleSecondaryFilterAction, toggleSettingsAction, collapsed, sidebarSize, sidebarStorageKey, settingsCollapsed, settingsSize, settingsStorageKey, id: catalogId, onUxReviewProject, }: WireCatalogOptions): () => void;
+declare function wireCatalog(root: HTMLElement, { onSelect, onToggleSidebar, onToggleTheme, onToggleContrast, onToggleMotion, onSelectBackground, onSelectViewport, onToggleSecondary, onToggleSecondaryFilter, onToggleSettings, urlParam, revealSelection, selectAction, toggleSidebarAction, toggleThemeAction, toggleContrastAction, toggleMotionAction, selectBackgroundAction, selectViewportAction, toggleSecondaryAction, toggleSecondaryFilterAction, toggleSettingsAction, collapsed, sidebarSize, sidebarStorageKey, settingsCollapsed, settingsSize, settingsStorageKey, id: catalogId, onUxReviewProject, }: WireCatalogOptions): () => void;
 
 export { type CatalogRevealOptions, type WireCatalogOptions, revealCatalogEntry, wireCatalog };
 ```

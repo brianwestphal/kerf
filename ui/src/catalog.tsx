@@ -33,6 +33,7 @@ export type {
   CatalogStageRootAttributes,
   CatalogTagFilter,
   CatalogUxReview,
+  CatalogViewportPreset,
 } from './catalog/types.js';
 export {
   loadUxReviewProject,

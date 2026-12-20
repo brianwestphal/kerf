@@ -85,8 +85,22 @@ export type CatalogStageRootAttributes = Readonly<
   Record<`data-${string}`, string | undefined> & {
     'data-catalog-stage'?: never;
     'data-background-style'?: never;
+    'data-viewport-preset'?: never;
   }
 >;
+
+/**
+ * A named preview width the entry toolbar's Viewport menu offers (KF-8J8TAK),
+ * such as desktop web, a desktop window, or a phone or inspector width.
+ */
+export interface CatalogViewportPreset {
+  /** Stable value reported to `wireCatalog`'s `onSelectViewport` and passed back as `viewportPreset`. */
+  value: string;
+  /** Menu label, in title case (`Phone`, `Mac Window`). */
+  label: string;
+  /** Frame width in CSS px: a positive, finite number. */
+  width: number;
+}
 
 /** Background used behind catalog specimens. */
 export type CatalogBackgroundStyle =
@@ -160,6 +174,18 @@ export interface CatalogProps {
   reducedMotion?: boolean;
   /** Show the preview background chooser; `backgroundStyle` remains app-owned. */
   backgroundControl?: boolean;
+  /**
+   * Named preview widths. A non-empty list shows a Viewport menu in the entry
+   * toolbar ("Fill Stage" plus each preset); `viewportPreset` remains
+   * app-owned.
+   */
+  viewportPresets?: readonly CatalogViewportPreset[];
+  /**
+   * The chosen preset's `value`. The stage then frames the whole preview at
+   * that width as an inline-size container, scrolling sideways when the frame
+   * is wider than the stage. Absent, or naming no preset, fills the stage.
+   */
+  viewportPreset?: string;
   headerActions?: KerfUiContent;
   /**
    * The active entry's settings (variant and state controls for its preview).
@@ -203,6 +229,8 @@ export interface CatalogProps {
   toggleContrastAction?: string;
   toggleMotionAction?: string;
   selectBackgroundAction?: string;
+  /** The Viewport menu items' `data-action` (default `catalog-select-viewport`). */
+  selectViewportAction?: string;
   toggleSecondaryAction?: string;
   /** The secondary group's tag-filter switch `data-action` (default `catalog-toggle-secondary-filter`). */
   toggleSecondaryFilterAction?: string;

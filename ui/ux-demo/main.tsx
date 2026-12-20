@@ -410,6 +410,7 @@ import {
   workbenchDialogLayersCollapsed,
 } from './demos/workbench-dialog.js';
 import {
+  DEMO_VIEWPORT_PRESETS,
   readDemoDisplayPreferences,
   writeDemoDisplayPreferences,
 } from './display-preferences.js';
@@ -473,6 +474,7 @@ const reducedMotion = signal(savedDisplay.reducedMotion ?? false);
 const backgroundStyle = signal<CatalogBackgroundStyle>(
   savedDisplay.backgroundStyle ?? 'checkerboard',
 );
+const viewportPreset = signal<string | undefined>(savedDisplay.viewportPreset);
 if (explicitTheme) applyDemoTheme(document.documentElement, explicitTheme);
 if (increasedContrast.value)
   document.documentElement.setAttribute('data-kui-contrast', 'more');
@@ -486,6 +488,7 @@ const saveDisplay = () =>
     backgroundStyle: backgroundStyle.peek(),
     increasedContrast: increasedContrast.peek(),
     reducedMotion: reducedMotion.peek(),
+    viewportPreset: viewportPreset.peek(),
   });
 const webAwesomeReady = signal(false);
 let webAwesomeDemos:
@@ -715,6 +718,9 @@ mount(app, () => {
       increasedContrast={increasedContrast.value}
       reducedMotion={reducedMotion.value}
       backgroundControl
+      viewportPresets={DEMO_VIEWPORT_PRESETS}
+      viewportPreset={viewportPreset.value}
+      selectViewportAction="set-catalog-viewport"
       selectAction="select-demo"
       toggleSidebarAction="toggle-catalog-sidebar"
       toggleThemeAction="toggle-theme"
@@ -1873,6 +1879,14 @@ const stopCatalog = wireCatalog(app, {
       }[style]
     }`;
   },
+  onSelectViewport: (preset) => {
+    viewportPreset.value = preset;
+    saveDisplay();
+    actionLog.value = `Viewport: ${
+      DEMO_VIEWPORT_PRESETS.find(({ value }) => value === preset)?.label ??
+      'Fill Stage'
+    }`;
+  },
   onToggleSecondaryFilter: (show) => {
     showDiscouragedWebAwesome.value = show;
     actionLog.value = show
@@ -1891,6 +1905,7 @@ const stopCatalog = wireCatalog(app, {
   toggleContrastAction: 'toggle-contrast',
   toggleMotionAction: 'toggle-motion',
   selectBackgroundAction: 'set-catalog-background',
+  selectViewportAction: 'set-catalog-viewport',
   toggleSecondaryAction: 'toggle-webawesome-catalog',
   revealSelection: true,
   collapsed: sidebarCollapsed,

@@ -1,4 +1,7 @@
-import type { CatalogBackgroundStyle } from '@kerfjs/ui/catalog';
+import type {
+  CatalogBackgroundStyle,
+  CatalogViewportPreset,
+} from '@kerfjs/ui/catalog';
 
 import type { DemoTheme } from './demo-theme.js';
 
@@ -9,7 +12,18 @@ export interface DemoDisplayPreferences {
   backgroundStyle?: CatalogBackgroundStyle;
   reducedMotion?: boolean;
   increasedContrast?: boolean;
+  /** A `DEMO_VIEWPORT_PRESETS` value; absent fills the stage. */
+  viewportPreset?: string;
 }
+
+/** The review widths the catalog's Viewport menu offers (KF-8J8TAK). */
+export const DEMO_VIEWPORT_PRESETS: readonly CatalogViewportPreset[] = [
+  { value: 'desktop-web', label: 'Desktop Web', width: 1280 },
+  { value: 'mac-window', label: 'Mac Window', width: 1024 },
+  { value: 'tablet', label: 'Tablet', width: 768 },
+  { value: 'phone', label: 'Phone', width: 390 },
+  { value: 'inspector', label: 'Inspector', width: 320 },
+];
 
 const backgrounds: readonly string[] = [
   'checkerboard',
@@ -45,6 +59,9 @@ export function readDemoDisplayPreferences(
         typeof values.increasedContrast === 'boolean'
           ? values.increasedContrast
           : undefined,
+      viewportPreset: DEMO_VIEWPORT_PRESETS.find(
+        ({ value }) => value === values.viewportPreset,
+      )?.value,
     };
   } catch {
     return {};

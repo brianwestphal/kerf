@@ -59,3 +59,26 @@
 .kui-catalog__canvas:has(> [data-catalog-example-stack][data-width="full"]) {
   width: 100%;
 }
+
+/* A viewport preset (KF-8J8TAK): the canvas grows past its reading cap to hold
+   a frame of exactly the preset width, and the work area's scroller scrolls it
+   sideways when it is wider than the stage. The frame stands in for a stage
+   that wide, so it carries the canvas's own inset and specimens get the room
+   they would have in a window of that width. It is an inline-size container,
+   and an outline marks its edges without taking layout space. */
+.kui-catalog__stage[data-viewport-preset] > .kui-catalog__canvas {
+  width: max-content;
+  min-width: 100%;
+}
+
+.kui-catalog__viewport {
+  display: grid;
+  width: var(--_kui-catalog-viewport-width);
+  min-width: 0;
+  padding: var(--kui-space-m);
+  box-sizing: border-box;
+  container-type: inline-size;
+  align-self: stretch;
+  place-items: start;
+  outline: 1px solid var(--kui-color-neutral-border-normal);
+}

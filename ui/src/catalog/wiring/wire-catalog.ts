@@ -23,6 +23,11 @@ export interface WireCatalogOptions {
   /** Report a preview background choice; the app updates `backgroundStyle`. */
   onSelectBackground?: (style: CatalogBackgroundStyle) => void;
   /**
+   * Report a Viewport menu choice: the preset's `value`, or `undefined` for
+   * "Fill Stage". The app updates `viewportPreset`.
+   */
+  onSelectViewport?: (preset: string | undefined) => void;
+  /**
    * Invoked when the settings pane toggle is activated. With
    * `settingsCollapsed`, `wireCatalog` has already flipped the signal.
    */
@@ -47,6 +52,7 @@ export interface WireCatalogOptions {
   toggleContrastAction?: string;
   toggleMotionAction?: string;
   selectBackgroundAction?: string;
+  selectViewportAction?: string;
   toggleSecondaryAction?: string;
   toggleSecondaryFilterAction?: string;
   toggleSettingsAction?: string;
@@ -282,6 +288,7 @@ export function wireCatalog(
     onToggleContrast,
     onToggleMotion,
     onSelectBackground,
+    onSelectViewport,
     onToggleSecondary,
     onToggleSecondaryFilter,
     onToggleSettings,
@@ -293,6 +300,7 @@ export function wireCatalog(
     toggleContrastAction = 'catalog-toggle-contrast',
     toggleMotionAction = 'catalog-toggle-motion',
     selectBackgroundAction = 'catalog-select-background',
+    selectViewportAction = 'catalog-select-viewport',
     toggleSecondaryAction = 'catalog-toggle-secondary',
     toggleSecondaryFilterAction = 'catalog-toggle-secondary-filter',
     toggleSettingsAction = 'catalog-toggle-settings',
@@ -402,6 +410,19 @@ export function wireCatalog(
             style === 'sunken'
           )
             onSelectBackground(style);
+        },
+      ),
+    );
+  }
+  if (onSelectViewport) {
+    disposers.push(
+      delegate(
+        root,
+        'click',
+        `[data-action="${selectViewportAction}"]`,
+        (_event, element) => {
+          const preset = element.getAttribute('data-viewport-choice');
+          if (preset !== null) onSelectViewport(preset || undefined);
         },
       ),
     );

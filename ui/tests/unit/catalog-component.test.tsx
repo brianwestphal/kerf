@@ -218,6 +218,87 @@ describe('Catalog', () => {
     ).toBe('true');
   });
 
+  // KF-8J8TAK: named preview widths frame the stage at that width.
+  it('offers viewport presets and frames the stage at the chosen width', () => {
+    const viewportPresets = [
+      { value: 'desktop', label: 'Desktop Web', width: 1280 },
+      { value: 'phone', label: 'Phone', width: 390 },
+      { value: 'broken', label: 'Broken', width: Number.NaN },
+      { value: 'zero', label: 'Zero', width: 0 },
+    ];
+    const props = {
+      brand: { title: 'Viewports' },
+      sections,
+      active: 'button',
+      content: raw('<span data-specimen>Preview</span>'),
+      viewportPresets,
+    };
+    const host = document.createElement('div');
+    host.innerHTML = String(Catalog(props));
+    const choices = () =>
+      Array.from(
+        host.querySelectorAll('[data-action="catalog-select-viewport"]'),
+        (item) => [
+          item.getAttribute('data-viewport-choice'),
+          item.getAttribute('aria-checked'),
+        ],
+      );
+    // Unusable widths are dropped; Fill Stage is chosen by default.
+    expect(choices()).toEqual([
+      ['', 'true'],
+      ['desktop', 'false'],
+      ['phone', 'false'],
+    ]);
+    expect(host.querySelector('[data-catalog-viewport-menu]')).not.toBeNull();
+    expect(host.textContent).toContain('390 px');
+    const stage = () => host.querySelector('[data-catalog-stage]')!;
+    expect(stage().hasAttribute('data-viewport-preset')).toBe(false);
+    expect(host.querySelector('[data-catalog-viewport]')).toBeNull();
+    expect(
+      host.querySelector('.kui-catalog__canvas > [data-specimen]'),
+    ).not.toBeNull();
+
+    host.innerHTML = String(Catalog({ ...props, viewportPreset: 'phone' }));
+    expect(choices()[2]).toEqual(['phone', 'true']);
+    expect(stage().getAttribute('data-viewport-preset')).toBe('phone');
+    const frame = host.querySelector<HTMLElement>(
+      '.kui-catalog__canvas > [data-catalog-viewport]',
+    )!;
+    expect(frame.getAttribute('style')).toBe(
+      '--_kui-catalog-viewport-width:390px',
+    );
+    expect(frame.querySelector(':scope > [data-specimen]')).not.toBeNull();
+
+    // A preset that is not offered, or was dropped, fills the stage.
+    for (const viewportPreset of ['tablet', 'broken']) {
+      host.innerHTML = String(Catalog({ ...props, viewportPreset }));
+      expect(stage().hasAttribute('data-viewport-preset')).toBe(false);
+      expect(choices()[0]).toEqual(['', 'true']);
+    }
+    // No usable preset: no menu, and the display group stays absent.
+    host.innerHTML = String(
+      Catalog({
+        ...props,
+        viewportPresets: [viewportPresets[2]],
+        viewportPreset: 'broken',
+      }),
+    );
+    expect(host.querySelector('[data-catalog-viewport-menu]')).toBeNull();
+    expect(
+      host.querySelector('[aria-label="Catalog Display Settings"]'),
+    ).toBeNull();
+    // Metadata cannot override the catalog-owned preset marker.
+    host.innerHTML = String(
+      Catalog({
+        ...props,
+        stageRootAttributes: {
+          'data-viewport-preset': 'phone',
+        } as unknown as Record<`data-${string}`, string>,
+      }),
+    );
+    expect(stage().hasAttribute('data-viewport-preset')).toBe(false);
+  });
+
   it('places filtered consumer metadata on the catalog-owned preview stage', () => {
     const html = asHtml(
       Catalog({
@@ -878,6 +959,36 @@ describe('wireCatalog', () => {
     document.body.append(root);
     return root;
   }
+
+  it('reports viewport preset choices, Fill Stage as undefined', () => {
+    const root = mountShell(
+      String(
+        Catalog({
+          brand: { title: 'Viewports' },
+          sections,
+          active: 'button',
+          content: raw('<b/>'),
+          viewportPresets: [{ value: 'phone', label: 'Phone', width: 390 }],
+          viewportPreset: 'phone',
+        }),
+      ),
+    );
+    const onSelectViewport = vi.fn();
+    const dispose = wireCatalog(root, { onSelect: () => {}, onSelectViewport });
+    root.querySelector<HTMLElement>('[data-viewport-choice="phone"]')!.click();
+    root.querySelector<HTMLElement>('[data-viewport-choice=""]')!.click();
+    expect(onSelectViewport.mock.calls).toEqual([['phone'], [undefined]]);
+    // An item that lost its choice marker reports nothing.
+    const item = root.querySelector<HTMLElement>(
+      '[data-viewport-choice="phone"]',
+    )!;
+    item.removeAttribute('data-viewport-choice');
+    item.click();
+    expect(onSelectViewport).toHaveBeenCalledTimes(2);
+    dispose();
+    root.querySelector<HTMLElement>('[data-viewport-choice=""]')!.click();
+    expect(onSelectViewport).toHaveBeenCalledTimes(2);
+  });
 
   it('reports optional display actions and leaves state and persistence with the app', () => {
     const root = mountShell(

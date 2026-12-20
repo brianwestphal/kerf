@@ -9,7 +9,12 @@ import { SearchField } from '../../components/forms/search-field/search-field.js
 import { Workbench } from '../../components/layout/workbench/workbench.js';
 import { LucideIcon } from '../../components/media/lucide-icon/lucide-icon.js';
 import { Text } from '../../components/typography/text/text.js';
-import type { CatalogEntry, CatalogProps, CatalogSection } from '../types.js';
+import type {
+  CatalogEntry,
+  CatalogProps,
+  CatalogSection,
+  CatalogViewportPreset,
+} from '../types.js';
 import { CatalogResourceFooter } from './catalog-resource-footer.js';
 import { CatalogSidebar } from './catalog-sidebar.js';
 import { CatalogStage } from './catalog-stage.js';
@@ -24,6 +29,15 @@ function findEntry(
       if (entry.id === id) return { entry, category: section.category };
   }
   return undefined;
+}
+
+// A preset counts only with a positive, finite width.
+function usablePresets(
+  presets: readonly CatalogViewportPreset[] | undefined,
+): CatalogViewportPreset[] {
+  return (presets ?? []).filter(
+    ({ width }) => Number.isFinite(width) && width > 0,
+  );
 }
 
 /**
@@ -46,6 +60,8 @@ export function Catalog({
   increasedContrast,
   reducedMotion,
   backgroundControl = false,
+  viewportPresets,
+  viewportPreset,
   headerActions,
   settings,
   settingsCollapsed = false,
@@ -62,6 +78,7 @@ export function Catalog({
   toggleContrastAction = 'catalog-toggle-contrast',
   toggleMotionAction = 'catalog-toggle-motion',
   selectBackgroundAction = 'catalog-select-background',
+  selectViewportAction = 'catalog-select-viewport',
   toggleSecondaryAction = 'catalog-toggle-secondary',
   toggleSecondaryFilterAction = 'catalog-toggle-secondary-filter',
   toggleSettingsAction = 'catalog-toggle-settings',
@@ -88,7 +105,10 @@ export function Catalog({
   const name = selected?.name ?? '';
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const catalogName = `${brand.title} Catalog`;
+  const presets = usablePresets(viewportPresets);
+  const viewport = presets.find(({ value }) => value === viewportPreset);
   const displayControls =
+    presets.length > 0 ||
     increasedContrast !== undefined ||
     reducedMotion !== undefined ||
     backgroundControl ||
@@ -262,6 +282,23 @@ export function Catalog({
                       }))}
                     />
                   ) : null}
+                  {presets.length > 0 ? (
+                    <PopupMenu
+                      text="Viewport"
+                      rootAttributes={{ 'data-catalog-viewport-menu': '' }}
+                      items={[
+                        { value: '', label: 'Fill Stage', width: undefined },
+                        ...presets,
+                      ].map(({ value, label, width }) => ({
+                        label,
+                        description:
+                          width === undefined ? undefined : `${width} px`,
+                        action: selectViewportAction,
+                        checked: (viewport?.value ?? '') === value,
+                        attributes: { 'data-viewport-choice': value },
+                      }))}
+                    />
+                  ) : null}
                   {theme ? (
                     <button
                       type="button"
@@ -310,6 +347,7 @@ export function Catalog({
             name={name}
             content={content}
             backgroundStyle={backgroundStyle}
+            viewport={viewport}
             rootAttributes={stageRootAttributes}
           />
         }
